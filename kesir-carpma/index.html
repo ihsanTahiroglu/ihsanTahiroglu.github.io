@@ -311,8 +311,10 @@
                 const uNum = parseInt(userNum);
                 const uDenom = parseInt(userDenom);
 
-                if (uNum === correctNumerator && uDenom === correctDenominator) {
-                    setFeedback('correct');
+                const exact = uNum === correctNumerator && uDenom === correctDenominator;
+                const equivalent = !exact && uDenom > 0 && uNum * correctDenominator === correctNumerator * uDenom;
+                if (exact || equivalent) {
+                    setFeedback(exact ? 'correct' : 'equivalent');
                     playSound('success');
                     confetti({
                         particleCount: 100,
@@ -498,7 +500,7 @@
                                                 onChange={(e) => {setUserNum(e.target.value); setFeedback(null)}}
                                                 placeholder="?"
                                                 className={`w-24 h-16 lg:w-28 lg:h-20 text-center text-3xl lg:text-4xl border-2 rounded-xl outline-none focus:ring-4 transition-all shadow-sm
-                                                    ${feedback === 'correct' ? 'border-green-500 bg-green-50 text-green-700' : 
+                                                    ${(feedback === 'correct' || feedback === 'equivalent') ? 'border-green-500 bg-green-50 text-green-700' : 
                                                       feedback === 'wrong' ? 'border-red-400 bg-red-50' : 'border-indigo-300 focus:ring-indigo-200'}`}
                                             />
                                             <div className="w-24 lg:w-28 h-1.5 bg-slate-800 rounded-full"></div>
@@ -508,21 +510,27 @@
                                                 onChange={(e) => {setUserDenom(e.target.value); setFeedback(null)}}
                                                 placeholder="?"
                                                 className={`w-24 h-16 lg:w-28 lg:h-20 text-center text-3xl lg:text-4xl border-2 rounded-xl outline-none focus:ring-4 transition-all shadow-sm
-                                                    ${feedback === 'correct' ? 'border-green-500 bg-green-50 text-green-700' : 
+                                                    ${(feedback === 'correct' || feedback === 'equivalent') ? 'border-green-500 bg-green-50 text-green-700' : 
                                                       feedback === 'wrong' ? 'border-red-400 bg-red-50' : 'border-indigo-300 focus:ring-indigo-200'}`}
                                             />
                                         </div>
                                     </div>
                                 </div>
 
+                                {feedback === 'equivalent' && (
+                                    <div className="mt-6 text-center text-lg lg:text-xl font-bold text-green-700 bg-green-50 border-2 border-green-300 rounded-2xl px-4 py-3">
+                                        Doğru, sadeleştirerek yazdın! Izgarada bu sonuç {activeRowCount * activeColCount}/{rowCount * colCount} olarak görünüyor.
+                                    </div>
+                                )}
+
                                 {/* Kontrol Butonu */}
                                 <div className="flex justify-center mt-8 lg:mt-12 w-full">
                                     <button 
                                         onClick={checkAnswer}
                                         className={`w-full max-w-xs px-8 py-4 rounded-2xl font-bold text-white shadow-lg transform transition active:scale-95 text-xl lg:text-2xl border-b-8
-                                            ${feedback === 'correct' ? 'bg-green-500 border-green-700 hover:bg-green-600' : 'bg-indigo-500 border-indigo-700 hover:bg-indigo-600'}`}
+                                            ${(feedback === 'correct' || feedback === 'equivalent') ? 'bg-green-500 border-green-700 hover:bg-green-600' : 'bg-indigo-500 border-indigo-700 hover:bg-indigo-600'}`}
                                     >
-                                        {feedback === 'correct' ? 'Harika! 🎉' : feedback === 'wrong' ? 'Tekrar Dene 😔' : 'KONTROL ET'}
+                                        {(feedback === 'correct' || feedback === 'equivalent') ? 'Harika! 🎉' : feedback === 'wrong' ? 'Tekrar Dene 😔' : 'KONTROL ET'}
                                     </button>
                                 </div>
                             </div>
