@@ -7,6 +7,8 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { SITE, UI as STR, GUIDE, HOUSES, MAHALLELER, TOUR } from "./data.js";
 import { Panel, FONT } from "./ui.js";
 import { makeSim } from "./sims.js";
+import { sfx, unlockAudio, SFX } from "./sfx.js";
+import { buildAnimals } from "./animals.js";
 
 // ───────── Durum ─────────
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem("mk_" + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem("mk_" + k, JSON.stringify(v)); } catch { } } };
@@ -84,6 +86,9 @@ const houseAng = {};
 MAHALLELER.forEach(m => { const n = m.houses.length; m.houses.forEach((h, k) => { houseAng[h.id] = (m.angle + (k - (n - 1) / 2) * SPREAD) * D2R; }); });
 const angPos = (a, r) => new THREE.Vector3(r * Math.sin(a), 0, -r * Math.cos(a));
 const housePos = HOUSES.map(h => angPos(houseAng[h.id], R_HOUSE));
+// otlaklar: ağaç ve çalı buraya dikilmez, hayvanlar burada dolaşır
+const PASTURES = [{ a: 80, r: 35, s: 4.5, kind: "sheep", n: 7 }, { a: -4, r: 36, s: 3.2, kind: "sheep", n: 4 }, { a: -90, r: 23, s: 2.4, kind: "hen", n: 6 }].map(p => { const v = angPos(p.a * D2R, p.r); return Object.assign(p, { x: v.x, z: v.z }); });
+const animalsUpdate = buildAnimals(village, heightAt, PASTURES); // köy hayatı
 const posOf = id => housePos[HOUSES.findIndex(h => h.id === id)];
 const doorOf = (id, d = 1.4) => { const p = posOf(id); return p.clone().multiplyScalar((R_HOUSE - HD / 2 - d) / R_HOUSE); }; // kapının önündeki nokta
 const paths = HOUSES.map(h => { const a = houseAng[h.id], s = angPos(a, 12.4), e = angPos(a, R_HOUSE - HD / 2 - 0.4); return [s.x, s.z, e.x, e.z]; }).concat([[0, 12.4, 0, 70]]);
@@ -293,7 +298,7 @@ function decorSpots() { return Object.values(SPOT).map(p => [p.x, p.z]); }
   const TUFT = mergeGeometries([0, 1, 2, 3, 4].map(j => { const g = new THREE.BufferGeometry(), a = j * 1.26, w = 0.06, hgt = 0.35 + (j % 2) * 0.15, lean = 0.12; g.setAttribute("position", new THREE.Float32BufferAttribute([-w * Math.cos(a), 0, -w * Math.sin(a), w * Math.cos(a), 0, w * Math.sin(a), lean * Math.sin(a), hgt, -lean * Math.cos(a)], 3)); g.computeVertexNormals(); const c = new Float32Array([0.22, 0.38, 0.14, 0.22, 0.38, 0.14, 0.55, 0.72, 0.32]); g.setAttribute("color", new THREE.BufferAttribute(c, 3)); return g; }));
   const avoidHouse = (x, z, m) => housePos.some(p => Math.hypot(x - p.x, z - p.z) < m);
   const spots = decorSpots(), board = [8.5, 7.5];
-  const free = (x, z, mh, mp) => !avoidHouse(x, z, mh) && !onPath(x, z, mp) && Math.hypot(x, z) > 14.5 && !spots.some(([dx, dz]) => Math.hypot(x - dx, z - dz) < 5) && Math.hypot(x - 0, z - 40) > 6 && Math.hypot(x - board[0], z - board[1]) > 3;
+  const free = (x, z, mh, mp) => !PASTURES.some(p => Math.hypot(x - p.x, z - p.z) < p.s + 1.8) && !avoidHouse(x, z, mh) && !onPath(x, z, mp) && Math.hypot(x, z) > 14.5 && !spots.some(([dx, dz]) => Math.hypot(x - dx, z - dz) < 5) && Math.hypot(x - 0, z - 40) > 6 && Math.hypot(x - board[0], z - board[1]) > 3;
   const scatter = (n, rMin, rMax, mh, mp, tries = 12000) => { const out = []; for (let t = 0; t < tries && out.length < n; t++) { const a = R() * Math.PI * 2, r = rMin + Math.sqrt(R()) * (rMax - rMin), x = Math.sin(a) * r, z = Math.cos(a) * r; if (free(x, z, mh, mp)) out.push([x, z, R(), R()]); } return out; };
   const shadowL = [];
   const inst = (geo, mat, list, sc, tint, yoff = 0, sh = 0) => {
@@ -409,7 +414,7 @@ const bubble = textTex(1024, 400, (c, w, h) => {
   const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.22, 6), lam("#2B2140")); ant.position.y = 1.52; robot.add(ant);
   const tip = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), new THREE.MeshBasicMaterial({ color: "#FFB703" })); tip.position.y = 1.65; robot.add(tip);
   const ringM = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.03, 8, 30), new THREE.MeshBasicMaterial({ color: "#5EE7FF" })); ringM.rotation.x = Math.PI / 2; ringM.position.y = 0.32; robot.add(ringM);
-  const bs = new THREE.Sprite(new THREE.SpriteMaterial({ map: bubble.tex, transparent: true, fog: false })); bs.scale.set(1.5, 0.59, 1); bs.position.y = 2.0; robot.add(bs);
+  const bs = new THREE.Sprite(new THREE.SpriteMaterial({ map: bubble.tex, transparent: true, fog: false, depthTest: false, depthWrite: false })); bs.renderOrder = 15; bs.scale.set(1.5, 0.59, 1); bs.position.y = 2.0; robot.add(bs);
   robot.userData.bubble = bs; robot.userData.onSelect = () => { if (state.tour) tourNext(); else if (renderer.xr.isPresenting) toggleMenu(true); else setGuide(guideFor()); };
   [head, fm, body, belly].forEach(m => { m.userData.select = robot; });
 }
@@ -630,7 +635,7 @@ function socraticView(h, r) {
         const T = r.trial;
         ui.text(U("trialAsk"), 36, y, { size: 24, color: "#6b5f80", weight: 800 }); y += 38;
         ui.rect(36, y, 952, 150, { fill: "#fff", stroke: h.roof, r: 18, lw: 4 }); ui.text("“" + tx(T.claim) + "”", 512, y + 75, { size: 31, weight: 900, align: "center", baseline: "middle", maxW: 900, maxLines: 3 }); y += 168;
-        ["dogru", "yanlis", "bilinmiyor"].forEach((k, j) => ui.button(36 + j * 322, y, 308, 64, VER[k][1], () => { vote = k; }, { fill: vote === k ? VER[k][0] : "#8C7BA5", active: vote === k, size: 26 }));
+        ["dogru", "yanlis", "bilinmiyor"].forEach((k, j) => ui.button(36 + j * 322, y, 308, 64, VER[k][1], () => { vote = k; sfx(k === T.verdict ? "ok" : "no"); }, { fill: vote === k ? VER[k][0] : "#8C7BA5", active: vote === k, size: 26 }));
         y += 82;
         if (vote) { const ok = vote === T.verdict, hh = 705 - y; ui.rect(36, y, 952, hh, { fill: ok ? "#E3F4EF" : "#FDE8E8", r: 16 }); ui.text((ok ? "✔ " : "✘ ") + U("verdict") + ": " + VER[T.verdict][1], 56, y + 14, { size: 28, weight: 900, color: VER[T.verdict][0] }); ui.text(tx(T.why), 56, y + 56, { size: 26, maxW: 910, weight: 700, maxLines: Math.floor((hh - 66) / 34) }); }
       } else {
@@ -772,7 +777,7 @@ $("#ggbClose").onclick = () => { $("#ggb").classList.remove("on"); $("#ggbFrame"
 function award(rid) {
   if (state.tour) return; // turdaki gösterimler damga vermez
   if (!FULL.includes(rid) || state.stamps.has(rid)) return;
-  state.stamps.add(rid); store.set("stamps", [...state.stamps]);
+  state.stamps.add(rid); store.set("stamps", [...state.stamps]); sfx("stamp");
   const all = FULL.every(id => state.stamps.has(id));
   setGuide(all ? tx(GUIDE.badge) : tx(GUIDE.stamp) + " " + tx(ROOMS[rid].room.name));
   toast((all ? "🏅 " : "🟣 ") + U("stampGot") + tx(ROOMS[rid].room.name));
@@ -780,7 +785,11 @@ function award(rid) {
   updateHUD();
 }
 
+let confirmKey = null, confirmT = 0;
+// çıkış ve sıfırlama bakışla yanlışlıkla tetiklenmesin: iki basış ister
+function askConfirm(k, fn) { if (confirmKey === k && performance.now() - confirmT < 5000) { confirmKey = null; fn(); } else { confirmKey = k; confirmT = performance.now(); setTimeout(() => { if (confirmKey === k && performance.now() - confirmT >= 4900) { confirmKey = null; menu.dirty = true; } }, 5000); } menu.dirty = true; }
 function resetVisitor() {
+  SFX.on = true; store.set("sfx", true);
   state.stamps.clear(); state.visited.clear(); store.set("stamps", []); store.set("visited", []);
   toast(U("newVisitorDone")); updateHUD(); buildHtmlMenu(); front.dirty = true; stopTour(); if (state.loc.type !== "village") toVillage();
 }
@@ -791,12 +800,15 @@ function setGuide(text) {
   const g = $("#guideText"); if (g) g.textContent = text;
   speak(text);
 }
+let speakKeep = null, speechStarted = false, speechEverWorked = false, speechRetry = false, speechNotice = false;
 function speak(text) {
-  if (!("speechSynthesis" in window)) return; speechSynthesis.cancel();
+  if (!("speechSynthesis" in window)) return; speechSynthesis.cancel(); clearInterval(speakKeep);
   if (!state.sound || !text) return;
-  const u = new SpeechSynthesisUtterance(text); u.lang = L() === "tr" ? "tr-TR" : "en-US"; u.rate = 1;
+  const u = new SpeechSynthesisUtterance(text); u.lang = L() === "tr" ? "tr-TR" : "en-US"; u.rate = 1; speechStarted = false; u.onstart = () => { speechStarted = true; speechEverWorked = true; };
   const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith(L())); if (v) u.voice = v;
-  speechSynthesis.speak(u);
+  speechSynthesis.speak(u); try { speechSynthesis.resume(); } catch (e) { }
+  // bazı tarayıcılar (VR dahil) uzun konuşmayı askıya alır: konuşma sürerken düzenli olarak devam ettir
+  speakKeep = setInterval(() => { if (!speechSynthesis.speaking) { clearInterval(speakKeep); return; } try { speechSynthesis.resume(); } catch (e) { } }, 4000);
 }
 
 // ───────── 3 dakikalık tur ─────────
@@ -834,10 +846,12 @@ function tourLook(wall) { // VR'da kullanıcıyı ilgili duvara çevir
 const fadeMesh = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.MeshBasicMaterial({ color: "#000", transparent: true, opacity: 0, depthTest: false }));
 fadeMesh.position.z = -0.2; fadeMesh.renderOrder = 999; camera.add(fadeMesh);
 let fadeState = null;
-function fade(mid) { fadeState = { t: 0, mid, done: false }; }
+function fade(mid) { sfx("door"); fadeState = { t: 0, mid, done: false }; }
 
 // ───────── VR menüsü (kanvas paneli) ─────────
-const menu = new Panel({ w: 1024, h: 760, worldW: 1.0, name: "menu" }); menu.mesh.visible = false; scene.add(menu.mesh);
+const menu = new Panel({ w: 1024, h: 830, worldW: 1.0, name: "menu" }); menu.mesh.visible = false; scene.add(menu.mesh);
+// menü her zaman öne çizilir: duvara ya da eşyaya gömülmez
+menu.mesh.material.depthTest = false; menu.mesh.material.depthWrite = false; menu.mesh.material.transparent = true; menu.mesh.renderOrder = 20;
 let menuMode = "main";
 menu.setView({
   draw(ui) {
@@ -851,20 +865,21 @@ menu.setView({
       ui.button(60, 640, 300, 80, U("back"), () => { menuMode = "main"; }, { fill: "#8C7BA5" });
       return;
     }
-    const B = (i, lab, fn, o = {}) => ui.button(40 + (i % 3) * 320, 120 + Math.floor(i / 3) * 100, 300, 84, lab, fn, Object.assign({ size: 28 }, o));
+    const B = (i, lab, fn, o = {}) => ui.button(40 + (i % 3) * 320, 116 + Math.floor(i / 3) * 92, 300, 78, lab, fn, Object.assign({ size: 26 }, o));
     B(0, U("toVillage"), () => { toggleMenu(false); toVillage(state.loc.house); }, { disabled: state.loc.type === "village" });
     B(1, U("toHall"), () => { toggleMenu(false); enterHall(state.loc.house); }, { disabled: state.loc.type !== "room" });
     B(2, "TR / EN", () => setLang(L() === "tr" ? "en" : "tr"), { fill: "#2A9D8F" });
     B(3, state.sound ? U("soundOn") : U("soundOff"), () => toggleSound(), { active: state.sound, fill: "#2A9D8F" });
-    B(4, state.tour ? U("stopTour") : U("tour"), () => { toggleMenu(false); state.tour ? stopTour() : startTour(); }, { fill: "#E76F51" });
-    B(5, state.tour ? U("next") : U("passport"), () => { if (state.tour) { toggleMenu(false); tourNext(); } else menuMode = "passport"; }, { fill: "#E76F51" });
-    ui.text(U("rooms"), 40, 330, { size: 26, color: "#6b5f80" });
-    HOUSES.forEach((h, i) => ui.button(40 + (i % 3) * 320, 370 + Math.floor(i / 3) * 96, 300, 82, tx(h.name), () => { toggleMenu(false); enterHall(h.id); }, { fill: h.roof, size: 24 }));
-    ui.button(680, 466, 300, 82, U("credits"), () => { menuMode = "about"; }, { fill: "#8C7BA5", size: 28 });
-    ui.button(40, 600, 300, 84, U("exitVR"), () => { const s = renderer.xr.getSession(); if (s) s.end(); }, { fill: "#C0392B", size: 26 });
-    ui.button(360, 600, 300, 84, U("newVisitor"), () => resetVisitor(), { fill: "#8C7BA5", size: 24 });
-    ui.button(680, 600, 300, 84, U("close"), () => toggleMenu(false), { fill: "#6B4A9E", size: 28 });
-    ui.text(U("vrHelp"), 40, 705, { size: 20, color: "#6b5f80", maxW: 950 });
+    B(4, SFX.on ? U("sfxOn") : U("sfxOff"), () => toggleSfx(), { active: SFX.on, fill: "#2A9D8F" });
+    B(5, state.tour ? U("stopTour") : U("tour"), () => { toggleMenu(false); state.tour ? stopTour() : startTour(); }, { fill: "#E76F51" });
+    B(6, state.tour ? U("next") : U("passport"), () => { if (state.tour) { toggleMenu(false); tourNext(); } else menuMode = "passport"; }, { fill: "#E76F51" });
+    B(7, U("credits"), () => { menuMode = "about"; }, { fill: "#8C7BA5" });
+    B(8, confirmKey === "reset" ? U("sure") : U("newVisitor"), () => askConfirm("reset", resetVisitor), { fill: confirmKey === "reset" ? "#C0392B" : "#8C7BA5", size: 24 });
+    ui.text(U("houses"), 40, 398, { size: 24, color: "#6b5f80" });
+    HOUSES.forEach((h, i) => ui.button(40 + (i % 3) * 320, 432 + Math.floor(i / 3) * 84, 300, 74, tx(h.name), () => { toggleMenu(false); enterHall(h.id); }, { fill: h.roof, size: 23 }));
+    ui.button(360, 684, 300, 74, U("close"), () => toggleMenu(false), { fill: "#6B4A9E", size: 28 });
+    ui.button(680, 684, 300, 74, confirmKey === "exit" ? U("sure") : U("exitVR"), () => askConfirm("exit", () => { const s = renderer.xr.getSession(); if (s) s.end(); }), { fill: "#C0392B", size: confirmKey === "exit" ? 22 : 26 });
+    ui.text(U("vrHelp"), 40, 782, { size: 20, color: "#6b5f80", maxW: 950, maxLines: 2 });
   }
 });
 function drawPassport(ui, x, y, back) {
@@ -876,17 +891,24 @@ function drawPassport(ui, x, y, back) {
     ui.text(tx(r.room.name).split("·")[0].replace(/ Odası$| Room$/, "").trim(), cx, cy + 46, { size: 17, align: "center", maxW: 180, maxLines: 1 });
   });
   const all = FULL.every(id => state.stamps.has(id));
-  ui.text(all ? "🏅 " + U("badgeText") : "", x, y + 480, { size: 28, weight: 900, color: "#2A9D8F", maxW: 940 });
-  ui.button(x + 20, y + 520, 300, 80, U("back"), back, { fill: "#8C7BA5" });
+  ui.text(all ? "🏅 " + U("badgeText") : "", x, y + 545, { size: 28, weight: 900, color: "#2A9D8F", maxW: 940 });
+  ui.button(x + 20, y + 585, 300, 76, U("back"), back, { fill: "#8C7BA5" });
 }
 function toggleMenu(on) {
   if (!renderer.xr.isPresenting) { openHtmlMenu(on); return; }
   if (on === undefined) on = !menu.mesh.visible;
-  menu.mesh.visible = on; if (!on) { menuMode = "main"; return; }
-  menu.dirty = true;
+  menu.mesh.visible = on; if (!on) { menuMode = "main"; confirmKey = null; return; }
+  menu.dirty = true; sfx("open"); placeMenu();
+}
+function placeMenu() {
   const cp = new THREE.Vector3(), cq = new THREE.Quaternion(); camera.getWorldPosition(cp); camera.getWorldQuaternion(cq);
   const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(cq); fwd.y = 0; fwd.normalize();
-  menu.mesh.position.copy(cp).addScaledVector(fwd, 1.2); menu.mesh.position.y = cp.y - 0.12;
+  let d = 1.0;
+  if (interior.visible) { const lp = interior.worldToLocal(cp.clone()), lim = 4.75; let tw = Infinity; // odada menüyü duvarın önünde tut
+    if (Math.abs(fwd.x) > 1e-4) tw = Math.min(tw, ((fwd.x > 0 ? lim : -lim) - lp.x) / fwd.x);
+    if (Math.abs(fwd.z) > 1e-4) tw = Math.min(tw, ((fwd.z > 0 ? lim : -lim) - lp.z) / fwd.z);
+    d = Math.max(0.5, Math.min(d, tw - 0.15)); }
+  menu.mesh.position.copy(cp).addScaledVector(fwd, d); menu.mesh.position.y = cp.y - 0.1;
   menu.mesh.lookAt(cp.x, menu.mesh.position.y, cp.z);
 }
 
@@ -913,6 +935,7 @@ function groundHit(r) { // arazi ağını taramak yerine yükseklik fonksiyonu �
 function pick(raycaster) {
   if (!raycaster.camera) raycaster.camera = camera; // isim tabelası (Sprite) ışın testi için kamera ister
   const hits = raycaster.intersectObjects(targets(), false);
+  if (menu.mesh.visible) { const mh = hits.find(x => x.object === menu.mesh); if (mh) return mh; } // menü her şeyin önünde çizilir, önce o seçilir
   let h = hits.length ? hits[0] : null;
   if (state.loc.type === "village") { const g = groundHit(raycaster.ray); if (g && (!h || g.distance < h.distance)) h = g; }
   return h;
@@ -950,22 +973,22 @@ const handFactory = new XRHandModelFactory();
 const ctrls = [0, 1].map(i => {
   const c = renderer.xr.getController(i); dolly.add(c);
   const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -1)]);
-  const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: "#5EE7FF" })); line.scale.z = 6; c.add(line);
-  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 6), new THREE.MeshBasicMaterial({ color: "#FFB703" })); dot.visible = false; scene.add(dot);
+  const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: "#5EE7FF", transparent: true, depthTest: false })); line.scale.z = 6; line.renderOrder = 25; c.add(line);
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 6), new THREE.MeshBasicMaterial({ color: "#FFB703", transparent: true, depthTest: false })); dot.renderOrder = 26; dot.visible = false; scene.add(dot);
   const grip = renderer.xr.getControllerGrip(i); dolly.add(grip);
   const hand = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.03, 0.14, 10), lam("#6B4A9E")); hand.rotation.x = Math.PI / 2; grip.add(hand);
   const xhand = renderer.xr.getHand(i); dolly.add(xhand); xhand.add(handFactory.createHandModel(xhand, "spheres")); // Quest el takibi: çimdik = seç
   const st = { c, line, dot, src: null, panel: null, hit: null, prevBtn: false, snap: false, dk: null, dt: 0, fired: false };
   c.addEventListener("connected", e => { st.src = e.data; hand.visible = !e.data.hand; line.visible = e.data.targetRayMode !== "gaze"; if (e.data.targetRayMode === "gaze") { state.gazeMode = true; setGuide(tx(GUIDE.intro) + " " + U("gazeHelp")); } });
   c.addEventListener("disconnected", () => { st.src = null; st.grab = null; st.panel = null; });
-  c.addEventListener("selectstart", () => { if (st.src && st.src.targetRayMode === "gaze") { st.fired = true; st.dt = 0; } onSelectStart(st); });
+  c.addEventListener("selectstart", () => { unlockAudio(); if (speechRetry && renderer.xr.isPresenting) { speechRetry = false; if (state.sound && !speechStarted) { speak(state.guide); setTimeout(() => { if (!speechStarted && !speechEverWorked && !speechNotice) { speechNotice = true; toast(U("noVoice")); setGuide(U("noVoice")); } }, 2500); } } if (st.src && st.src.targetRayMode === "gaze") { st.fired = true; st.dt = 0; } onSelectStart(st); });
   c.addEventListener("selectend", () => { if (st.grab) { const g = st.grab; st.grab = null; if (g.moved < 0.12 && performance.now() - g.t0 < 650) g.s.userData.onSelect(); } if (st.panel) { const h = rayFrom(st).intersectObject(st.panel.mesh, false)[0]; st.panel.pointer("up", h && h.uv ? h.uv : { x: 0, y: 0 }); st.panel = null; } });
   return st;
 });
 const tmpM = new THREE.Matrix4(), vrRay = new THREE.Raycaster();
 function rayFrom(st) { tmpM.identity().extractRotation(st.c.matrixWorld); vrRay.ray.origin.setFromMatrixPosition(st.c.matrixWorld); vrRay.ray.direction.set(0, 0, -1).applyMatrix4(tmpM); vrRay.far = 60; return vrRay; }
 const dwellRing = new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 32, 1, Math.PI / 2, -Math.PI * 2), new THREE.MeshBasicMaterial({ color: "#FFB703", depthTest: false, transparent: true }));
-dwellRing.renderOrder = 20; dwellRing.visible = false; scene.add(dwellRing);
+dwellRing.renderOrder = 27; dwellRing.visible = false; scene.add(dwellRing);
 const DWELL = 1.5;
 function dwellKey(h) {
   if (!h) return null;
@@ -979,9 +1002,10 @@ function onSelectStart(st) {
   const h = pick(rayFrom(st)); if (!h) return;
   if (h.object.userData.panel) { const p = h.object.userData.panel; if (h.uv && p.pointer("down", h.uv)) st.panel = p; return; }
   const s = selectable(h.object);
-  if (s && s.userData.grab && st.src && st.src.targetRayMode !== "gaze") { const d = rayFrom(st).ray.direction; st.grab = { s, t0: performance.now(), yaw: Math.atan2(d.x, d.z), pitch: Math.asin(Math.max(-1, Math.min(1, d.y))), moved: 0 }; st.grab.y0 = st.grab.yaw; st.grab.p0 = st.grab.pitch; return; }
+  if (s && s.userData.grab && st.src && st.src.targetRayMode !== "gaze") { const d = rayFrom(st).ray.direction; sfx("grab"); st.grab = { s, t0: performance.now(), yaw: Math.atan2(d.x, d.z), pitch: Math.asin(Math.max(-1, Math.min(1, d.y))), moved: 0 }; st.grab.y0 = st.grab.yaw; st.grab.p0 = st.grab.pitch; return; }
   if (s) { s.userData.onSelect(); return; }
   if (h.object.userData.teleport) {
+    sfx("step");
     let { x, z } = h.point; if (state.loc.type !== "village") { x = Math.max(-4.3, Math.min(4.3, x)); z = Math.max(-4.3, Math.min(4.3, z)); }
     const cp = new THREE.Vector3(); camera.getWorldPosition(cp); // baş ofsetini koru
     dolly.position.x += x - cp.x; dolly.position.z += z - cp.z; dolly.position.y = (state.loc.type === "village" ? heightAt(x, z) : 0) + eyeOff;
@@ -1035,6 +1059,9 @@ function xrInput(dt) {
 // ───────── VR oturumu ─────────
 let flatSave = null;
 renderer.xr.addEventListener("sessionstart", () => {
+  unlockAudio(); if ("speechSynthesis" in window) { try { speechSynthesis.resume(); } catch (e) { } }
+  if (!store.get("vrVoiceSet", false)) { state.sound = true; store.set("vrVoiceSet", true); } // gözlükte ilk girişte anlatım açık başlar
+  setTimeout(() => { unlockAudio(); if (state.sound && "speechSynthesis" in window && !speechStarted) { if (!speechSynthesis.speaking && !speechSynthesis.pending) speak(state.guide); speechRetry = true; } }, 2500);
   avatar.visible = false; walkMarker.visible = false; AV.keys.clear(); AV.goal = null; AV.onArrive = null;
   flatSave = { p: camera.position.clone(), t: controls.target.clone() };
   controls.enabled = false; document.body.classList.add("inxr"); const fb = $("#flat"); fb.classList.remove("on"); $("#flatBox").innerHTML = "";
@@ -1061,6 +1088,7 @@ renderer.xr.addEventListener("sessionend", () => {
   if (ggbPending) { const g = ggbPending; ggbPending = null; setTimeout(() => openGGB(g), 300); }
 });
 async function enterVR() {
+  unlockAudio();
   if (!navigator.xr) return;
   try {
     const s = await navigator.xr.requestSession("immersive-vr", { optionalFeatures: ["local-floor", "bounded-floor", "hand-tracking"] });
@@ -1081,11 +1109,15 @@ renderer.setAnimationLoop((ts) => {
     const goal = new THREE.Vector3();
     if (renderer.xr.isPresenting) { const cp = new THREE.Vector3(), q = new THREE.Quaternion(); camera.getWorldPosition(cp); camera.getWorldQuaternion(q); const f = new THREE.Vector3(0, 0, -1).applyQuaternion(q); f.y = 0; f.normalize(); goal.copy(cp).addScaledVector(f, 2.4).add(new THREE.Vector3(-f.z, 0, f.x).multiplyScalar(-1.2)); }
     else goal.copy(controls.target).add(new THREE.Vector3(1.6, 0, 1.2));
+    housePos.forEach(p => { const dx = goal.x - p.x, dz = goal.z - p.z, d = Math.hypot(dx, dz); if (d < 5.6) { const k = 5.6 / Math.max(d, 1e-3); goal.x = p.x + dx * k; goal.z = p.z + dz * k; } }); // robot evlerin içine girmesin
     if (robot.position.distanceTo(goal) > 25) robot.position.copy(goal); else robot.position.lerp(goal, Math.min(1, dt * 1.5));
     robot.position.y = heightAt(robot.position.x, robot.position.z) + 0.15;
     const cp = new THREE.Vector3(); camera.getWorldPosition(cp); robot.rotation.y = Math.atan2(cp.x - robot.position.x, cp.z - robot.position.z);
   } else robot.position.y = 0.1;
   robot.userData.bubble.visible = renderer.xr.isPresenting && !menu.mesh.visible && performance.now() - (state.guideAt || 0) < 12000;
+  animalsUpdate(dt, t);
+  // menü görüş alanından çıkınca önüne gelsin (VR)
+  if (menu.mesh.visible && renderer.xr.isPresenting) { const cp = new THREE.Vector3(), cq = new THREE.Quaternion(); camera.getWorldPosition(cp); camera.getWorldQuaternion(cq); const f = new THREE.Vector3(0, 0, -1).applyQuaternion(cq), m = menu.mesh.position.clone().sub(cp).normalize(); const pointing = ctrls.some(s => s.hit && s.hit.object === menu.mesh); if (!pointing && Math.abs(f.y) < 0.8) { f.y = 0; m.y = 0; f.normalize(); m.normalize(); if (f.dot(m) < 0.5) placeMenu(); } }
   // simülatör
   if (currentSim && currentSim.update) currentSim.update(dt);
   [front, left, right].forEach(p => interior.visible && p.mesh.visible && p.update());
@@ -1127,6 +1159,7 @@ function setLang(l) {
   if (state.loc.type === "room") { const { house: h, room: r } = ROOMS[state.loc.room]; left.setView(infoView(h, r)); right.setView(socraticView(h, r)); }
   setGuide(guideFor()); updateHUD(); buildHtmlMenu();
 }
+function toggleSfx() { SFX.on = !SFX.on; store.set("sfx", SFX.on); if (SFX.on) { unlockAudio(); sfx("click"); } updateHUD(); menu.dirty = true; }
 function toggleSound() { state.sound = !state.sound; if (state.sound) speak(state.guide); else if ("speechSynthesis" in window) speechSynthesis.cancel(); updateHUD(); menu.dirty = true; }
 function updateHUD() {
   const crumb = $("#crumb"); if (!crumb) return;
@@ -1134,7 +1167,9 @@ function updateHUD() {
   if (state.loc.house) parts.push(tx(HOUSES.find(h => h.id === state.loc.house).name));
   if (state.loc.room) parts.push(tx(ROOMS[state.loc.room].room.name));
   crumb.textContent = parts.join(" › ");
-  $("#bSound").textContent = state.sound ? "🔊 " + U("soundOn") : "🔇 " + U("soundOff");
+  const narrow = innerWidth < 700; // dar ekranda yalnız simge: araç çubuğu iki satırı geçmesin
+  $("#bSound").textContent = (state.sound ? "🗣️" : "🤐") + (narrow ? "" : " " + (state.sound ? U("soundOn") : U("soundOff")));
+  const bs = $("#bSfx"); if (bs) bs.textContent = (SFX.on ? "🔔" : "🔕") + (narrow ? "" : " " + (SFX.on ? U("sfxOn") : U("sfxOff")));
   $("#bTour").textContent = state.tour ? "■ " + U("stopTour") : "▶ " + U("tour");
   $("#tourNext").style.display = state.tour ? "" : "none";
   $("#walls").style.display = state.loc.type === "room" ? "" : "none";
@@ -1167,7 +1202,10 @@ $("#bStartTour").onclick = () => { beginFree(); setTimeout(startTour, 300); };
 const vrTap = () => { if (document.body.classList.contains("novr")) toast(U("vrHow")); else enterVR(); };
 $("#bVRintro").onclick = vrTap; $("#bVR").onclick = vrTap; $("#bigVR").onclick = vrTap; $("#bView").onclick = () => toggleFP();
 $("#bLangIntro").onclick = $("#bLang").onclick = () => setLang(L() === "tr" ? "en" : "tr");
-$("#bSound").onclick = toggleSound;
+$("#bSound").onclick = toggleSound; $("#bSfx").onclick = toggleSfx;
+SFX.on = store.get("sfx", true);
+["pointerdown", "keydown", "touchend"].forEach(ev => addEventListener(ev, unlockAudio, { capture: true, passive: true }));
+Panel.onPress = h => sfx(h.drag ? "grab" : "click");
 $("#bTour").onclick = () => (state.tour ? stopTour() : startTour());
 $("#tourNext").onclick = tourNext;
 $("#bMenu").onclick = () => openHtmlMenu();
@@ -1191,6 +1229,7 @@ if (navigator.xr) navigator.xr.isSessionSupported("immersive-vr").then(ok => { i
 camera.position.set(-30, 30, 70); controls.target.set(0, 2, 0); state.wall = "front"; setOrbitVillage(); onResize();
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { setLang(state.lang); });
 window.MK = {
+  _shot(p, t) { const c = camera.clone(); c.position.set(...p); c.lookAt(...t); c.updateMatrixWorld(); renderer.render(scene, c); return renderer.domElement.toDataURL('image/png'); },
   _gaze(o, tgt, secs) { const st = ctrls[0]; const saved = st.src; st.src = { targetRayMode: 'gaze', handedness: 'none', gamepad: null }; st.c.position.copy(o); st.c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, -1), tgt.clone().sub(o).normalize()); st.c.updateMatrix(); st.c.updateMatrixWorld(true); for (let t = 0; t < secs; t += 0.05) xrInput(0.05); st.src = saved; return { loc: state.loc, fired: st.fired, dk: st.dk, hit: st.hit && (st.hit.object.name || st.hit.object.type), d: st.hit && st.hit.distance }; },
   _dk(o, tgt) { const r = new THREE.Raycaster(o, tgt.clone().sub(o).normalize()); const h = pick(r); if (!h) return 'nohit'; const P = h.object.userData.panel; return { key: dwellKey(h), uv: h.uv, xy: P && P.toXY(h.uv), n: P && P.hits.length }; },
   _xrEvt(type) { renderer.xr.dispatchEvent({ type }); },

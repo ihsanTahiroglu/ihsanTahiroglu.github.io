@@ -24,7 +24,7 @@ export const SITE = {
 export const UI = {
   tr: {
     start: "Serbest Dolaş", tour: "3 Dakikalık Tur", vr: "VR'a Gir", vrNo: "Bu cihazda VR yok",
-    menu: "Menü", village: "Köy", lang: "EN", sound: "Sesli anlatım", soundOn: "Ses: Açık", soundOff: "Ses: Kapalı",
+    menu: "Menü", village: "Köy", lang: "EN", sound: "Sesli anlatım", soundOn: "Anlatım: Açık", soundOff: "Anlatım: Kapalı", sfxOn: "Ses efekti: Açık", sfxOff: "Ses efekti: Kapalı", sure: "Emin misin? Tekrar bas", houses: "Evler", noVoice: "Bu gözlükte sesli anlatım çalışmıyor. Kübo'nun yazılarını balonda okuyabilirsin.",
     passport: "Pasaport", back: "Geri", close: "Kapat", next: "İleri", stopTour: "Turu bitir", pause: "Durdur",
     toVillage: "Köye dön", toHall: "Salona dön", enter: "Eve gir", rooms: "Odalar",
     history: "Tarihçe", origin: "Nereden geldi?", daily: "Günlük hayatta",
@@ -47,7 +47,7 @@ export const UI = {
   },
   en: {
     start: "Free Roam", tour: "3-Minute Tour", vr: "Enter VR", vrNo: "VR not available on this device",
-    menu: "Menu", village: "Village", lang: "TR", sound: "Narration", soundOn: "Voice: On", soundOff: "Voice: Off",
+    menu: "Menu", village: "Village", lang: "TR", sound: "Narration", soundOn: "Narration: On", soundOff: "Narration: Off", sfxOn: "Sound effects: On", sfxOff: "Sound effects: Off", sure: "Sure? Press again", houses: "Houses", noVoice: "Spoken narration does not work on this headset. You can read Kübo's words in the bubble.",
     passport: "Passport", back: "Back", close: "Close", next: "Next", stopTour: "End tour", pause: "Pause",
     toVillage: "Back to village", toHall: "Back to hall", enter: "Enter house", rooms: "Rooms",
     history: "History", origin: "Where did it come from?", daily: "In daily life",

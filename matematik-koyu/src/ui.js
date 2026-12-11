@@ -48,6 +48,7 @@ export class Panel {
     if (type === "down") {
       const h = this.find(x, y);
       if (!h) return false;
+      if (Panel.onPress) Panel.onPress(h);
       if (h.drag) { this.capture = h; h.drag("down", x, y); }
       else if (h.fn) h.fn(x, y);
       this.dirty = true;
@@ -115,7 +116,8 @@ export class UI {
     this.rect(x, y + (hov ? -3 : 0), w, h, { fill: f, r });
     this.c.restore();
     if (hov) this.rect(x, y - 3, w, h, { stroke: "#FFFFFF", lw: 4, r });
-    this.text(label, x + w / 2, y + h / 2 + (hov ? -3 : 0), { size, color: active ? "#2B2140" : color, align: "center", baseline: "middle", weight });
+    let fs = size; this.font(fs, weight); while (fs > 14 && this.c.measureText(String(label)).width > w - 16) { fs -= 1; this.font(fs, weight); } // uzun etiket düğmeye sığsın
+    this.text(label, x + w / 2, y + h / 2 + (hov ? -3 : 0), { size: fs, color: active ? "#2B2140" : color, align: "center", baseline: "middle", weight });
     if (!disabled) this.p.hits.push({ x, y, w, h, fn, id });
     return id;
   }

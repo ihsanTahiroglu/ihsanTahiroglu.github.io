@@ -1,4 +1,5 @@
 // Örüntü ve Cebir Mahallesi simülatörleri (2. aşama, 2. parti). İhsan Tahiroğlu'nun BİLSEM etkinliklerinden VR duvarına uyarlandı.
+import { sfx } from "./sfx.js";
 const INK = "#2B2140", MUTED = "#6b5f80";
 const T = (L, tr, en) => (L === "tr" ? tr : en);
 const FIB = [0, 1]; for (let i = 2; i < 40; i++) FIB.push(FIB[i - 1] + FIB[i - 2]);
@@ -46,7 +47,7 @@ export const FACTORY4 = {
           // tahmin
           const rx = 700, rw = 544; box(ui, rx, 184, rw, 300);
           if (m < 12) { ui.text(T(L, "Gelecek ay kaç çift olur?", "How many pairs next month?"), rx + 20, 200, { size: 26, weight: 900 });
-            opts.forEach((v, i) => ui.button(rx + 20 + i * 172, 250, 160, 70, String(v), () => { if (v === total(m + 1)) { guessOk++; const ok = T(L, "Doğru! Yetişkinler yavru doğurur, yavrular büyür: " + total(m) + " + " + adults(m) + " = " + v, "Right! Adults give birth, the young grow up: " + total(m) + " + " + adults(m) + " = " + v); m++; newOpts(); msg = ok; if (guessOk >= 3) env.award(); check(); } else msg = T(L, "İpucu: bu ay yetişkin olan her çift bir yavru çift doğurur. Bu ay kaç yetişkin var?", "Hint: every adult pair this month has one young pair. How many adults are there now?"); }, { fill: "#2A9D8F", size: 30 }));
+            opts.forEach((v, i) => ui.button(rx + 20 + i * 172, 250, 160, 70, String(v), () => { if (v === total(m + 1)) { guessOk++; const ok = T(L, "Doğru! Yetişkinler yavru doğurur, yavrular büyür: " + total(m) + " + " + adults(m) + " = " + v, "Right! Adults give birth, the young grow up: " + total(m) + " + " + adults(m) + " = " + v); m++; newOpts(); msg = ok; sfx("ok"); if (guessOk >= 3) env.award(); check(); } else { sfx("no"); msg = T(L, "İpucu: bu ay yetişkin olan her çift bir yavru çift doğurur. Bu ay kaç yetişkin var?", "Hint: every adult pair this month has one young pair. How many adults are there now?"); } }, { fill: "#2A9D8F", size: 30 }));
             ui.text(msg, rx + 20, 340, { size: 22, maxW: rw - 40, maxLines: 5, weight: 800, color: msg.startsWith("İpucu") || msg.startsWith("Hint") ? "#C0392B" : "#1d7a6e" });
           } else ui.text(adultStart ? T(L, "12 ay sonra 377 çift! Çift baştan doğurabildiği için dizi bir adım önde başlar. Leonardo'nun kitaptaki cevabı budur.", "377 pairs after 12 months! The pair can give birth from the start, so the sequence starts one step ahead. That is Leonardo's answer in the book.") : T(L, "12 ay sonra 233 çift. Şimdi 'Başta yetişkin çift'i dene: Leonardo neden 377 buldu?", "233 pairs after 12 months. Now try 'Start: adult pair': why did Leonardo get 377?"), rx + 20, 200, { size: 25, weight: 900, maxW: rw - 40, maxLines: 6 });
           ui.text(T(L, "Doğru tahmin: ", "Correct guesses: ") + guessOk, rx + 20, 450, { size: 22, weight: 900 });
@@ -107,7 +108,7 @@ export const FACTORY4 = {
           ui.stepper(36, 186, "n", n, () => { n = Math.max(1, n - 1); }, () => { n = Math.min(10, n + 1); }, { w: 320, color: col });
           ui.rect(36, 320, 320, 130, { fill: "#fff", stroke: "#E6DCCB", r: 18 }); ui.text(`T(${n}) = ${Array.from({ length: n }, (_, i) => i + 1).join(" + ")}`, 56, 340, { size: 20, maxW: 280, maxLines: 2, weight: 800 }); ui.text("= " + Tn(n), 56, 400, { size: 36, weight: 900, color: "#E76F51" });
           ui.text(T(L, "7. üçgende kaç çakıl var? Çizmeden bul.", "How many pebbles in the 7th triangle? Find it without drawing."), 36, 478, { size: 22, weight: 900, maxW: 320 });
-          [21, 28, 35].forEach((v, i) => ui.button(36 + i * 110, 560, 100, 64, String(v), () => { msgT = v === 28 ? T(L, "Doğru: 21 + 7 = 28.", "Right: 21 + 7 = 28.") : T(L, "İpucu: 6. üçgen 21; yeni satırda kaç çakıl var?", "Hint: the 6th is 21; how many pebbles in the new row?"); }, { fill: "#2A9D8F", size: 28 }));
+          [21, 28, 35].forEach((v, i) => ui.button(36 + i * 110, 560, 100, 64, String(v), () => { sfx(v === 28 ? "ok" : "no"); msgT = v === 28 ? T(L, "Doğru: 21 + 7 = 28.", "Right: 21 + 7 = 28.") : T(L, "İpucu: 6. üçgen 21; yeni satırda kaç çakıl var?", "Hint: the 6th is 21; how many pebbles in the new row?"); }, { fill: "#2A9D8F", size: 28 }));
           ui.text(msgT, 36, 640, { size: 22, maxW: 320, maxLines: 4, weight: 800 });
           const sx = 380, sw = 864; sand(sx, 184, sw, 586); const r = Math.min(26, 520 / (n * 2.2));
           for (let row = 0; row < n; row++) for (let j = 0; j <= row; j++) dot(ui, sx + sw / 2 + (j - row / 2) * r * 2.3, 230 + row * r * 2.1 + r, r, row === n - 1 ? "#E76F51" : "#8D6E63");

@@ -1,5 +1,6 @@
 // Cisim Atölyesi VR: masadaki 3B cisim + duvar paneli. Çekirdek: cisim.js (İhsan Tahiroğlu, Cisim Atölyesi 3D).
 import * as THREE from "three";
+import { sfx } from "./sfx.js";
 import { SOLIDS, SORDER, measures, counts, boxNets, prismTrees, pyrTrees, netPlan, netMatrices, faceColor, fanGeo, rod, buildCurvedNet, C, setPi } from "./cisim.js";
 const INK = "#2B2140", MUTED = "#6b5f80";
 const T = (L, tr, en) => (L === "tr" ? tr : en);
@@ -40,29 +41,34 @@ export const FACTORY3 = {
       } else if (s.kind === "cyl" || s.kind === "cone") { buildCurvedNet(s, outer, NET, MAT); }
       else { const sp = new THREE.Mesh(new THREE.SphereGeometry(s.r, 40, 28), MAT(0x818CF8, { opacity: 0.9 })); sp.position.y = s.r; outer.add(sp); obj.update = () => { }; }
       spin.add(outer); spin.scale.setScalar(1); spin.quaternion.identity(); spin.position.set(0, 0, 0);
-      const box = t => { obj.update(t); outer.position.set(0, 0, 0); outer.updateMatrixWorld(true); return new THREE.Box3().setFromObject(outer); };
-      const Rfit = Math.max(box(0).getBoundingSphere(new THREE.Sphere()).radius, box(1).getBoundingSphere(new THREE.Sphere()).radius);
-      spin.scale.setScalar(0.88 / Rfit); spin.rotation.set(st.pitch, st.yaw, 0); apply(true);
+      const box = t => { obj.update(t); outer.position.set(0, 0, 0); spin.updateMatrixWorld(true); return new THREE.Box3().setFromObject(outer); };
+      // masaya sığdır: açınım, yarı katlı ve katlı her hâlde ayak izi ve dönme küresi masanın (yarıçap 0.95) içinde kalsın
+      let fit = Infinity; [0, 0.25, 0.5, 0.75, 1].forEach(t => { const b = box(t), sz = b.getSize(new THREE.Vector3()), rh = Math.hypot(sz.x, sz.z) / 2, rs = b.getBoundingSphere(new THREE.Sphere()).radius; fit = Math.min(fit, 0.8 / Math.max(rh, 1e-6), 0.86 / Math.max(rs, 1e-6)); if (t === 1) fit = Math.min(fit, 0.6 / Math.max(sz.x, sz.y, sz.z, 1e-6)); }); // katlı cisim en çok 60 cm: duvar panelini kapatmasın
+      spin.scale.setScalar(fit); spin.rotation.set(st.pitch, st.yaw, 0); apply(true);
     }
     let lastT = -1;
-    function apply(force) {
+    function apply(force, precise = true) {
       if (!obj || (!force && Math.abs(lastT - st.t) < 1e-4)) return; lastT = st.t;
       obj.update(st.t); obj.outer.position.set(0, 0, 0);
       const sc = spin.scale.x; spin.quaternion.identity(); spin.scale.setScalar(1); spin.position.set(0, 0, 0); spin.updateMatrixWorld(true);
       const b = new THREE.Box3().setFromObject(obj.outer), p = spin.getWorldPosition(new THREE.Vector3()); b.min.sub(p); b.max.sub(p);
       const c = b.getCenter(new THREE.Vector3()); obj.outer.position.copy(c).multiplyScalar(-1);
-      spin.rotation.set(st.pitch, st.yaw, 0); spin.scale.setScalar(sc); spin.position.y = (c.y - b.min.y) * sc + 0.01;
+      spin.rotation.set(st.pitch, st.yaw, 0); spin.scale.setScalar(sc); spin.position.y = 0; spin.updateMatrixWorld(true);
+      // döndürülmüş hâlin en alt noktasını masanın üstüne kaldır: cisim masanın içine girmez
+      const wb = new THREE.Box3().setFromObject(obj.outer, precise), sy = stage.getWorldPosition(new THREE.Vector3()).y, ws = stage.getWorldScale(new THREE.Vector3()).y;
+      spin.position.y = (sy - wb.min.y) / ws - 0.008; // masa üstü 0.96, sahne 0.97
     }
     const choose = k => { st.k = k; st.d = defaults(k); st.ni = 0; st.t = 0; st.target = 0; build(); };
     build();
-    prop.userData.onSelect = () => { st.target = st.target > 0.5 ? 0 : 1; env.redraw(); };
-    const turn = (dy, dx) => { st.yaw += dy; st.pitch = Math.max(-1.2, Math.min(1.2, st.pitch + dx)); spin.rotation.set(st.pitch, st.yaw, 0); };
+    prop.userData.onSelect = () => { st.target = st.target > 0.5 ? 0 : 1; sfx(st.target > 0.5 ? "fold" : "unfold"); env.redraw(); };
+    const turn = (dy, dx) => { if (!dy && !dx) return; const lim = st.target < 0.5 ? 0.6 : 1.2; st.yaw += dy; st.pitch = Math.max(-lim, Math.min(lim, st.pitch + dx)); apply(true, false); clearTimeout(st.settle); st.settle = setTimeout(() => apply(true), 200); }; // açık açınım fazla dikilmesin; sürüklerken hızlı ölçüm, durunca kesin
     prop.userData.grab = { move: turn };
     prop.traverse(o => { if (o.isMesh) o.userData.select = prop; });
     const reSelect = () => prop.traverse(o => { if (o.isMesh) o.userData.select = prop; });
     let dragging = false;
     return {
       prop, propPos: [0, 0, -2.2],
+      _dbg: { st, build, apply, choose, variants, spin, stage },
       demo() { choose("kup"); st.target = 1; setTimeout(() => { st.ni = 5; build(); reSelect(); st.t = 0; st.target = 1; }, 5200); },
       animating: () => Math.abs(st.t - st.target) > 0.001,
       update(dt) {
@@ -90,12 +96,12 @@ export const FACTORY3 = {
         ui.text(st.t < 0.02 ? T(L, "Açık (açınım)", "Open (net)") : st.t > 0.98 ? T(L, "Kapalı (cisim)", "Closed (solid)") : T(L, "%" + Math.round(st.t * 100) + " katlandı", Math.round(st.t * 100) + "% folded"), mx, yy, { size: 22, weight: 900 });
         const sy = yy + 40; ui.rect(mx, sy, mw - 130, 24, { fill: "#E6DCCB", r: 12 }); ui.rect(mx, sy, (mw - 130) * st.t, 24, { fill: "#2F6690", r: 12 }); ui.circle(mx + (mw - 130) * st.t, sy + 12, 22, "#FFB703", INK, 3);
         ui.hit(mx - 20, sy - 30, mw - 90, 84, null, { drag: (type, x) => { dragging = type !== "up"; st.t = Math.max(0, Math.min(1, (x - mx) / (mw - 130))); st.target = st.t > 0.5 ? 1 : 0; if (type === "up") st.target = st.t; } });
-        ui.button(mx + mw - 110, sy - 18, 110, 60, st.target > 0.5 ? "◀ " + T(L, "Aç", "Open") : T(L, "Katla", "Fold") + " ▶", () => { st.target = st.target > 0.5 ? 0 : 1; }, { fill: "#E76F51", size: 21, r: 12 });
+        ui.button(mx + mw - 110, sy - 18, 110, 60, st.target > 0.5 ? "◀ " + T(L, "Aç", "Open") : T(L, "Katla", "Fold") + " ▶", () => { st.target = st.target > 0.5 ? 0 : 1; sfx(st.target > 0.5 ? "fold" : "unfold"); }, { fill: "#E76F51", size: 21, r: 12 });
         const by = sy + 62;
         ui.button(mx, by, 236, 48, T(L, "Eş ayrıtlar: ", "Matching edges: ") + (st.es ? T(L, "açık", "on") : T(L, "kapalı", "off")), () => { st.es = !st.es; build(); reSelect(); }, { fill: "#8C7BA5", active: st.es, size: 19, r: 12 });
         ui.button(mx + 246, by, 112, 48, "π ≈ " + (st.pi === 3 ? "3" : "3,14"), () => { st.pi = st.pi === 3 ? 3.14 : 3; }, { fill: "#8C7BA5", size: 20, r: 12 });
         ui.button(mx + 368, by, 122, 48, st.adv ? "BİLSEM ✓" : "BİLSEM", () => { st.adv = !st.adv; }, { fill: "#6B4A9E", active: st.adv, size: 19, r: 12 });
-        ui.button(mx, by + 58, 118, 48, "⟲ 45°", () => turn(-Math.PI / 4, 0), { fill: "#457B9D", size: 20, r: 12 }); ui.button(mx + 126, by + 58, 118, 48, "45° ⟳", () => turn(Math.PI / 4, 0), { fill: "#457B9D", size: 20, r: 12 }); ui.button(mx + 252, by + 58, 118, 48, "↕ " + T(L, "Eğ", "Tilt"), () => { st.pitch = st.pitch > 0.3 ? 0 : 0.6; spin.rotation.set(st.pitch, st.yaw, 0); }, { fill: "#457B9D", size: 20, r: 12 });
+        ui.button(mx, by + 58, 118, 48, "⟲ 45°", () => turn(-Math.PI / 4, 0), { fill: "#457B9D", size: 20, r: 12 }); ui.button(mx + 126, by + 58, 118, 48, "45° ⟳", () => turn(Math.PI / 4, 0), { fill: "#457B9D", size: 20, r: 12 }); ui.button(mx + 252, by + 58, 118, 48, "↕ " + T(L, "Eğ", "Tilt"), () => { st.pitch = st.pitch > 0.3 ? 0 : 0.6; apply(true); }, { fill: "#457B9D", size: 20, r: 12 });
         ui.text(T(L, "Masadaki cisme tetikle (VR) ya da dokun: katla/aç. Basılı tutup sürükle: döndür.", "Trigger (VR) or tap the solid on the table: fold/open. Hold and drag: rotate."), mx, by + 118, { size: 19, color: MUTED, maxW: mw, maxLines: 2 });
         // sağ: sayılar ve ölçüler
         const rx = 886, rw = 358, cc = s.kind === "poly" ? counts(st.k, s) : null;
