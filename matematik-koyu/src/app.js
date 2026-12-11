@@ -634,7 +634,7 @@ function socraticView(h, r) {
         y += 82;
         if (vote) { const ok = vote === T.verdict, hh = 705 - y; ui.rect(36, y, 952, hh, { fill: ok ? "#E3F4EF" : "#FDE8E8", r: 16 }); ui.text((ok ? "✔ " : "✘ ") + U("verdict") + ": " + VER[T.verdict][1], 56, y + 14, { size: 28, weight: 900, color: VER[T.verdict][0] }); ui.text(tx(T.why), 56, y + 56, { size: 26, maxW: 910, weight: 700, maxLines: Math.floor((hh - 66) / 34) }); }
       } else {
-        const Lv = r.level; [["ortaokul", "🏫 " + U("lvlSchool"), "#2A9D8F"], ["bilsem", "🚀 " + U("lvlBilsem"), "#6B4A9E"]].forEach(([k, lab, col]) => { const hh = (705 - y - 14) / 2; ui.rect(36, y, 952, hh, { fill: "#fff", stroke: col, r: 18, lw: 4 }); ui.text(lab, 58, y + 14, { size: 26, weight: 900, color: col }); ui.text(tx(Lv[k]), 58, y + 52, { size: 25, maxW: 905, weight: 700, maxLines: Math.floor((hh - 60) / 32.5) }); y += hh + 14; });
+        const Lv = r.level, hh = (705 - y - 14) / 2; [["ortaokul", "🏫 " + U("lvlSchool"), "#2A9D8F"], ["bilsem", "🚀 " + U("lvlBilsem"), "#6B4A9E"]].forEach(([k, lab, col]) => { ui.rect(36, y, 952, hh, { fill: "#fff", stroke: col, r: 18, lw: 4 }); ui.text(lab, 58, y + 14, { size: 26, weight: 900, color: col }); ui.text(tx(Lv[k]), 58, y + 52, { size: 25, maxW: 905, weight: 700, maxLines: Math.floor((hh - 60) / 32.5) }); y += hh + 14; });
       }
     }
   };

@@ -133,8 +133,8 @@ export const MAHALLELER = [
     desc: t("Örüntüler, diziler ve denklemler.", "Patterns, sequences and equations."),
     houses: [
       { id: "oruntu", color: "#E0C3FC", roof: "#5A189A", name: t("Örüntü Evi", "House of Patterns"),
-        desc: t("Fibonacci, çokgensel sayılar ve örüntü tuzakları.", "Fibonacci, figurate numbers and pattern traps."),
-        rooms: ["fibonacci"] },
+        desc: t("Fibonacci dizisi, çokgensel sayılar, kayıp kare bulmacası ve Collatz yolculuğu.", "The Fibonacci sequence, polygonal numbers, the missing-square puzzle and the Collatz journey."),
+        rooms: ["fibonacci", "leonardo", "kumtahtasi", "kayipkare", "collatz"] },
       { id: "cebir", color: "#D7C3EA", roof: "#7B2CBF", name: t("Cebir Evi", "House of Algebra"),
         desc: t("Denklemler, cebirsel ifadeler ve işlem önceliği.", "Equations, algebraic expressions and order of operations."),
         rooms: ["denge", "ifade", "islem"] }
@@ -184,7 +184,7 @@ export const TOUR = [
   { go: "room:sayilar/asal", wall: "left", text: t("Her odanın sol duvarında tarihçe var: Öklid, asal sayıların sonsuz çok olduğunu 2300 yıl önce ispatladı.", "The left wall of every room shows history: Euclid proved 2300 years ago that there are infinitely many primes.") },
   { go: "room:geometri/acinim", wall: "front", text: t("Cisim Atölyesi'nde cisim masanın üstünde. Tetiğe basınca (ya da cisme dokununca) küpün açınımı katlanıp açılır.", "In the Solids Workshop the solid is on the table. Press the trigger (or tap the solid) and the cube's net folds and unfolds."), act: "foldDemo" },
   { go: "room:cebir/denge", wall: "front", text: t("Denge Odası: denklem bir terazidir. x'i doğru tahmin edince tahterevalli dengeye gelir.", "Balance Room: an equation is a balance. Guess x correctly and the seesaw levels out."), act: "dengeDemo" },
-  { go: "room:cebir/fibonacci", wall: "front", text: t("Fibonacci Tarlası: ayçiçeği tohumları 137,5°'lik altın açıyla dizilir. Açıyı değiştirip farkı gör.", "Fibonacci Field: sunflower seeds are placed at the golden angle of 137.5°. Change the angle and see the difference."), act: "fiboDemo" },
+  { go: "room:oruntu/fibonacci", wall: "front", text: t("Fibonacci Tarlası: ayçiçeği tohumları 137,5°'lik altın açıyla dizilir. Açıyı değiştirip farkı gör.", "Fibonacci Field: sunflower seeds are placed at the golden angle of 137.5°. Change the angle and see the difference."), act: "fiboDemo" },
   { go: "room:veri/olasilik", wall: "front", text: t("Olasılık Pazarı: 100 kez zar atınca her yüz yaklaşık 1/6 oranında gelir.", "Probability Market: roll the die 100 times and each face appears about 1/6 of the time."), act: "zarDemo" },
   { go: "room:veri/olasilik", wall: "right", text: t("Sağ duvardaki Sokratik sorular düşünmeni sağlar: önce ipucu, sonra cevap.", "The Socratic questions on the right wall make you think: first a hint, then the answer.") },
   { go: "village", text: t("Tur bitti! Şimdi istediğin eve girip serbestçe dolaşabilirsin. Etkinlik odalarındaki damgaları topla, Köy Rozeti'ni kazan.", "The tour is over! Now enter any house and roam freely. Collect the stamps of the activity rooms to earn the Village Badge.") }

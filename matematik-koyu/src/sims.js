@@ -4,12 +4,13 @@ import { fmt, num, numToTr, numToEn, trGen, trDat, gcd } from "./ui.js";
 import { SIM } from "./data.js";
 import { SIM2, FACTORY2 } from "./sims2.js";
 import { SIM3, FACTORY3 } from "./sims3.js";
+import { SIM4, FACTORY4 } from "./sims4.js";
 
 const INK = "#2B2140", MUTED = "#6b5f80", PAPER = "#FFF8EC";
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 
 export function makeSim(id, env) {
-  const S = k => (SIM[id] || SIM2[id] || SIM3[id])[env.lang()][k];
+  const S = k => (SIM[id] || SIM2[id] || SIM3[id] || SIM4[id])[env.lang()][k];
   const f = FACTORY[id];
   const sim = f ? f(S, env) : { draw: ui => { ui.bg(PAPER); ui.text("…", 40, 40); } };
   const color = env.color || "#6B4A9E";
@@ -596,4 +597,4 @@ const FACTORY = {
   }
 };
 
-Object.assign(FACTORY, FACTORY2, FACTORY3);
+Object.assign(FACTORY, FACTORY2, FACTORY3, FACTORY4);
