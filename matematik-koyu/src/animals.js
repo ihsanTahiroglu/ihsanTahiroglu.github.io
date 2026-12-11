@@ -45,7 +45,7 @@ export function buildAnimals(parent, heightAt, PASTURES) {
   const mSheep = make(sheepGeo(), SH.length), mHen = make(henGeo(false), hens.length), mRoo = make(henGeo(true), 1);
   // kelebekler meydan ve evlerin önünde, kuşlar köyün üstünde
   // kelebekler meydanın çiçekli kenarında (r 13-17) ve otlakların çevresinde, göz hizasına yakın
-  const BUT = Array.from({ length: 14 }, (_, i) => { let cx, cz; if (i < 9) { const a = R() * Math.PI * 2, r = 13 + R() * 4; cx = Math.sin(a) * r; cz = -Math.cos(a) * r; } else { const P0 = PASTURES[i % PASTURES.length]; cx = P0.x + (R() - 0.5) * 4; cz = P0.z + (R() - 0.5) * 4; } return { cx, cz, r: 0.8 + R() * 1.2, sp: 0.4 + R() * 0.5, ph: R() * 10, c: ["#FFB703", "#F28482", "#A8DADC", "#FFFFFF", "#C77DFF"][i % 5] }; });
+  const BUT = Array.from({ length: 4 }, (_, i) => { let cx, cz; if (i < 3) { const a = R() * Math.PI * 2, r = 13 + R() * 4; cx = Math.sin(a) * r; cz = -Math.cos(a) * r; } else { const P0 = PASTURES[i % PASTURES.length]; cx = P0.x + (R() - 0.5) * 4; cz = P0.z + (R() - 0.5) * 4; } return { cx, cz, r: 0.8 + R() * 1.2, sp: 0.4 + R() * 0.5, ph: R() * 10, c: ["#FFB703", "#F28482", "#A8DADC", "#FFFFFF", "#C77DFF"][i % 5] }; });
   const BIRD = Array.from({ length: 7 }, (_, i) => ({ r: 16 + R() * 20, h: 8 + R() * 4, sp: (0.12 + R() * 0.08) * (i % 2 ? 1 : -1), ph: R() * 6.28 }));
   // kelebek: iki kanat (renk instanceColor ile) ve koyu gövde
   const wb = side => mergeGeometries([wingGeo("#FFFFFF", 0.3, 0.3, side), col(new THREE.CapsuleGeometry(0.022, 0.14, 2, 5).rotateX(Math.PI / 2), "#3A2E2A")]);

@@ -38,9 +38,11 @@ const KINDS = {
   stamp: () => { noise(0.08, { v: 0.5, lp: 500 }); [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, 0.5, { v: 0.22, at: 0.06 + i * 0.07 })); },
   door: () => { noise(0.18, { v: 0.45, lp: 520 }); tone(170, 0.22, { v: 0.35, f2: 110 }); },
   step: () => tone(200, 0.05, { type: "sine", v: 0.12 }),
-  open: () => { tone(523, 0.1, { v: 0.25 }); tone(784, 0.16, { v: 0.25, at: 0.07 }); }
+  open: () => { tone(523, 0.1, { v: 0.25 }); tone(784, 0.16, { v: 0.25, at: 0.07 }); },
+  crank: () => { tone(150, 0.14, { type: "sawtooth", v: 0.06, f2: 120 }); noise(0.1, { v: 0.12, lp: 1400 }); },
+  splash: () => { noise(0.45, { v: 0.35, lp: 1500 }); tone(320, 0.2, { v: 0.08, f2: 160, at: 0.05 }); }
 };
-const GAP = { click: 0.05, tick: 0.045, grab: 0.08, step: 0.25 };
+const GAP = { click: 0.05, tick: 0.045, grab: 0.08, step: 0.25, crank: 0.12 };
 
 export function sfx(kind) {
   if (!SFX.on || !ctx || !KINDS[kind]) return;
@@ -54,14 +56,7 @@ let amb = null, ambOn = false, ambTimer = null;
 function ambNodes() {
   if (amb || !ctx) return amb;
   const bus = ctx.createGain(); bus.gain.value = 0; bus.connect(master);
-  // rüzgâr: döngülü gürültü, bant geçiren süzgeç, yavaş dalgalanan ses düzeyi
-  const n = ctx.sampleRate * 4, buf = ctx.createBuffer(1, n, ctx.sampleRate), ch = buf.getChannelData(0);
-  let b = 0; for (let i = 0; i < n; i++) { b = 0.985 * b + 0.015 * (Math.random() * 2 - 1); ch[i] = b * 3; }
-  const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
-  const bp = ctx.createBiquadFilter(); bp.type = "lowpass"; bp.frequency.value = 520;
-  const wg = ctx.createGain(); wg.gain.value = 0.11;
-  const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.07; lg.gain.value = 0.06; lfo.connect(lg); lg.connect(wg.gain);
-  src.connect(bp); bp.connect(wg); wg.connect(bus); src.start(); lfo.start();
+  // rüzgâr yok (İhsan'ın isteği): yalnız kuş cıvıltısı, ara sıra koyun ve uzaktan horoz
   amb = { bus };
   return amb;
 }
