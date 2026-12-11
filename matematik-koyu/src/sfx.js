@@ -84,19 +84,19 @@ function loadAnimals() {
     .then(b => b && new Promise((res, rej) => ctx.decodeAudioData(b, res, rej))).then(buf => { if (buf) ANIM[k] = buf; }).catch(() => { }));
 }
 function animal(kind) {
-  const buf = ANIM[kind], d = kind === "sheep" ? animDist.sheep : animDist.hen; if (!buf || d > 70) return;
-  const s = ctx.createBufferSource(), g = ctx.createGain(), near = Math.max(0, 1 - d / 55);
+  const buf = ANIM[kind], d = kind === "sheep" ? animDist.sheep : animDist.hen; if (!buf || d > 85) return false;
+  const s = ctx.createBufferSource(), g = ctx.createGain(), near = Math.max(0, 1 - d / 65);
   s.buffer = buf; s.playbackRate.value = 0.95 + Math.random() * 0.1;
   g.gain.value = (kind === "rooster" ? 0.05 : 0.065) * (0.25 + 0.75 * near); // master 0.32 ile çarpılır: çok kısık
-  s.connect(g); g.connect(amb.bus); s.start();
+  s.connect(g); g.connect(amb.bus); s.start(); return true;
 }
 function tickAmb() {
   if (!ambOn || !ctx || ctx.state !== "running") return;
   if (Math.random() < 0.6) bird();
-  const now = ctx.currentTime; if (!nextAnimal) nextAnimal = now + 12 + Math.random() * 15;
-  if (now >= nextAnimal) { // ortalama 40 saniyede bir hayvan sesi; horoz en çok 3 dakikada bir
-    nextAnimal = now + 28 + Math.random() * 30; const r = Math.random();
-    if (r < 0.15 && now - lastRooster > 180) { lastRooster = now; animal("rooster"); } else animal(r < 0.6 ? "sheep" : "hen");
+  const now = ctx.currentTime; if (!nextAnimal) nextAnimal = now + 5 + Math.random() * 7;
+  if (now >= nextAnimal) { // ortalama 20 saniyede bir hayvan sesi (İhsan: biraz daha sık); horoz en çok 3 dakikada bir
+    nextAnimal = now + 14 + Math.random() * 14; const r = Math.random();
+    if (r < 0.15 && now - lastRooster > 180) { lastRooster = now; animal("rooster"); } else { const k = r < 0.6 ? "sheep" : "hen", o = k === "sheep" ? "hen" : "sheep"; if (!animal(k)) animal(o); } // seçilen uzaktaysa diğeri
   }
 }
 // on: köyde ve ses efekti açıkken true. Yumuşakça açılır/kapanır.
