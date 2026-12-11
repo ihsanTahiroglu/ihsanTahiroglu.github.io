@@ -26,7 +26,15 @@ button{font-family:inherit;cursor:pointer}
 .card p.sub{margin:0 0 18px;color:var(--muted);font-weight:700;font-size:16px}
 .big{display:block;width:100%;margin:10px 0;border:0;border-radius:18px;padding:16px;font-size:20px;font-weight:900;color:#fff;background:var(--acc);box-shadow:0 8px 20px rgba(107,74,158,.35)}
 .big.t{background:#E76F51}.big.v{background:#2A9D8F}
-.novr .vronly{display:none!important}
+#bigVR{position:fixed;right:12px;top:50%;transform:translateY(-50%);width:78px;height:78px;border-radius:50%;border:4px solid #fff;background:#2A9D8F;color:#fff;font-weight:900;font-size:15px;line-height:1.05;box-shadow:0 8px 24px rgba(20,10,40,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;z-index:6;cursor:pointer}
+#bigVR .ic{font-size:30px}
+#rot{display:none;position:absolute;inset:0;z-index:3;background:rgba(27,19,64,.94);color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;font-weight:800;font-size:19px}#rot .ri{font-size:64px}
+@media (orientation:portrait) and (max-width:640px){#flat.on #rot:not(.off){display:flex}}
+#ggb{position:fixed;inset:0;z-index:40;background:#1B1340;display:none;flex-direction:column}#ggb.on{display:flex}
+#ggb .gbar{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#FFF8EC}#ggb .gbar b{font-size:17px;flex:1}#ggb .gsrc{font-size:12px;color:#6b5f80}
+#ggbFrame{flex:1;border:0;width:100%;background:#fff}
+.novr #bigVR{background:#8C7BA5;opacity:.9}
+.novr #bVRintro{background:#8C7BA5}
 .credit{display:flex;align-items:center;gap:12px;justify-content:center;margin-top:14px;font-size:14px;color:var(--muted);font-weight:700;text-align:left}
 .credit img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:3px solid #6B4A9E}
 .credit b{display:block;color:var(--ink);font-size:16px}
@@ -81,7 +89,7 @@ button{font-family:inherit;cursor:pointer}
     <p class="sub" data-t="subtitle"></p>
     <button class="big" id="bStart" data-k="start">Serbest Dolaş</button>
     <button class="big t" id="bStartTour" data-k="tour">3 Dakikalık Tur</button>
-    <button class="big v vronly" id="bVRintro" data-k="vr">VR'a Gir</button>
+    <button class="big v" id="bVRintro" data-k="vr">VR'a Gir</button>
     <div class="credit"><img src="assets/ihsan.jpg" alt="İhsan Tahiroğlu"><div><span data-k="designer">Tasarımcı</span><b>İhsan Tahiroğlu</b><span id="role"></span></div></div>
     <div class="langrow"><span data-k="flatHelp"></span><button class="btn" id="bLangIntro" data-k="lang">EN</button></div>
   </div>
@@ -95,8 +103,10 @@ button{font-family:inherit;cursor:pointer}
     <button class="btn" id="bLang" data-k="lang">EN</button>
     <button class="btn" id="bSound"></button>
     <button class="btn" id="bTour"></button>
-    <button class="btn vronly" id="bVR">🥽 <span class="lbl" data-k="vr">VR</span></button>
+    <button class="btn" id="bView"></button>
+    <button class="btn" id="bVR">🥽 <span class="lbl" data-k="vr">VR</span></button>
   </div>
+  <button id="bigVR" aria-label="VR gözlükle gir"><span class="ic">🥽</span>VR</button>
   <div id="walls">
     <button class="btn" data-w="left" data-k="left"></button>
     <button class="btn p" data-w="front" data-k="front"></button>
@@ -123,7 +133,8 @@ button{font-family:inherit;cursor:pointer}
 </div>
 
 <div id="badge"><div class="card" style="text-align:center"><div class="medal">🏅</div><h1 data-k="badge">Köy Rozeti</h1><p class="sub"></p><div class="credit"><img src="assets/ihsan.jpg" alt=""><div><span data-k="designer"></span><b>İhsan Tahiroğlu</b></div></div></div></div>
-<div id="flat"><div id="flatBar"><button class="btn" id="flatBackBtn" aria-label="Geri">⟵</button><button class="btn" data-w="left" data-k="left"></button><button class="btn" data-w="front" data-k="front"></button><button class="btn" data-w="right" data-k="right"></button><button class="btn" data-w="back" aria-label="Kapılar">🚪</button><button class="btn p" id="flatClose" aria-label="3B görünüme dön">✕</button></div><div id="flatBox"></div></div>
+<div id="flat"><div id="flatBar"><button class="btn" id="flatBackBtn" aria-label="Geri">⟵</button><button class="btn" data-w="left" data-k="left"></button><button class="btn" data-w="front" data-k="front"></button><button class="btn" data-w="right" data-k="right"></button><button class="btn" data-w="back" aria-label="Kapılar">🚪</button><button class="btn p" id="flatClose" aria-label="3B görünüme dön">✕</button></div><div id="flatBox"></div><div id="rot"><div class="ri">📱↻</div><p data-k="rotate"></p><button class="btn p" id="rotOk" data-k="rotateOk"></button></div></div>
+<div id="ggb"><div class="gbar"><b id="ggbTitle">GeoGebra</b><span class="gsrc">GeoGebra · İhsan Tahiroğlu</span><button class="btn p" id="ggbClose">✕</button></div><iframe id="ggbFrame" title="GeoGebra" allowfullscreen></iframe></div>
 <div id="toast"></div>
 <script type="module" src="app.min.js"></script>
 </body>

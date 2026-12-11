@@ -59,7 +59,7 @@ export class Panel {
   }
   hoverAt(uv) {
     let id = null;
-    if (uv) { const [x, y] = this.toXY(uv); const h = this.find(x, y); id = h ? h.id : null; }
+    if (uv) { const [x, y] = this.toXY(uv); const h = this.find(x, y); id = h && String(h.id).startsWith("b") ? h.id : null; } // yalnız düğmeler vurgulanır: yoğun ızgaralarda her karede yeniden çizim olmasın
     if (id !== this.hover) { this.hover = id; this.dirty = true; }
   }
   isHit(uv) { const [x, y] = this.toXY(uv); return !!this.find(x, y); }
