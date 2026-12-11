@@ -143,7 +143,7 @@ const FACTORY = {
         const dec = k / n, exact = Math.abs(dec * 100 - Math.round(dec * 100)) < 1e-9;
         ui.text(`${S("decimal")}: ${exact ? "" : "≈ "}${num(dec, L, 2)}    ${S("percent")}: ${exact ? "" : "≈ "}${L === "tr" ? "%" + num(dec * 100, L, 1) : num(dec * 100, L, 1) + "%"}`, rx + 24, 450, { size: 26, maxW: rw - 48 });
         ui.button(rx, 560, 245, 80, S("check"), () => {
-          if (k * order[1] === order[0] * n && k > 0) { ok = true; served++; msg = fmt(S("ok"), { a: `${k}/${n}`, b: `${order[0]}/${order[1]}` }); if (served >= 3) env.award(); }
+          if (k * order[1] === order[0] * n && k > 0) { if (!ok) served++; ok = true; msg = fmt(S("ok"), { a: `${k}/${n}`, b: `${order[0]}/${order[1]}` }); if (served >= 3) env.award(); }
           else { ok = false; msg = fmt(S("no"), { a: `${k}/${n}` }); }
         }, { fill: "#2A9D8F" });
         ui.button(rx + 265, 560, 245, 80, S("next"), newOrder, { fill: "#8C7BA5" });
@@ -216,7 +216,7 @@ const FACTORY = {
           ui.button(40, 130 + i * 100, 380, 82, lab, () => { setSolid(k); t = 0; target = 0; }, { active: cur === k, fill: "#2F6690" }));
         ui.button(40, 450, 380, 92, target > 0.5 ? S("unfold") : S("fold"), toggle, { fill: "#E76F51", size: 36 });
         // kaydırıcı
-        ui.text(`${S("amount")}: %${Math.round(t * 100)}`, 40, 570, { size: 26, color: MUTED });
+        ui.text(`${S("amount")}: ${env.lang() === "tr" ? "%" + Math.round(t * 100) : Math.round(t * 100) + "%"}`, 40, 570, { size: 26, color: MUTED });
         ui.rect(40, 615, 380, 26, { fill: "#E6DCCB", r: 13 }); ui.rect(40, 615, 380 * t, 26, { fill: "#2F6690", r: 13 });
         ui.circle(40 + 380 * t, 628, 24, "#FFB703", INK, 3);
         ui.hit(20, 590, 420, 80, null, { drag: (type, x) => { dragging = type !== "up"; t = Math.max(0, Math.min(1, (x - 40) / 380)); target = t > 0.5 ? 1 : 0; } });
@@ -236,7 +236,7 @@ const FACTORY = {
   // ───────── Denge Odası: denklem tahterevallisi ─────────
   denge(S, env) {
     let a, x, b, c, g, solved = 0, done = false;
-    const gen = () => { a = rnd(1, 4); x = rnd(1, 9); b = rnd(0, 9); c = a * x + b; g = 0; done = false; };
+    const gen = () => { a = rnd(1, 4); x = rnd(1, 9); b = rnd(0, 9); if (a === 1 && b === 0) b = rnd(1, 9); c = a * x + b; g = 0; done = false; };
     gen();
     const check = () => { if (a * g + b === c && !done) { done = true; solved++; if (solved >= 3) env.award(); } };
     let tilt = 0;
@@ -263,8 +263,9 @@ const FACTORY = {
         const rx = 790, rw = 450;
         ui.stepper(rx, 115, S("guess"), "x = " + g, () => { g = Math.max(0, g - 1); check(); }, () => { g = Math.min(15, g + 1); check(); }, { w: rw, color: "#457B9D" });
         const lv = a * g + b;
-        ui.rect(rx, 250, rw, 80, { fill: done ? "#2A9D8F" : "#fff", stroke: "#E6DCCB", r: 16 });
-        ui.text(done ? fmt(S("bal"), { x }) : lv > c ? S("left") : S("right"), rx + rw / 2, 290, { size: 27, align: "center", baseline: "middle", weight: 900, color: done ? "#fff" : INK, maxW: rw - 20 });
+        const bal = lv === c;
+        ui.rect(rx, 250, rw, 80, { fill: bal ? "#2A9D8F" : "#fff", stroke: "#E6DCCB", r: 16 });
+        ui.text(bal ? fmt(S("bal"), { x }) : lv > c ? S("left") : S("right"), rx + rw / 2, 290, { size: 27, align: "center", baseline: "middle", weight: 900, color: bal ? "#fff" : INK, maxW: rw - 20 });
         if (done) {
           ui.text(S("steps"), rx, 350, { size: 28, weight: 900 }); let y = 395;
           ui.text(eq, rx, y, { size: 30 }); y += 46;
@@ -381,8 +382,8 @@ const FACTORY = {
         else { ui.circle(x2 + W / 2, y0 + W / 2, 10, "#FFB703", INK); ui.text(mode === "r90" ? "↻ 90°" : "↻ 180°", x2 + W / 2 + 16, y0 + W / 2 - 40, { size: 30, weight: 900, color: "#FB8500" }); }
         ui.button(x1 + W - 230, y0 + W + 8, 230, 52, S("preset"), () => { cells = new Set(PRESET); chk(); }, { fill: "#6A994E", size: 22 });
         // değirmen simgesi (4 kanat → 90° dönme simetrisi)
-        const wx = 1180, wy = 520, t = 0.4;
-        for (let i = 0; i < 4; i++) { const a = t + i * Math.PI / 2; const c2 = ui.c; c2.save(); c2.translate(wx, wy); c2.rotate(a); c2.fillStyle = ["#E76F51", "#2F6690", "#E9C46A", "#2A9D8F"][i]; c2.fillRect(0, -10, 70, 20); c2.restore(); }
+        const wx = 1200, wy = 690, t = 0.4;
+        for (let i = 0; i < 4; i++) { const a = t + i * Math.PI / 2; const c2 = ui.c; c2.save(); c2.translate(wx, wy); c2.rotate(a); c2.fillStyle = "#8C7BA5"; c2.fillRect(0, -10, 70, 20); c2.restore(); }
         ui.circle(wx, wy, 12, INK);
       }
     };
@@ -543,7 +544,7 @@ const FACTORY = {
           const xx = i - 1, X = 40 + i * 172, on = xx === x;
           ui.rect(X, 480, 160, 70, { fill: on ? "#FFB703" : "#E3EEF6", r: 10 }); ui.text("x = " + String(xx).replace("-", "−"), X + 80, 515, { size: 28, align: "center", baseline: "middle", weight: 800 });
           ui.rect(X, 560, 160, 70, { fill: on ? "#FFB703" : "#fff", stroke: "#E6DCCB", r: 10 }); ui.text(String(f(xx)).replace("-", "−"), X + 80, 595, { size: 32, align: "center", baseline: "middle", weight: 900 });
-          if (i) ui.text("+" + (f(xx) - f(xx - 1)), X - 6, 650, { size: 20, align: "center", color: MUTED });
+          if (i) { const df = f(xx) - f(xx - 1); ui.text((df >= 0 ? "+" : "−") + Math.abs(df), X - 6, 650, { size: 20, align: "center", color: MUTED }); }
         }
       }
     };

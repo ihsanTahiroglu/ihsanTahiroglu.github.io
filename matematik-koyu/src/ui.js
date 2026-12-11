@@ -16,7 +16,7 @@ export class Panel {
     const worldH = worldW * h / w;
     this.mesh = new THREE.Mesh(
       new THREE.PlaneGeometry(worldW, worldH),
-      new THREE.MeshBasicMaterial({ map: this.tex, toneMapped: false })
+      new THREE.MeshBasicMaterial({ map: this.tex, toneMapped: false, alphaTest: 0.5 })
     );
     this.mesh.userData.panel = this;
     this.mesh.name = name;

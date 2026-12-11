@@ -9,7 +9,7 @@ export const SITE = {
   title: { tr: "Matematik Köyü", en: "Math Village" },
   subtitle: {
     tr: "Evlere gir, odaları keşfet, duvardaki simülatörlerle matematiği yaşa.",
-    en: "Enter the houses, explore the rooms, live math with the wall simulators."
+    en: "Enter the houses, explore the rooms and experience math through the wall simulators."
   },
   designer: {
     name: "İhsan Tahiroğlu",
@@ -32,7 +32,8 @@ export const UI = {
     stamps: "Damgalar", badge: "Köy Rozeti", badgeText: "8 etkinlik odasının hepsini tamamladın. Köy Rozeti senin!",
     designer: "Tasarımcı", credits: "Hakkında",
     vrHelp: "Tetik: seç / ışınla · Sol çubuk: yürü · Sağ çubuk: dön · B/Y: menü",
-    flatHelp: "Sürükle: bak · Tıkla: seç · İki parmak: yakınlaş",
+    flatHelp: "Sürükle: bak · Dokun veya tıkla: seç · İki parmak: yakınlaş",
+    newVisitor: "Yeni ziyaretçi", newVisitorDone: "Pasaport sıfırlandı. Hoş geldin!",
     full: "Tam oda", short: "Kısa oda", roomsVisited: "Gezilen oda", search: "Ev veya oda ara…",
     welcomeTitle: "Matematik Köyü'ne hoş geldin!", tapToStart: "Başlamak için bir düğmeye dokun",
     houseOf: "Ev", roomOf: "Oda", hallTitle: "Salon", exit: "Çıkış",
@@ -50,7 +51,8 @@ export const UI = {
     stamps: "Stamps", badge: "Village Badge", badgeText: "You completed all 8 activity rooms. The Village Badge is yours!",
     designer: "Designer", credits: "About",
     vrHelp: "Trigger: select / teleport · Left stick: walk · Right stick: turn · B/Y: menu",
-    flatHelp: "Drag: look · Tap: select · Pinch: zoom",
+    flatHelp: "Drag: look · Tap or click: select · Pinch: zoom",
+    newVisitor: "New visitor", newVisitorDone: "Passport reset. Welcome!",
     full: "Full room", short: "Short room", roomsVisited: "Rooms visited", search: "Search a house or room…",
     welcomeTitle: "Welcome to Math Village!", tapToStart: "Tap a button to begin",
     houseOf: "House", roomOf: "Room", hallTitle: "Hall", exit: "Exit",
@@ -66,8 +68,8 @@ export const GUIDE = {
     en: "Hi, I'm Kübo! In this village every house is a math topic and every room is a subtopic. Tap a house and let's go in."
   },
   village: {
-    tr: "Köy meydanındasın. Beş evden birini seç. Turuncu çatılı ev Sayılar Evi, mavi olan Geometri Evi.",
-    en: "You are in the village square. Pick one of the five houses. The orange-roofed one is the House of Numbers, the blue one is the House of Geometry."
+    tr: "Köy meydanındasın. Beş evden birini seç. Turuncu çatılı ev Sayılar Evi, lacivert çatılı ev Geometri Evi.",
+    en: "You are in the village square. Pick one of the five houses. The orange-roofed one is the House of Numbers, the dark blue one is the House of Geometry."
   },
   hall: {
     tr: "Salondasın. Duvarlardaki kapılar odalara açılıyor. Yıldızlı kapılar tam donanımlı etkinlik odaları.",
@@ -193,7 +195,7 @@ export const HOUSES = [
         name: t("Kesir Fırını", "Fraction Bakery"),
         intro: t("Pizzayı eşit dilimlere böl, istenen kesri hazırla. 2/4 ile 1/2'nin aynı miktar olduğunu dilimlerle gör.",
                  "Cut the pizza into equal slices and prepare the requested fraction. See with slices that 2/4 and 1/2 are the same amount."),
-        history: t("Eski Mısırlılar 1/2, 1/3, 1/4 gibi pay'ı 1 olan birim kesirleri kullandı. Yaklaşık MÖ 1650'ye tarihlenen Rhind Papirüsü, ekmek ve bira paylaştırma problemleriyle doludur.",
+        history: t("Eski Mısırlılar 1/2, 1/3, 1/4 gibi payı 1 olan birim kesirleri kullandı. Yaklaşık MÖ 1650'ye tarihlenen Rhind Papirüsü, ekmek ve bira paylaştırma problemleriyle doludur.",
                    "Ancient Egyptians used unit fractions such as 1/2, 1/3, 1/4. The Rhind Papyrus, dated around 1650 BC, is full of problems about sharing bread and beer."),
         origin: t("Pay ile paydayı ayıran yatay çizgiyi Arap matematikçiler kullandı; Fibonacci 1202'de bu gösterimi Avrupa'ya taşıdı. Ondalık kesirleri 15. yüzyılda Semerkant'ta el-Kâşî sistemli biçimde anlattı.",
                   "Arab mathematicians used the horizontal bar between numerator and denominator; Fibonacci carried it to Europe in 1202. In the 15th century al-Kashi in Samarkand explained decimal fractions systematically."),
@@ -237,7 +239,7 @@ export const HOUSES = [
         name: t("Yüzdeler Odası", "Percentages Room"),
         intro: t("Yüzde, paydası 100 olan kesirdir. 100 karelik ızgarada boyanan her kare %1'dir.",
                  "A percentage is a fraction with denominator 100. Each shaded square of the 100-square grid is 1%."),
-        history: t("Roma İmparatorluğu'nda Augustus döneminde satışlardan yüzde birlik vergi alındı. 'Yüzde' sözcüğü Latince per centum (yüzde) ifadesinden gelir.",
+        history: t("Roma İmparatorluğu'nda Augustus döneminde satışlardan yüzde birlik vergi alındı. İngilizcedeki percent sözcüğü Latince per centum (yüz başına) ifadesinden gelir.",
                    "Under Emperor Augustus, Rome collected a one-percent tax on sales. The word percent comes from the Latin per centum (by the hundred)."),
         origin: t("Ticaret ve vergide oranları karşılaştırmanın ortak yolu olarak doğdu.", "It arose as a common way to compare rates in trade and taxes."),
         daily: t("İndirim etiketleri, pil göstergesi, oy oranları.", "Discount tags, battery indicators, vote shares."),
@@ -250,7 +252,7 @@ export const HOUSES = [
     ]
   },
   {
-    id: "cebir", color: "#A8DADC", roof: "#457B9D",
+    id: "cebir", color: "#D7C3EA", roof: "#7B2CBF",
     name: t("Cebir Evi", "House of Algebra"),
     desc: t("Bilinmeyeni bul, örüntüyü yakala: denklemler, örüntüler ve cebirsel ifadeler.",
             "Find the unknown, catch the pattern: equations, patterns and algebraic expressions."),
@@ -346,7 +348,7 @@ export const HOUSES = [
             "c² = 25, c = 5. (3, 4, 5) bir Pisagor üçlüsüdür.", "c² = 25, c = 5. (3, 4, 5) is a Pythagorean triple."),
           q("(3, 4, 5) üçlüsünü 2 ile çarparsak yine dik üçgen olur mu?", "If we multiply (3, 4, 5) by 2, is it still a right triangle?",
             "6² + 8² hesapla.", "Compute 6² + 8².",
-            "Evet: 36 + 64 = 100 = 10². Her benzer üçgen de dik üçgendir.", "Yes: 36 + 64 = 100 = 10². Every similar triangle is also right."),
+            "Evet: 36 + 64 = 100 = 10². Bu üçgene benzer her üçgen de dik üçgendir.", "Yes: 36 + 64 = 100 = 10². Every triangle similar to it is also right."),
           q("Hipotenüs neden her zaman en uzun kenardır?", "Why is the hypotenuse always the longest side?",
             "c² = a² + b² ise c², a²'den büyük olabilir mi?", "If c² = a² + b², can c² be bigger than a²?",
             "c² = a² + b², a² ve b²'den büyüktür; o hâlde c, a ve b'den uzundur. Ayrıca en büyük açı (90°) karşısındadır.", "c² = a² + b² is bigger than both a² and b², so c is longer than a and b. It is also opposite the largest angle (90°)."),
@@ -385,8 +387,8 @@ export const HOUSES = [
         id: "cokgen", full: false, sim: "cokgen", link: "https://ihsantahiroglu.github.io/geometricokgen/",
         name: t("Çokgenler Odası", "Polygons Room"),
         intro: t("Kenar sayısını değiştir; köşegen sayısı ve iç açılar toplamı nasıl değişiyor?", "Change the number of sides; how do the diagonals and the sum of interior angles change?"),
-        history: t("Gauss 1796'da, henüz 19 yaşındayken, düzgün 17-genin pergel ve cetvelle çizilebileceğini gösterdi.",
-                   "In 1796, aged 19, Gauss showed that a regular 17-gon can be drawn with compass and straightedge."),
+        history: t("Gauss 1796'da, henüz 18 yaşındayken, düzgün 17-genin pergel ve cetvelle çizilebileceğini gösterdi.",
+                   "In 1796, aged 18, Gauss showed that a regular 17-gon can be drawn with compass and straightedge."),
         origin: t("Arazi ölçümü ve süsleme sanatları; arı peteğindeki altıgenler.", "Land surveying and decorative arts; the hexagons of honeycombs."),
         daily: t("Trafik levhaları (sekizgen DUR levhası), futbol topu desenleri, karo döşemeler.", "Traffic signs (the octagonal STOP sign), football patterns, floor tiles."),
         socratic: [
@@ -445,9 +447,9 @@ export const HOUSES = [
           q("İki zar atınca toplamın 7 gelmesi neden 2 gelmesinden daha olası?", "With two dice, why is a sum of 7 more likely than a sum of 2?",
             "Toplamı 7 yapan kaç farklı ikili var?", "How many different pairs make 7?",
             "36 eşit olası ikiliden 6'sı 7 eder (1+6, 2+5, …), toplam 2 için yalnızca 1+1 vardır. 6/36 > 1/36.", "Of 36 equally likely pairs, 6 make 7 (1+6, 2+5, …); only 1+1 makes 2. 6/36 > 1/36."),
-          q("100 atışta her yüz tam 16 kez mi gelmeli?", "In 100 rolls, should each face appear exactly 16 times?",
+          q("100 atışta her yüz her seferinde yaklaşık 17 kez mi gelir?", "In 100 rolls, should each face appear about 17 times every time?",
             "Simülatörde 100 atışı birkaç kez tekrarla.", "Repeat 100 rolls a few times in the simulator.",
-            "Hayır. Sonuçlar dalgalanır; çok sayıda atışta oranlar 1/6 civarında toplanma eğilimindedir.", "No. Results vary; over many rolls the proportions tend to gather around 1/6.")
+            "Hayır. 100/6 ≈ 16,7 bir beklentidir; sonuçlar her seferinde dalgalanır. Atış sayısı arttıkça oranlar 1/6 civarında toplanma eğilimindedir.", "No. 100/6 ≈ 16.7 is an expectation; results vary every time. As the number of rolls grows, the proportions tend to gather around 1/6.")
         ]
       },
       {
@@ -476,7 +478,7 @@ export const TOUR = [
   { go: "overview", text: t("Köyde beş ev var: Sayılar, Kesirler, Cebir, Geometri, Veri ve Olasılık. Her ev bir konu, içindeki her oda bir alt konu.", "There are five houses: Numbers, Fractions, Algebra, Geometry, Data & Chance. Each house is a topic, each room a subtopic.") },
   { go: "room:sayilar/asal", wall: "front", text: t("Sayı Kuyusu'ndayız. Eratosthenes eleğiyle 2, 3, 5 ve 7'nin katlarını sildiğinde 1–100 arasındaki 25 asal sayı kalır.", "This is the Number Well. Cross out multiples of 2, 3, 5 and 7 with the Sieve of Eratosthenes and the 25 primes up to 100 remain."), act: "asalDemo" },
   { go: "room:sayilar/asal", wall: "left", text: t("Her odanın sol duvarında tarihçe var: Öklid, asal sayıların sonsuz çok olduğunu 2300 yıl önce ispatladı.", "The left wall of every room shows history: Euclid proved 2300 years ago that there are infinitely many primes.") },
-  { go: "room:geometri/acinim", wall: "front", text: t("Geometri Atölyesi'nde cisim odanın ortasında. Tetiğe basınca küpün açınımı katlanıp açılır.", "In the Geometry Workshop the solid is in the middle of the room. Press the trigger and the cube's net folds and unfolds."), act: "foldDemo" },
+  { go: "room:geometri/acinim", wall: "front", text: t("Geometri Atölyesi'nde cisim odanın ortasında. Tetiğe basınca (ya da cisme dokununca) küpün açınımı katlanıp açılır.", "In the Geometry Workshop the solid is in the middle of the room. Press the trigger (or tap the solid) and the cube's net folds and unfolds."), act: "foldDemo" },
   { go: "room:cebir/denge", wall: "front", text: t("Denge Odası: denklem bir terazidir. x'i doğru tahmin edince tahterevalli dengeye gelir.", "Balance Room: an equation is a balance. Guess x correctly and the seesaw levels out."), act: "dengeDemo" },
   { go: "room:cebir/fibonacci", wall: "front", text: t("Fibonacci Tarlası: ayçiçeği tohumları 137,5°'lik altın açıyla dizilir. Açıyı değiştirip farkı gör.", "Fibonacci Field: sunflower seeds are placed at the golden angle of 137.5°. Change the angle and see the difference."), act: "fiboDemo" },
   { go: "room:veri/olasilik", wall: "front", text: t("Olasılık Pazarı: 100 kez zar atınca her yüz yaklaşık 1/6 oranında gelir.", "Probability Market: roll the die 100 times and each face appears about 1/6 of the time."), act: "zarDemo" },
