@@ -56,7 +56,7 @@ const FACTORY = {
           ui.text(S("why"), rx, 640, { size: 24, maxW: rw, color: MUTED });
         }
         if (pick) {
-          const fs = factor(pick), txt = pick === 1 ? "1" : fs.length === 1 ? `${pick}: ${L === "tr" ? "asal" : "prime"}` : `${pick} = ${fs.join(" × ")}`;
+          const fs = factor(pick), txt = pick === 1 ? (L === "tr" ? "1: ne asal ne bileşik" : "1: neither prime nor composite") : fs.length === 1 ? `${pick}: ${L === "tr" ? "asal" : "prime"}` : `${pick} = ${fs.join(" × ")}`;
           ui.rect(rx, 720, rw, 60, { fill: "#EFE7FA", r: 14 }); ui.text(txt, rx + 20, 750, { size: 28, baseline: "middle", weight: 900 });
         }
       }
@@ -65,8 +65,8 @@ const FACTORY = {
 
   // ───────── Pisagor Bahçesi ─────────
   pisagor(S, env) {
-    let a = 3, b = 4; const found = new Set();
-    const chk = () => { const c = Math.sqrt(a * a + b * b); if (Number.isInteger(c)) { found.add([Math.min(a, b), Math.max(a, b), c].join("-")); env.award(); } };
+    let a = 3, b = 4, touched = false; const found = new Set();
+    const chk = () => { touched = true; const c = Math.sqrt(a * a + b * b); if (Number.isInteger(c)) { found.add([Math.min(a, b), Math.max(a, b), c].join("-")); env.award(); } };
     return {
       draw(ui) {
         const L = env.lang(), c2 = a * a + b * b, c = Math.sqrt(c2);
@@ -103,7 +103,7 @@ const FACTORY = {
         ui.text(`${a * a} + ${b * b} = ${c2}`, rx + rw / 2, 520, { size: 40, align: "center", weight: 900 });
         const isInt = Number.isInteger(c);
         ui.text(isInt ? `c = √${c2} = ${c}` : `c = √${c2} ≈ ${num(c, L, 2)}`, rx + rw / 2, 580, { size: 36, align: "center", weight: 800 });
-        ui.text(isInt ? S("triple") : S("notInt"), rx + rw / 2, 670, { size: 28, align: "center", weight: 900, color: isInt ? "#2A9D8F" : MUTED });
+        if (touched) ui.text(isInt ? S("triple") : S("notInt"), rx + rw / 2, 670, { size: 28, align: "center", weight: 900, color: isInt ? "#2A9D8F" : MUTED });
         if (found.size) ui.text([...found].map(s => "(" + s.split("-").join(", ") + ")").join("  "), rx, 720, { size: 24, maxW: rw, color: INK });
       }
     };
@@ -253,8 +253,8 @@ const FACTORY = {
         c2.save(); c2.translate(px, py); c2.rotate(ang);
         ui.rect(-half - 20, -14, 2 * half + 40, 28, { fill: "#6D4C41", r: 10 });
         // sol kefe: a adet x kutusu + b birim
-        for (let i = 0; i < a; i++) { ui.rect(-half + i * 72, -100, 64, 82, { fill: "#E76F51", stroke: INK, r: 8 }); ui.text("x", -half + i * 72 + 32, -58, { size: 40, align: "center", baseline: "middle", color: "#fff", weight: 900 }); }
-        for (let i = 0; i < b; i++) ui.circle(-half + 22 + (i % 8) * 36, -122 - Math.floor(i / 8) * 36, 16, "#FFD166", INK, 2);
+        for (let i = 0; i < a; i++) { ui.rect(-half + i * 60, -100, 54, 82, { fill: "#E76F51", stroke: INK, r: 8 }); ui.text("x", -half + i * 60 + 27, -58, { size: 40, align: "center", baseline: "middle", color: "#fff", weight: 900 }); }
+        for (let i = 0; i < b; i++) ui.circle(-half + a * 60 + 18 + (i % 3) * 30, -28 - Math.floor(i / 3) * 30, 14, "#FFD166", INK, 2);
         // sağ kefe: c birim
         for (let i = 0; i < c; i++) ui.circle(40 + (i % 8) * 36, -32 - Math.floor(i / 8) * 36, 16, "#FFD166", INK, 2);
         c2.restore();
@@ -325,7 +325,7 @@ const FACTORY = {
   // ───────── Fibonacci Tarlası ─────────
   fibonacci(S, env) {
     const GOLD = 360 * (1 - 1 / ((1 + Math.sqrt(5)) / 2)); // ≈137,508°
-    let ang = 137.508, N = 400, seq = [1, 1, 2, 3, 5, 8], sawGold = true, more = 0;
+    let ang = 137.508, N = 400, seq = [1, 1, 2, 3, 5, 8], sawGold = false, more = 0;
     const tryAward = () => { if (sawGold && more >= 4) env.award(); };
     return {
       demo() { ang = 90; let k = 0; const tm = setInterval(() => { ang = [90, 120, 137.508][++k] || 137.508; env.redraw(); if (k >= 2) clearInterval(tm); }, 1800); },

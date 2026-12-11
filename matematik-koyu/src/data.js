@@ -33,7 +33,8 @@ export const UI = {
     designer: "Tasarımcı", credits: "Hakkında",
     vrHelp: "Tetik: seç / ışınla · Sol çubuk: yürü · Sağ çubuk: dön · B/Y: menü",
     flatHelp: "Sürükle: bak · Dokun veya tıkla: seç · İki parmak: yakınlaş",
-    newVisitor: "Yeni ziyaretçi", newVisitorDone: "Pasaport sıfırlandı. Hoş geldin!",
+    newVisitor: "Yeni ziyaretçi", newVisitorDone: "Pasaport sıfırlandı. Hoş geldin!", exitVR: "VR'dan çık",
+    gazeHelp: "Seçmek için bakışını bir düğmede, kapıda ya da evde 1,5 saniye tut. Yere uzun bakarsan oraya ışınlanırsın.",
     full: "Tam oda", short: "Kısa oda", roomsVisited: "Gezilen oda", search: "Ev veya oda ara…",
     welcomeTitle: "Matematik Köyü'ne hoş geldin!", tapToStart: "Başlamak için bir düğmeye dokun",
     houseOf: "Ev", roomOf: "Oda", hallTitle: "Salon", exit: "Çıkış",
@@ -52,7 +53,8 @@ export const UI = {
     designer: "Designer", credits: "About",
     vrHelp: "Trigger: select / teleport · Left stick: walk · Right stick: turn · B/Y: menu",
     flatHelp: "Drag: look · Tap or click: select · Pinch: zoom",
-    newVisitor: "New visitor", newVisitorDone: "Passport reset. Welcome!",
+    newVisitor: "New visitor", newVisitorDone: "Passport reset. Welcome!", exitVR: "Exit VR",
+    gazeHelp: "To select, hold your gaze on a button, door or house for 1.5 seconds. Look at the ground a little longer to teleport there.",
     full: "Full room", short: "Short room", roomsVisited: "Rooms visited", search: "Search a house or room…",
     welcomeTitle: "Welcome to Math Village!", tapToStart: "Tap a button to begin",
     houseOf: "House", roomOf: "Room", hallTitle: "Hall", exit: "Exit",
@@ -501,8 +503,8 @@ export const SIM = {
     en: { title: "Fraction Bakery", order: "Order: {f} of a pizza", slices: "Slices", chosen: "Chosen", check: "Serve", ok: "Correct! {a} = {b}", no: "Not yet. You chose: {a}", next: "New order", tap: "Tap slices to choose", served: "Orders served: {n}/3", simple: "simplest", decimal: "decimal", percent: "percent" }
   },
   acinim: {
-    tr: { title: "Açınım Atölyesi", cube: "Küp", pyr: "Kare piramit", prism: "Üçgen prizma", fold: "Katla", unfold: "Aç", amount: "Katlanma", F: "Yüz", V: "Köşe", E: "Ayrıt", euler: "K − A + Y = {v} − {e} + {f} = 2", tip: "Odanın ortasındaki cisme de tetikle dokunabilirsin." },
-    en: { title: "Net Workshop", cube: "Cube", pyr: "Square pyramid", prism: "Triangular prism", fold: "Fold", unfold: "Unfold", amount: "Folding", F: "Faces", V: "Vertices", E: "Edges", euler: "V − E + F = {v} − {e} + {f} = 2", tip: "You can also select the solid in the middle of the room." }
+    tr: { title: "Açınım Atölyesi", cube: "Küp", pyr: "Kare piramit", prism: "Üçgen prizma", fold: "Katla", unfold: "Aç", amount: "Katlanma", F: "Yüz", V: "Köşe", E: "Ayrıt", euler: "K − A + Y = {v} − {e} + {f} = 2", tip: "Ortadaki cisme dokunarak da katlayabilirsin (VR'da tetikle)." },
+    en: { title: "Net Workshop", cube: "Cube", pyr: "Square pyramid", prism: "Triangular prism", fold: "Fold", unfold: "Unfold", amount: "Folding", F: "Faces", V: "Vertices", E: "Edges", euler: "V − E + F = {v} − {e} + {f} = 2", tip: "You can also fold it by tapping the solid in the middle (trigger in VR)." }
   },
   denge: {
     tr: { title: "Denklem Tahterevallisi", guess: "x tahmini", left: "Sol ağır: x'i küçült", right: "Sağ ağır: x'i büyüt", bal: "Denge! x = {x}", steps: "Çözüm adımları", next: "Yeni denklem", solved: "Çözülen denklem: {n}/3", sub: "İki taraftan {b} çıkar", div: "İki tarafı {aD} böl" },
