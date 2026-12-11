@@ -2,6 +2,18 @@
 // Her tür tek bir InstancedMesh (kelebek ve kuşta iki kanat) → az çizim çağrısı; Quest 2 için düşük poligon.
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { clone as skClone } from "three/addons/utils/SkeletonUtils.js";
+// Hazır modeller (Sketchfab, CC BY 4.0; künyeler deponun README dosyasında).
+// Yüklenemezse (çevrimdışı) aşağıdaki el yapımı hayvanlar kalır.
+const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+const loadGLB = url => loader.loadAsync(url).catch(() => null);
+// modeli istenen boya getir: yere oturt, ortala
+function fit(obj, h, axis = "y") { obj.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(obj), sz = b.getSize(new THREE.Vector3()), k = h / sz[axis]; obj.scale.multiplyScalar(k); obj.updateMatrixWorld(true); const b2 = new THREE.Box3().setFromObject(obj), c = b2.getCenter(new THREE.Vector3()); obj.position.x -= c.x; obj.position.z -= c.z; obj.position.y -= b2.min.y; }
+// Quest 2 için ucuz malzeme (Lambert) ve doğru görünürlük küresi
+function shadowy(o) { o.updateMatrixWorld(true); o.traverse(m => { if (!m.isMesh) return; m.castShadow = true; const s = m.material; m.material = new THREE.MeshLambertMaterial({ map: s.map || null, color: s.color ? s.color.clone() : 0xffffff, transparent: s.transparent, alphaTest: s.alphaTest, side: s.side }); m.computeBoundingSphere(); m.boundingSphere.radius *= 1.6; }); }
+export function lambertize(o) { shadowy(o); }
 
 const col = (g, c) => { g = g.index ? g.toNonIndexed() : g; const cc = new THREE.Color(c), n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = cc.r; a[i * 3 + 1] = cc.g; a[i * 3 + 2] = cc.b; } g.setAttribute("color", new THREE.BufferAttribute(a, 3)); g.deleteAttribute("uv"); return g; };
 const part = (geo, c, [x, y, z] = [0, 0, 0], [sx, sy, sz] = [1, 1, 1], [rx, ry, rz] = [0, 0, 0]) => { const g = geo.clone(); g.scale(sx, sy, sz); g.rotateX(rx); g.rotateY(ry); g.rotateZ(rz); g.translate(x, y, z); return col(g, c); };
@@ -34,7 +46,9 @@ function wingGeo(c, len, wid, side) { // kanat: gövde ekseninde menteşeli bir 
   const g = new THREE.ShapeGeometry(s); g.rotateX(-Math.PI / 2); if (side < 0) g.scale(-1, 1, 1); return col(g, c);
 }
 
-export function buildAnimals(parent, heightAt, PASTURES) {
+export function buildAnimals(parent, heightAt, PASTURES, base = "assets/models/") {
+  const blob = new THREE.MeshBasicMaterial({ color: "#000", transparent: true, opacity: 0.22, depthWrite: false }), blobG = new THREE.CircleGeometry(1, 14).rotateX(-Math.PI / 2);
+  const addBlob = (o, r) => { const b = new THREE.Mesh(blobG, blob); b.scale.setScalar(r); b.position.y = 0.03; o.add(b); };
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true }), wmat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
   const R = (() => { let s = 7; return () => ((s = (s * 16807) % 2147483647) / 2147483647); })();
   const D2R = Math.PI / 180, M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1);
@@ -53,6 +67,7 @@ export function buildAnimals(parent, heightAt, PASTURES) {
   BUT.forEach((b, i) => { const c = new THREE.Color(b.c); mBL.setColorAt(i, c); mBR.setColorAt(i, c); });
   const kl = wingGeo("#3A3A46", 0.55, 0.3, 1), kr = wingGeo("#3A3A46", 0.55, 0.3, -1), mKL = make(kl, BIRD.length, wmat), mKR = make(kr, BIRD.length, wmat);
 
+  const separate = (list, d) => { for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) { const a = list[i], b = list[j], dx = b.x - a.x, dz = b.z - a.z, dd = Math.hypot(dx, dz); if (dd < d && dd > 1e-4) { const k = (d - dd) / 2 / dd; a.x -= dx * k; a.z -= dz * k; b.x += dx * k; b.z += dz * k; } } };
   const walk = (list, im, dt, t, kind) => list.forEach((s, i) => {
     s.wait -= dt;
     if (s.mode === 0 && s.wait <= 0) { const a = R() * Math.PI * 2, d = Math.sqrt(R()) * s.spread; s.tx = s.cx + Math.cos(a) * d; s.tz = s.cz + Math.sin(a) * d; s.mode = 1; }
@@ -67,13 +82,47 @@ export function buildAnimals(parent, heightAt, PASTURES) {
       // dururken: koyun otlar (başını eğer), tavuk gagalar
       tilt = kind === "hen" ? Math.max(0, Math.sin(t * 6 + s.ph)) * 0.3 : 0.1 + Math.sin(t * 1.3 + s.ph) * 0.04;
     }
+    if (s.obj) { s.obj.position.set(s.x, heightAt(s.x, s.z), s.z); s.obj.rotation.y = s.yaw + s.yawOff; s.setMode(s.mode, s); s.mixer.update(dt); return; }
     P.set(s.x, heightAt(s.x, s.z) + bob, s.z); E.set(tilt, s.yaw, 0, "YXZ"); Q.setFromEuler(E); M.compose(P, Q, S); im.setMatrixAt(i, M);
   });
 
-  return function update(dt, t, camPos) {
+  // ── hazır modeller: yüklenince el yapımı sürünün yerini alır
+  const models = { butterflies: [], flock: null }; let light = false;
+  function applyLight() { const gb = models.butterflies.length > 0, gf = !!models.flock; models.butterflies.forEach(b => (b.w.visible = !light)); if (models.flock) models.flock.w.visible = !light; mBL.visible = mBR.visible = !gb || light; mKL.visible = mKR.visible = !gf || light; }
+  // koyun: dosyada üç koyun var (yürüyen, otlayan, duran); her koyun için üçünden birini gösteririz
+  loadGLB(base + "sheep.glb").then(g => { if (!g || !g.animations[0]) return; const clip = g.animations[0]; try {
+    SH.forEach((s, i) => { const o = skClone(g.scene), sk = [];
+      // dosyadaki üç koyunun her biri ayrı iskelet: kök eklemini bul, yan yana kaymayı sıfırla; 0: yürüyen, 1-2: duranlar
+      o.traverse(m => { if (!m.isSkinnedMesh) return; let r = m.skeleton.bones[0]; while (r.parent && r.parent !== o && r.parent.isBone) r = r.parent; sk.push({ m, r }); });
+      sk.sort((a, b) => a.r.name.localeCompare(b.r.name)); sk.forEach(({ r }) => (r.position.x = 0));
+      const meshesOf = sk.map(({ m }) => [m]);
+      const w = new THREE.Group(); w.add(o); fit(o, 0.95); addBlob(w, 0.42); shadowy(o); parent.add(w);
+      const mixer = new THREE.AnimationMixer(o); mixer.clipAction(clip).play(); mixer.update(R() * 4);
+      const still = 1 + (i % 2); let cur = -1;
+      Object.assign(s, { obj: w, mixer, yawOff: 0, setMode: m => { const want = m === 1 ? 0 : still; if (want !== cur) { cur = want; meshesOf.forEach((ms, k) => ms.forEach(m => (m.visible = k === want))); } } }); });
+    mSheep.visible = false; } catch (e) { SH.forEach(s => { if (s.obj) { parent.remove(s.obj); s.obj = null; } }); } });
+  // tavuk ve horoz (horoz: aynı model, biraz büyük ve kızıl tonlu); yalnız "idle" ve "walk" kullanılır
+  loadGLB(base + "chicken.glb").then(g => { if (!g) return; const idle = g.animations.find(a => a.name === "idle"), walkC = g.animations.find(a => a.name === "walk"); if (!idle || !walkC) return;
+    const one = (s, rooster) => { const o = skClone(g.scene), w = new THREE.Group(); w.add(o); fit(o, rooster ? 0.62 : 0.48); shadowy(o); addBlob(w, rooster ? 0.24 : 0.19);
+      if (rooster) o.traverse(m => { if (m.isMesh) m.material.color.set("#e0904a"); });
+      parent.add(w); const mixer = new THREE.AnimationMixer(o), aI = mixer.clipAction(idle), aW = mixer.clipAction(walkC); aI.play(); aW.play(); aW.setEffectiveWeight(0); mixer.update(R() * 2); let cur = 0;
+      Object.assign(s, { obj: w, mixer, yawOff: 0, setMode: m => { if (m !== cur) { cur = m; const from = m === 1 ? aI : aW, to = m === 1 ? aW : aI; to.reset().setEffectiveWeight(1).play(); from.crossFadeTo(to, 0.25, false); } } }); };
+    try { hens.forEach(s => one(s, false)); roost.forEach(s => one(s, true)); mHen.visible = mRoo.visible = false; } catch (e) { hens.concat(roost).forEach(s => { if (s.obj) { parent.remove(s.obj); s.obj = null; } }); } });
+  // kelebek: üç tane, uçan kanat çırpma animasyonuyla
+  loadGLB(base + "butterfly.glb").then(g => { if (!g) return; const clip = g.animations[0];
+    BUT.slice(0, 2).forEach(b => { const o = skClone(g.scene), w = new THREE.Group(); w.add(o); fit(o, 0.2, "x"); shadowy(o); parent.add(w); const mixer = new THREE.AnimationMixer(o); const a = mixer.clipAction(clip); a.timeScale = 2.2; a.play(); mixer.update(R() * 2); models.butterflies.push({ w, mixer, b }); });
+    applyLight(); }); // el yapımı 4 kelebeğin yerine 2 model kelebek (VR'da el yapımı kalır: daha az çizim)
+  // kuş sürüsü: köyün üstünde geniş daire çizer
+  loadGLB(base + "birds.glb").then(g => { if (!g) return; const o = skClone(g.scene), w = new THREE.Group(); w.add(o); fit(o, 4.5, "x"); shadowy(o); o.traverse(m => { if (m.isMesh) m.castShadow = false; }); parent.add(w); const mixer = new THREE.AnimationMixer(o); mixer.clipAction(g.animations[0]).play(); models.flock = { w, mixer }; applyLight(); });
+
+
+  const update = function (dt, t, camPos) {
     if (!parent.visible) return;
     const d = dt;
+    separate(SH, 1.3); separate(hens.concat(roost), 0.38);
     walk(SH, mSheep, d, t, "sheep"); walk(hens, mHen, d, t, "hen"); walk(roost, mRoo, d, t, "hen");
+    models.butterflies.forEach(({ w, mixer, b }) => { const u = t * b.sp + b.ph, x = b.cx + Math.sin(u) * b.r, z = b.cz + Math.sin(u * 2) * b.r * 0.6; w.position.set(x, heightAt(x, z) + 1.15 + Math.sin(u * 3.1) * 0.3, z); w.rotation.y = Math.atan2(Math.cos(u) * b.r, Math.cos(u * 2) * 1.2 * b.r); mixer.update(dt); });
+    if (models.flock) { const { w, mixer } = models.flock, a = t * 0.07; w.position.set(Math.sin(a) * 30, 13 + Math.sin(t * 0.3) * 1.2, -Math.cos(a) * 30); w.rotation.y = Math.PI / 2 - a; mixer.update(dt); }
     BUT.forEach((b, i) => {
       const u = t * b.sp + b.ph, x = b.cx + Math.sin(u) * b.r, z = b.cz + Math.sin(u * 2) * b.r * 0.6, y = heightAt(x, z) + 1.15 + Math.sin(u * 3.1) * 0.3;
       const yaw = Math.atan2(Math.cos(u) * b.r, Math.cos(u * 2) * 1.2 * b.r), f = Math.sin(t * 18 + b.ph) * 1.1;
@@ -89,4 +138,7 @@ export function buildAnimals(parent, heightAt, PASTURES) {
     });
     [mSheep, mHen, mRoo, mBL, mBR, mKL, mKR].forEach(m => (m.instanceMatrix.needsUpdate = true));
   };
+  update.shadowMat = blob;
+  update.setLight = v => { light = v; applyLight(); };
+  return update;
 }

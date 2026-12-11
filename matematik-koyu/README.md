@@ -29,6 +29,19 @@ Tasarım: **İhsan Tahiroğlu**
 - VR: tetik ya da çimdik = seç / ışınlan, sol çubuk = yürü, sağ çubuk = dön, B/Y = menü; masadaki cismi tetikle tutup sürükleyerek döndür.
 
 ## Sesler
-- Etkileşim sesleri ve köydeki doğa sesi (rüzgâr, kuş, koyun, horoz) hazır ses dosyası kullanmaz; hepsi tarayıcıda WebAudio ile üretilir (`src/sfx.js`). Telif ya da lisans gerektiren bir kayıt yoktur.
+- Etkileşim sesleri ve köydeki doğa sesi (kuş, koyun, horoz; rüzgâr sesi yok) hazır ses dosyası kullanmaz; hepsi tarayıcıda WebAudio ile üretilir (`src/sfx.js`). Telif ya da lisans gerektiren bir kayıt yoktur.
 - "Ses efekti" düğmesi efektleri ve doğa sesini birlikte açıp kapatır; "Anlatım" düğmesi Kübo'nun sesli anlatımını (tarayıcının konuşma sentezi) yönetir.
 - Doğa sesi yalnız köyde çalar, bir eve girince kısılır.
+
+## 3B modeller ve lisanslar
+Köydeki hazır modellerin tümü Sketchfab'den, **CC BY 4.0** lisansıyla (https://creativecommons.org/licenses/by/4.0/) alındı. Modeller küçültüldü, dokuları WebP'ye çevrildi ve meshopt ile sıkıştırıldı (`assets/models/`). Değişiklik: avatarın durma, yürüme ve yavaş koşu hareketleri Mixamo'dan alınıp avatarın iskeletine uyarlandı (`avatar_anims.json`); horoz, tavuk modelinin büyütülüp renklendirilmiş hâlidir. Künyeler `assets/models/CREDITS.txt` dosyasında da var; uygulama ekranında isim gösterilmez.
+
+| Dosya | Model | Yazar | Kaynak |
+|---|---|---|---|
+| `avatar.glb` | Free Avatar for iClone | Asfandyar Hesami | https://sketchfab.com/3d-models/free-avatar-for-iclone-4908979179aa43d5835a0509f1519e3b |
+| `sheep.glb` | Sheep animation lowpoly | EREMA_GEP | https://sketchfab.com/3d-models/sheep-animation-lowpoly-c6c3e2133cd244f493a704eb8f470a2f |
+| `chicken.glb` | fantasy chicken animation | hino | https://sketchfab.com/3d-models/fantasy-chicken-animation-f2b473b72a4048f7b45bc116a00547a3 |
+| `butterfly.glb` | BUTTERFLY | Rukh3D | https://sketchfab.com/3d-models/butterfly-d642db74a3fa491a8143bd088b408094 |
+| `birds.glb` | Bird | Blender Artist | https://sketchfab.com/3d-models/bird-e93a906eb38343c4a14458a637136329 |
+
+Modeller yüklenemezse (ör. çevrimdışı) köy, kodla çizilmiş basit hayvanları ve avatarı kullanır.

@@ -5,11 +5,13 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { XRHandModelFactory } from "three/addons/webxr/XRHandModelFactory.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { SITE, UI as STR, GUIDE, HOUSES, MAHALLELER, TOUR } from "./data.js";
 import { Panel, FONT } from "./ui.js";
 import { makeSim } from "./sims.js";
 import { sfx, unlockAudio, SFX, ambience, audioState } from "./sfx.js";
-import { buildAnimals } from "./animals.js";
+import { buildAnimals, lambertize } from "./animals.js";
 
 // ───────── Durum ─────────
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem("mk_" + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem("mk_" + k, JSON.stringify(v)); } catch { } } };
@@ -59,6 +61,7 @@ function applyQuality(inside = state.loc.type !== "village") {
   else if (hq) { hemi.intensity = 0.82; sun.intensity = 2.75; sun.color.set("#ffe3b8"); hemi.color.set("#dfeaff"); }
   else { hemi.intensity = 1.6; sun.intensity = 1.6; sun.color.set("#fff3dd"); hemi.color.set("#ffffff"); }
   if (window.__avShadow) window.__avShadow.visible = !hq;
+  if (animalsUpdate.shadowMat) animalsUpdate.shadowMat.visible = !hq; if (animalsUpdate.setLight) animalsUpdate.setLight(!hq);
 }
 
 const controls = new OrbitControls(camera, canvas);
@@ -607,6 +610,51 @@ const AVP = {};
   AVP.shL = limb(-0.29, 1.38, 0.062, 0.4, jacket, skin, 0.065); AVP.shR = limb(0.29, 1.38, 0.062, 0.4, jacket, skin, 0.065);
   const sh = new THREE.Mesh(new THREE.CircleGeometry(0.42, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#000", transparent: true, opacity: 0.25, depthWrite: false })); sh.position.y = 0.04; avatar.add(sh); window.__avShadow = sh;
 }
+// ───────── Hazır avatar (künye README'de, CC BY 4.0) + Mixamo hareketleri (durma, yürüme, yavaş koşu); JSON yüklenemezse kodla yapılan yürüyüş devreye girer ─────────
+const AVR = { on: false };
+{
+  const ld = new GLTFLoader(); ld.setMeshoptDecoder(MeshoptDecoder);
+  ld.loadAsync("assets/models/avatar.glb").then(g => {
+    const o = g.scene; o.updateMatrixWorld(true);
+    const bx = new THREE.Box3().setFromObject(o), sz = bx.getSize(new THREE.Vector3()); o.scale.setScalar(1.74 / sz.y); o.updateMatrixWorld(true);
+    const b2 = new THREE.Box3().setFromObject(o), c = b2.getCenter(new THREE.Vector3()); o.position.set(-c.x, -b2.min.y, -c.z); o.updateMatrixWorld(true);
+    lambertize(o); o.traverse(m => { if (m.isMesh) m.frustumCulled = false; }); // tek avatar: koşarken ayak küreden taşabilir
+    const find = n => { let r = null; o.traverse(x => { if (!r && x.isBone && (x.name === n || x.name.startsWith(n + "_"))) r = x; }); return r; };
+    const qo = new THREE.Quaternion(); o.getWorldQuaternion(qo); const qoi = qo.clone().invert(), tq = new THREE.Quaternion();
+    const prepB = n => { const b = find(n); if (!b) return null; b.getWorldQuaternion(tq); const rel = qoi.clone().multiply(tq).invert(); return { b, rest: b.quaternion.clone(), X: new THREE.Vector3(1, 0, 0).applyQuaternion(rel), Y: new THREE.Vector3(0, 1, 0).applyQuaternion(rel), Z: new THREE.Vector3(0, 0, 1).applyQuaternion(rel) }; };
+    const B = {}; ["Spine", "Spine1", "Spine2", "Neck", "Head", "LeftArm", "LeftForeArm", "RightArm", "RightForeArm", "LeftUpLeg", "LeftLeg", "LeftFoot", "RightUpLeg", "RightLeg", "RightFoot", "LeftHand", "RightHand"].forEach(n => (B[n] = prepB(n)));
+    if (Object.values(B).some(v => !v)) return; // beklenmeyen iskelet: el yapımı avatar kalsın
+    avatar.add(o); AVP.body.visible = false; Object.assign(AVR, { on: true, o, B, baseY: o.position.y });
+    // Mixamo hareketleri (durma, yürüme, yavaş koşu): iz adları avatarın kemik adlarına çevrilir, kök kayması atılır
+    return fetch("assets/models/avatar_anims.json").then(r => r.json()).then(J => {
+      const hips = find("Hips"), rest = hips.position.clone(), ref = J.clips[0].tracks.find(t => t.node === "Hips" && t.prop === "position").vals[1];
+      const mixer = new THREE.AnimationMixer(o), act = {};
+      J.clips.forEach(c => { const tr = []; c.tracks.forEach(t => { const b = find(t.node); if (!b) return;
+        if (t.prop === "position") { const v = []; for (let i = 1; i < t.vals.length; i += 3) v.push(rest.x, rest.y * t.vals[i] / ref, rest.z); tr.push(new THREE.VectorKeyframeTrack(b.name + ".position", t.times, v)); }
+        else tr.push(new THREE.QuaternionKeyframeTrack(b.name + ".quaternion", t.times, t.vals)); });
+        const a = mixer.clipAction(new THREE.AnimationClip(c.name, c.duration, tr)); a.play(); a.setEffectiveWeight(c.name === "idle" ? 1 : 0); act[c.name] = a; });
+      if (act.idle && act.walk && act.run) Object.assign(AVR, { mixer, act });
+    });
+  }).catch(() => { });
+}
+const _aq = new THREE.Quaternion();
+function poseAvatar(k, ph, t) { // k: 0 durma … 1 yürüme; ph: adım evresi (radyan)
+  const { B, o, baseY } = AVR, r = (p, ax, a) => { if (a) p.b.quaternion.multiply(_aq.setFromAxisAngle(p[ax], a)); };
+  Object.values(B).forEach(p => p.b.quaternion.copy(p.rest));
+  const s = Math.sin(ph), c = Math.cos(ph), br = Math.sin(t * 1.7);
+  // kollar A duruşundan aşağı, yürürken bacakların tersine salınır; dirsek hafif bükük
+  r(B.LeftArm, "Z", -0.55); r(B.RightArm, "Z", 0.55);
+  r(B.LeftArm, "X", s * 0.42 * k); r(B.RightArm, "X", -s * 0.42 * k);
+  r(B.LeftForeArm, "X", -0.22 - 0.18 * k * Math.max(0, -s)); r(B.RightForeArm, "X", -0.22 - 0.18 * k * Math.max(0, s));
+  // bacaklar: kalça öne-arkaya, diz salınımda bükülür, ayak yere paralel kalmaya çalışır
+  r(B.LeftUpLeg, "X", -s * 0.5 * k); r(B.RightUpLeg, "X", s * 0.5 * k);
+  const kl = k * (0.08 + 0.75 * Math.max(0, -c)), kr = k * (0.08 + 0.75 * Math.max(0, c));
+  r(B.LeftLeg, "X", kl); r(B.RightLeg, "X", kr); r(B.LeftFoot, "X", -kl * 0.45 + s * 0.15 * k); r(B.RightFoot, "X", -kr * 0.45 - s * 0.15 * k);
+  // gövde: yürürken hafif öne eğilme ve karşı dönüş, dururken nefes; baş dururken etrafa bakar
+  r(B.Spine, "X", -0.06 * k); r(B.Spine1, "Y", s * 0.09 * k); r(B.Spine2, "X", br * 0.018 * (1 - k));
+  r(B.Head, "Y", (1 - k) * Math.sin(t * 0.5) * 0.3);
+  o.position.y = baseY + (Math.abs(c) - 0.6) * 0.05 * k;
+}
 const walkMarker = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.42, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#FFB703", transparent: true, opacity: 0.9, depthWrite: false })); walkMarker.visible = false; scene.add(walkMarker);
 const avatarMode = () => state.loc.type === "village" && !renderer.xr.isPresenting && state.started && !state.tour;
 function facing() { return new THREE.Vector3(Math.sin(AV.yaw), 0, Math.cos(AV.yaw)); }
@@ -651,7 +699,7 @@ function avatarStep(dt, t) {
     const d = new THREE.Vector3(AV.goal.x - AV.pos.x, 0, AV.goal.z - AV.pos.z);
     if (d.length() < 0.35) { const cb = AV.onArrive; AV.goal = null; AV.onArrive = null; walkMarker.visible = false; if (cb) { cb(); return; } } else mv.copy(d);
   }
-  const want = mv.lengthSq() > 0 ? (AV.run ? 6.5 : AV.goal ? (mv.length() > 12 ? 7.5 : 4.6) : 3.8) : 0;
+  const want = mv.lengthSq() > 0 ? (AV.run ? 4.8 : AV.goal ? (mv.length() > 12 ? 5.0 : 3.0) : 2.8) : 0; // yürüme ~3 m/sn, Shift ya da uzak hedef: yavaş koşu
   AV.speed += (want - AV.speed) * Math.min(1, dt * 8);
   if (mv.lengthSq() > 0) {
     mv.normalize(); const step = mv.clone().multiplyScalar(AV.speed * dt), prev = AV.pos.clone();
@@ -677,6 +725,10 @@ function avatarStep(dt, t) {
   AVP.shL.rotation.z = -0.08 - (1 - k) * 0.04 * Math.sin(t * 1.7); AVP.shR.rotation.z = 0.08 + (1 - k) * 0.04 * Math.sin(t * 1.7);
   AVP.body.position.y = Math.abs(Math.cos(AV.phase)) * 0.05 * k + (1 - k) * Math.sin(t * 2) * 0.008;
   AVP.body.rotation.x = k * 0.08; AVP.head.rotation.y = (1 - k) * Math.sin(t * 0.5) * 0.25;
+  if (AVR.mixer) { const v = AV.speed, sm = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); }, km = sm(0.1, 0.9, v), kr = sm(3.6, 5.2, v);
+    AVR.act.idle.setEffectiveWeight(1 - km); AVR.act.walk.setEffectiveWeight(km * (1 - kr)); AVR.act.run.setEffectiveWeight(km * kr);
+    AVR.act.walk.timeScale = Math.min(2.2, Math.max(0.7, v / 1.6)); AVR.act.run.timeScale = Math.min(2.0, Math.max(0.8, v / 2.85)); AVR.mixer.update(dt); }
+  else if (AVR.on) poseAvatar(k, AV.phase, t);
   // kamera takibi
   if (!fly) {
     if (AV.fp) { const look = controls.target.clone().sub(camera.position); camera.position.copy(AV.pos).add(new THREE.Vector3(0, 1.62 + Math.abs(Math.cos(AV.phase)) * 0.03 * k, 0)); controls.target.copy(camera.position).add(look); }
@@ -1419,6 +1471,6 @@ window.MK = {
   _world(n, px, py) { const P = ({ front, left, right, menu })[n]; return P.mesh.localToWorld(new THREE.Vector3((px / P.w - 0.5) * P.worldW, (0.5 - py / P.h) * P.worldH, 0)); },
   _screen(n, px, py) { const v = this._world(n, px, py).project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; },
   _hash(n) { const d = ({ front, left, right, menu })[n].canvas.toDataURL(); let h = 0; for (let i = 0; i < d.length; i += 7) h = (h * 31 + d.charCodeAt(i)) | 0; return h; },
-  _well: () => WELL, _qual: QUAL, _applyQuality: applyQuality, renderer,
+  _well: () => WELL, _avr: AVR, _pose: (k, ph, t) => poseAvatar(k, ph, t), _qual: QUAL, _applyQuality: applyQuality, renderer,
   _vr(o, tgt) { const c = new THREE.Object3D(); c.position.copy(o); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, -1), tgt.clone().sub(o).normalize()); c.updateMatrixWorld(); const st = { c, panel: null }; onSelectStart(st); return { panel: st.panel && st.panel.name }; },
   _uiHits: n => ({ front, left, right, menu })[n].hits.map(h => [Math.round(h.x), Math.round(h.y), Math.round(h.w), Math.round(h.h)]), dolly, toggleMenu, state, enterRoom, enterHall, toVillage, startTour, focusWall, setLang, award, panels: { front, left, right, menu }, sim: () => currentSim, camera, scene, heightAt, info: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, tex: renderer.info.memory.textures, geo: renderer.info.memory.geometries }), AV, walkTo, toggleFP, enterHouse, controls, HOUSES };
