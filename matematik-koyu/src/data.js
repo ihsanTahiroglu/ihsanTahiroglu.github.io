@@ -78,8 +78,8 @@ export const GUIDE = {
     en: "Hi, I'm Kübo! In this village every house is a math topic and every room is a subtopic. Tap a house and let's go in."
   },
   village: {
-    tr: "Köy meydanındasın. Dört mahallede on ev var: Sayılar, Örüntü ve Cebir, Geometri, Veri ve Olasılık. Tabelaları izle, bir evin kapısına yürü ya da eve dokun.",
-    en: "You are in the village square. Ten houses stand in four neighbourhoods: Numbers, Patterns & Algebra, Geometry, Data & Chance. Follow the signs, walk to a door or tap a house."
+    tr: "Köy meydanındasın. Dört mahallede on bir ev var: Sayılar, Örüntü ve Cebir, Geometri, Veri ve Olasılık. Tabelaları izle, bir evin kapısına yürü ya da eve dokun.",
+    en: "You are in the village square. Eleven houses stand in four neighbourhoods: Numbers, Patterns & Algebra, Geometry, Data & Chance. Follow the signs, walk to a door or tap a house."
   },
   hall: {
     tr: "Salondasın. Duvarlardaki kapılar odalara açılıyor. Yıldızlı kapılar tam donanımlı etkinlik odaları.",
@@ -165,11 +165,11 @@ export const MAHALLELER = [
         desc: t("Olasılık deneyleri, grafikler ve sayma problemleri.", "Probability experiments, graphs and counting problems."),
         rooms: ["olasilik", "veri"] },
       { id: "algoritma", color: "#B8E0D2", roof: "#2A6F62", name: t("Algoritma Evi", "House of Algorithms"),
-        desc: t("Hanoi Kuleleri ve akış şemaları.", "Towers of Hanoi and flowcharts."),
-        rooms: [] },
+        desc: t("Hanoi Kuleleri, akış şemaları, sıralama ağları, terazi yarışı ve örüntü algoritmaları.", "Towers of Hanoi, flowcharts, sorting networks, the balance race and pattern algorithms."),
+        rooms: ["hanoi", "akis", "siralama", "terazi", "kibrit"] },
       { id: "sifre", color: "#D6D1E8", roof: "#3D3B6E", name: t("Şifre Evi", "House of Codes"),
-        desc: t("İkili sayılar, Sezar ve Pigpen şifreleri, frekans analizi.", "Binary numbers, Caesar and Pigpen ciphers, frequency analysis."),
-        rooms: [] }
+        desc: t("Sezar şifresi, fener sinyalleriyle ikili sayılar, frekans analizi ve sayı tabanları.", "The Caesar cipher, binary numbers with lighthouse signals, frequency analysis and number bases."),
+        rooms: ["sezar", "fener", "frekans", "taban"] }
     ]
   }
 ];
@@ -182,7 +182,7 @@ export const HOUSES = MAHALLELER.flatMap(m => m.houses.map(h => Object.assign(h,
 export const TOUR = [
   { go: "arch", text: t("Matematik Köyü'ne hoş geldin! Ben Kübo. Bu turda seni 3 dakikada köyün en ilginç odalarına götüreceğim.", "Welcome to Math Village! I'm Kübo. In this tour I'll take you to the most interesting rooms in 3 minutes.") },
   { go: "board", text: t("Köy meydanındaki pano, bu köyü tasarlayan öğretmenimiz İhsan Tahiroğlu'nu tanıtıyor.", "The board in the square introduces İhsan Tahiroğlu, the teacher who designed this village.") },
-  { go: "overview", text: t("Köyde dört mahalle ve on ev var: Sayılar, Örüntü ve Cebir, Geometri, Veri-Olasılık-Algoritma. Her ev bir konu, içindeki her oda bir alt konu.", "There are four neighbourhoods and ten houses: Numbers, Patterns & Algebra, Geometry, Data-Chance-Algorithms. Each house is a topic and each room inside it is a subtopic.") },
+  { go: "overview", text: t("Köyde dört mahalle ve on bir ev var: Sayılar, Örüntü ve Cebir, Geometri, Veri-Olasılık-Algoritma. Her ev bir konu, içindeki her oda bir alt konu.", "There are four neighbourhoods and eleven houses: Numbers, Patterns & Algebra, Geometry, Data-Chance-Algorithms. Each house is a topic and each room inside it is a subtopic.") },
   { go: "room:sayilar/asal", wall: "front", text: t("Sayı Kuyusu'ndayız. Eratosthenes kalburuyla 2, 3, 5 ve 7'nin katlarını sildiğinde 1–100 arasındaki 25 asal sayı kalır.", "This is the Number Well. Cross out multiples of 2, 3, 5 and 7 with the Sieve of Eratosthenes and the 25 primes up to 100 remain."), act: "asalDemo" },
   { go: "room:sayilar/asal", wall: "left", text: t("Her odanın sol duvarında tarihçe var: Öklid, asal sayıların sonsuz çok olduğunu 2300 yıl önce ispatladı.", "The left wall of every room shows history: Euclid proved 2300 years ago that there are infinitely many primes.") },
   { go: "room:geometri/acinim", wall: "front", text: t("Cisim Atölyesi'nde cisim masanın üstünde. Tetiğe basınca (ya da cisme dokununca) küpün açınımı katlanıp açılır.", "In the Solids Workshop the solid is on the table. Press the trigger (or tap the solid) and the cube's net folds and unfolds."), act: "foldDemo" },

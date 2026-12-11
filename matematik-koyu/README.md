@@ -29,7 +29,8 @@ Tasarım: **İhsan Tahiroğlu**
 - VR: tetik ya da çimdik = seç / ışınlan, sol çubuk = yürü, sağ çubuk = dön, B/Y = menü; masadaki cismi tetikle tutup sürükleyerek döndür.
 
 ## Sesler
-- Etkileşim sesleri ve köydeki doğa sesi (yalnız kuş cıvıltısı; rüzgâr, koyun ve horoz sesi kaldırıldı) hazır ses dosyası kullanmaz; hepsi tarayıcıda WebAudio ile üretilir (`src/sfx.js`). Telif ya da lisans gerektiren bir kayıt yoktur.
+- Etkileşim sesleri ve kuş cıvıltısı hazır ses dosyası kullanmaz; tarayıcıda WebAudio ile üretilir (`src/sfx.js`).
+- Koyun, tavuk ve horoz sesleri (`assets/sfx/`) İhsan Tahiroğlu'nun ElevenLabs hesabında ses efekti modeliyle üretildi (ElevenLabs, https://elevenlabs.io). Köyde çok kısık ve seyrek çalar (ortalama 40 saniyede bir; horoz en çok 3 dakikada bir), yakındaki ağıla göre biraz güçlenir.
 - "Ses efekti" düğmesi efektleri ve doğa sesini birlikte açıp kapatır; "Anlatım" düğmesi Kübo'nun sesli anlatımını (tarayıcının konuşma sentezi) yönetir.
 - Doğa sesi yalnız köyde çalar, bir eve girince kısılır.
 

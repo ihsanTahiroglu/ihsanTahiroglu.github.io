@@ -11,7 +11,8 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { SITE, UI as STR, GUIDE, HOUSES, MAHALLELER, TOUR } from "./data.js";
 import { Panel, FONT } from "./ui.js";
 import { makeSim } from "./sims.js";
-import { sfx, unlockAudio, SFX, ambience, audioState } from "./sfx.js";
+import { sfx, unlockAudio, SFX, ambience, audioState, setAnimalDistance } from "./sfx.js";
+import { drawArt } from "./art.js";
 import { buildAnimals, lambertize } from "./animals.js";
 
 // ───────── Durum ─────────
@@ -792,6 +793,10 @@ const doorsG = new THREE.Group(); interior.add(doorsG);
   const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.4, 6), lam("#2B2140")); cord.position.y = 4.25; interior.add(cord);
 }
 // Ev içi: köşelerde mobilya (duvarlardaki panel ve kapılar ile ortadaki gezinme alanı boş kalır)
+// evin konusuna göre duvar tabloları (art.js); dokular ilk kullanımda üretilir
+const ART_CACHE = {}; let picA = null, picB = null;
+function artTex(hid, which) { const k = hid + which; if (!ART_CACHE[k]) ART_CACHE[k] = textTex(384, which === "A" ? 480 : 300, (c, w, h) => drawArt(hid, which, c, w, h, FONT)).tex; return ART_CACHE[k]; }
+function setHouseArt(hid) { if (!picA) return; picA.material.map = artTex(hid, "A"); picB.material.map = artTex(hid, "B"); picA.material.needsUpdate = picB.material.needsUpdate = true; }
 {
   const cozy = new THREE.Group(); interior.add(cozy);
   const T = (x, z, ry = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry), ONE);
@@ -835,14 +840,10 @@ const doorsG = new THREE.Group(); interior.add(doorsG);
     put("trim", box(1.4, 0.14, 0.22), "#e6d5bf", B, 0, 1.66, 0.1); put("trim", new THREE.CylinderGeometry(0.02, 0.02, 1.7, 8).rotateZ(Math.PI / 2), "#6b4a32", B, 0, 3.12, 0.14);
     [-1, 1].forEach(sx => { for (let k = 0; k < 4; k++) put("trim", box(0.09, 1.55, 0.05), k % 2 ? "#b8d4c9" : "#a4c6ba", B, sx * (0.6 + k * 0.07), 2.32, 0.12 + (k % 2) * 0.03); });
   }
-  { const ptT = textTex(256, 320, (c, w, h) => { c.fillStyle = "#f7f1e3"; c.fillRect(0, 0, w, h); c.strokeStyle = "#8a7a60"; c.lineWidth = 2; c.strokeRect(30, 40, w - 60, h - 80);
-      c.strokeStyle = "#b5473a"; c.lineWidth = 4; c.beginPath(); for (let t = 0; t <= 4 * Math.PI; t += 0.04) { const r = 1.5 * Math.pow(1.618034, 2 * t / Math.PI), x = w / 2 + r * Math.cos(t), y = h / 2 - 10 + r * Math.sin(t); t ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke();
-      c.fillStyle = "#3b2f4a"; c.font = `800 26px ${FONT}`; c.textAlign = "center"; c.fillText("φ ≈ 1,618", w / 2, h - 50); }); // altın sarmal: her çeyrek turda φ kat büyür const sq = [[96, 120, 34], [96, 86, 34], [62, 86, 34]]; c.strokeStyle = "#8a7a60"; c.lineWidth = 2; for (let i = 0; i < 8; i++) { c.strokeRect(30 + i * 3, 40 + i * 3, w - 60 - i * 6, h - 80 - i * 6); if (i > 0) break; } c.strokeStyle = "#b5473a"; c.lineWidth = 4; c.beginPath(); let a = 0, r = 2; c.moveTo(w / 2, h / 2); for (let t = 0; t < 4.2 * Math.PI; t += 0.05) { r = 2 * Math.pow(1.3, t); c.lineTo(w / 2 + r * Math.cos(t), h / 2 + r * Math.sin(t)); } c.stroke(); c.fillStyle = "#3b2f4a"; c.font = `800 26px ${FONT}`; c.textAlign = "center"; c.fillText("φ ≈ 1,618", w / 2, h - 50); });
-    const pic = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 1.0), new THREE.MeshLambertMaterial({ map: ptT.tex })); pic.position.set(-3.9, 2.5, -4.92); cozy.add(pic);
+  { picA = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 1.0), new THREE.MeshLambertMaterial({ map: artTex("oruntu", "A") })); const pic = picA; pic.position.set(-3.9, 2.5, -4.92); cozy.add(pic);
     const B = new THREE.Matrix4().makeTranslation(-3.9, 2.5, -4.95); put("wood", box(0.92, 0.06, 0.05), DW, B, 0, 0.53, 0); put("wood", box(0.92, 0.06, 0.05), DW, B, 0, -0.53, 0); [-1, 1].forEach(sx => put("wood", box(0.06, 1.12, 0.05), DW, B, sx * 0.43, 0, 0)); }
   // arka duvarda küçük tablo (koltuğun üstü)
-  { const t2 = textTex(256, 200, (c, w, h) => { c.fillStyle = "#eef4f7"; c.fillRect(0, 0, w, h); c.fillStyle = "#2f6f73"; c.font = `900 70px ${FONT}`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("π", w / 2, h / 2 - 18); c.font = `700 22px ${FONT}`; c.fillStyle = "#3b2f4a"; c.fillText("3,14159265…", w / 2, h / 2 + 50); });
-    const p2 = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.55), new THREE.MeshLambertMaterial({ map: t2.tex })); p2.position.set(3.75, 2.55, 4.92); p2.rotation.y = Math.PI; cozy.add(p2);
+  { picB = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.55), new THREE.MeshLambertMaterial({ map: artTex("olcme", "B") })); const p2 = picB; p2.position.set(3.75, 2.55, 4.92); p2.rotation.y = Math.PI; cozy.add(p2);
     const B = new THREE.Matrix4().makeTranslation(3.75, 2.55, 4.95); put("wood", box(0.82, 0.06, 0.05), DW, B, 0, 0.3, 0); put("wood", box(0.82, 0.06, 0.05), DW, B, 0, -0.3, 0); [-1, 1].forEach(sx => put("wood", box(0.06, 0.66, 0.05), DW, B, sx * 0.38, 0, 0)); }
   flushBuckets(cozy);
 }
@@ -969,7 +970,7 @@ function setWorld(inside) {
 function enterHall(hid) {
   fade(() => {
     const h = HOUSES.find(x => x.id === hid); clearInterior(); setWorld(true);
-    state.loc = { type: "hall", house: hid };
+    state.loc = { type: "hall", house: hid }; setHouseArt(hid);
     shellMat.color.set(h.color).lerp(new THREE.Color("#ffffff"), 0.55);
     front.setView(hallView(h)); left.mesh.visible = right.mesh.visible = false;
     h.rooms.forEach((r, i) => placeDoor(makeDoor(() => tx(r.name), h.roof, r.full, () => enterRoom(r.id)), i < 3 ? "left" : "right", [-3, 0, 3][i % 3]));
@@ -984,7 +985,7 @@ function enterHall(hid) {
 function enterRoom(rid, then) {
   fade(() => {
     const { house: h, room: r } = ROOMS[rid]; clearInterior(); setWorld(true);
-    state.loc = { type: "room", house: h.id, room: rid };
+    state.loc = { type: "room", house: h.id, room: rid }; setHouseArt(h.id);
     state.visited.add(rid); store.set("visited", [...state.visited]);
     shellMat.color.set(h.color).lerp(new THREE.Color("#ffffff"), 0.6);
     const sim = makeSim(r.sim, { lang: L, color: h.roof, award: () => award(rid), redraw: () => (front.dirty = true), subtitle: () => (r.full ? "★" : "") });
@@ -1466,7 +1467,8 @@ renderer.setAnimationLoop((ts) => {
   robot.userData.bubble.visible = renderer.xr.isPresenting && !menu.mesh.visible && performance.now() - (state.guideAt || 0) < 12000;
   animalsUpdate(dt, t); WELL.update(dt); probeQuality(dt);
   // köyde doğa sesi: evde ya da efekt kapalıyken kısılır
-  if (t - ambCheck > 0.5) { ambCheck = t; const want = state.started && village.visible && SFX.on && audioState() === "running"; if (want !== ambWant) { ambWant = want; ambience(want); } }
+  if (t - ambCheck > 0.5) { ambCheck = t; const want = state.started && village.visible && SFX.on && audioState() === "running"; if (want !== ambWant) { ambWant = want; ambience(want); }
+    if (want) { const lp = renderer.xr.isPresenting ? camera.getWorldPosition(new THREE.Vector3()) : AV.pos, dd = kind => Math.min(...PASTURES.filter(p => p.kind === kind).map(p => Math.hypot(lp.x - p.x, lp.z - p.z))); setAnimalDistance({ sheep: dd("sheep"), hen: dd("hen") }); } }
   // menü görüş alanından çıkınca önüne gelsin (VR)
   if (menu.mesh.visible && renderer.xr.isPresenting) { const cp = new THREE.Vector3(), cq = new THREE.Quaternion(); camera.getWorldPosition(cp); camera.getWorldQuaternion(cq); const f = new THREE.Vector3(0, 0, -1).applyQuaternion(cq), m = menu.mesh.position.clone().sub(cp).normalize(); const pointing = ctrls.some(s => s.hit && s.hit.object === menu.mesh); if (!pointing && Math.abs(f.y) < 0.8) { f.y = 0; m.y = 0; f.normalize(); m.normalize(); if (f.dot(m) < 0.5) placeMenu(); } }
   // simülatör

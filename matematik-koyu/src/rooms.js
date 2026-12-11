@@ -8,6 +8,7 @@
 //   link (orijinal 2B materyal adresi, isteğe bağlı)
 // history kaynak etiketleri: belge, gorus (tarihçilerin görüşü), efsane, anlati, bilinmiyor
 // ─────────────────────────────────────────────────────────────
+import { ROOM_LIST2 } from "./rooms2.js";
 const t = (tr, en) => ({ tr, en });
 const q = (qtr, qen, htr, hen, atr, aen) => ({ q: t(qtr, qen), h: t(htr, hen), a: t(atr, aen) });
 const H = (src, tr, en) => ({ src, text: t(tr, en) });
@@ -1007,5 +1008,5 @@ const EXTRA = {
       "Art arda yüzde değişimlerini çarpanla modeller: 1,2 · 0,8 = 0,96.", "Models successive percentage changes with multipliers: 1.2 · 0.8 = 0.96.") }
 };
 export const ROOMS = {};
-ROOM_LIST.forEach(r => (ROOMS[r.id] = r));
+ROOM_LIST.concat(ROOM_LIST2).forEach(r => (ROOMS[r.id] = r));
 Object.entries(EXTRA).forEach(([id, e]) => ROOMS[id] && Object.assign(ROOMS[id], e));
