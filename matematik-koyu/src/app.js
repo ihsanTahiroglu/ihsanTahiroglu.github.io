@@ -7,7 +7,7 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { SITE, UI as STR, GUIDE, HOUSES, MAHALLELER, TOUR } from "./data.js";
 import { Panel, FONT } from "./ui.js";
 import { makeSim } from "./sims.js";
-import { sfx, unlockAudio, SFX } from "./sfx.js";
+import { sfx, unlockAudio, SFX, ambience, audioState } from "./sfx.js";
 import { buildAnimals } from "./animals.js";
 
 // ───────── Durum ─────────
@@ -603,7 +603,7 @@ function infoView(h, r) {
         if (i < val.length || page > 0) ui.button(780, boxB - 58, 190, 46, i < val.length ? U("more") + " ▸" : "↺ " + U("restartQ"), () => { page = i < val.length ? i : 0; }, { fill: "#6B4A9E", size: 22 });
       } else ui.text(tx(val), 60, y0 + 20, { size: 30, maxW: 905, color: "#2B2140", weight: 700, maxLines: Math.floor((boxB - 10 - y0 - 20) / 39) });
       const G = r.ggb || [], gw = G.length ? (r.link ? 470 : 952) : 0;
-      G.slice(0, 1).forEach(g => ui.button(36, 625, gw, 70, (renderer.xr.isPresenting ? U("ggbVR") : U("ggbOpen")) + " · " + tx(g.title), () => openGGB(g), { fill: "#6B4A9E", size: 22 }));
+      const gn = Math.min(3, G.length), gbw = gn ? (gw - (gn - 1) * 10) / gn : 0; G.slice(0, 3).forEach((g, i) => { const ask = renderer.xr.isPresenting && ggbAsk === g.id && performance.now() - ggbAskT < 5000; ui.button(36 + i * (gbw + 10), 625, gbw, 70, ask ? U("ggbSure") : gn > 1 ? (renderer.xr.isPresenting ? "🥽 " : "▶ ") + tx(g.title) : (renderer.xr.isPresenting ? U("ggbVR") : U("ggbOpen")) + " · " + tx(g.title), () => { if (renderer.xr.isPresenting && !ask) { ggbAsk = g.id; ggbAskT = performance.now(); left.dirty = true; setTimeout(() => (left.dirty = true), 5100); return; } ggbAsk = null; openGGB(g); }, { fill: ask ? "#C0392B" : "#6B4A9E", size: 22 }); }); // VR'da iki basış: oturum yanlışlıkla kapanmasın
       if (r.link) {
         const lx = G.length ? 518 : 36, lw = G.length ? 470 : 952;
         if (renderer.xr.isPresenting) ui.text(U("originalVr") + r.link.replace("https://", ""), lx, 640, { size: 20, color: "#6b5f80", maxW: lw });
@@ -764,7 +764,7 @@ function showFlat() {
 }
 
 // GeoGebra: yalnızca resmî gömme adresi. VR içinde web sayfası çizilemediği için önce VR oturumu kapanır.
-let ggbPending = null;
+let ggbPending = null, ggbAsk = null, ggbAskT = 0;
 function openGGB(g) {
   if (renderer.xr.isPresenting) { ggbPending = g; const s = renderer.xr.getSession(); if (s) s.end(); return; }
   const f = $("#ggbFrame"), w = Math.min(1600, innerWidth), hh = Math.max(400, innerHeight - 56);
@@ -800,6 +800,7 @@ function setGuide(text) {
   const g = $("#guideText"); if (g) g.textContent = text;
   speak(text);
 }
+let ambCheck = 0, ambWant = false;
 let speakKeep = null, speechStarted = false, speechEverWorked = false, speechRetry = false, speechNotice = false;
 function speak(text) {
   if (!("speechSynthesis" in window)) return; speechSynthesis.cancel(); clearInterval(speakKeep);
@@ -849,7 +850,7 @@ let fadeState = null;
 function fade(mid) { sfx("door"); fadeState = { t: 0, mid, done: false }; }
 
 // ───────── VR menüsü (kanvas paneli) ─────────
-const menu = new Panel({ w: 1024, h: 830, worldW: 1.0, name: "menu" }); menu.mesh.visible = false; scene.add(menu.mesh);
+const menu = new Panel({ w: 1024, h: 910, worldW: 1.0, name: "menu" }); menu.mesh.visible = false; scene.add(menu.mesh);
 // menü her zaman öne çizilir: duvara ya da eşyaya gömülmez
 menu.mesh.material.depthTest = false; menu.mesh.material.depthWrite = false; menu.mesh.material.transparent = true; menu.mesh.renderOrder = 20;
 let menuMode = "main";
@@ -877,9 +878,9 @@ menu.setView({
     B(8, confirmKey === "reset" ? U("sure") : U("newVisitor"), () => askConfirm("reset", resetVisitor), { fill: confirmKey === "reset" ? "#C0392B" : "#8C7BA5", size: 24 });
     ui.text(U("houses"), 40, 398, { size: 24, color: "#6b5f80" });
     HOUSES.forEach((h, i) => ui.button(40 + (i % 3) * 320, 432 + Math.floor(i / 3) * 84, 300, 74, tx(h.name), () => { toggleMenu(false); enterHall(h.id); }, { fill: h.roof, size: 23 }));
-    ui.button(360, 684, 300, 74, U("close"), () => toggleMenu(false), { fill: "#6B4A9E", size: 28 });
-    ui.button(680, 684, 300, 74, confirmKey === "exit" ? U("sure") : U("exitVR"), () => askConfirm("exit", () => { const s = renderer.xr.getSession(); if (s) s.end(); }), { fill: "#C0392B", size: confirmKey === "exit" ? 22 : 26 });
-    ui.text(U("vrHelp"), 40, 782, { size: 20, color: "#6b5f80", maxW: 950, maxLines: 2 });
+    ui.button(360, 772, 300, 74, U("close"), () => toggleMenu(false), { fill: "#6B4A9E", size: 28 });
+    ui.button(680, 772, 300, 74, confirmKey === "exit" ? U("sure") : U("exitVR"), () => askConfirm("exit", () => { const s = renderer.xr.getSession(); if (s) s.end(); }), { fill: "#C0392B", size: confirmKey === "exit" ? 22 : 26 });
+    ui.text(U("vrHelp"), 40, 862, { size: 20, color: "#6b5f80", maxW: 950, maxLines: 2 });
   }
 });
 function drawPassport(ui, x, y, back) {
@@ -891,8 +892,8 @@ function drawPassport(ui, x, y, back) {
     ui.text(tx(r.room.name).split("·")[0].replace(/ Odası$| Room$/, "").trim(), cx, cy + 46, { size: 17, align: "center", maxW: 180, maxLines: 1 });
   });
   const all = FULL.every(id => state.stamps.has(id));
-  ui.text(all ? "🏅 " + U("badgeText") : "", x, y + 545, { size: 28, weight: 900, color: "#2A9D8F", maxW: 940 });
-  ui.button(x + 20, y + 585, 300, 76, U("back"), back, { fill: "#8C7BA5" });
+  ui.text(all ? "🏅 " + U("badgeText") : "", x, y + 655, { size: 26, weight: 900, color: "#2A9D8F", maxW: 940, maxLines: 1 });
+  ui.button(x + 20, y + 700, 300, 72, U("back"), back, { fill: "#8C7BA5" });
 }
 function toggleMenu(on) {
   if (!renderer.xr.isPresenting) { openHtmlMenu(on); return; }
@@ -1116,6 +1117,8 @@ renderer.setAnimationLoop((ts) => {
   } else robot.position.y = 0.1;
   robot.userData.bubble.visible = renderer.xr.isPresenting && !menu.mesh.visible && performance.now() - (state.guideAt || 0) < 12000;
   animalsUpdate(dt, t);
+  // köyde doğa sesi: evde ya da efekt kapalıyken kısılır
+  if (t - ambCheck > 0.5) { ambCheck = t; const want = state.started && village.visible && SFX.on && audioState() === "running"; if (want !== ambWant) { ambWant = want; ambience(want); } }
   // menü görüş alanından çıkınca önüne gelsin (VR)
   if (menu.mesh.visible && renderer.xr.isPresenting) { const cp = new THREE.Vector3(), cq = new THREE.Quaternion(); camera.getWorldPosition(cp); camera.getWorldQuaternion(cq); const f = new THREE.Vector3(0, 0, -1).applyQuaternion(cq), m = menu.mesh.position.clone().sub(cp).normalize(); const pointing = ctrls.some(s => s.hit && s.hit.object === menu.mesh); if (!pointing && Math.abs(f.y) < 0.8) { f.y = 0; m.y = 0; f.normalize(); m.normalize(); if (f.dot(m) < 0.5) placeMenu(); } }
   // simülatör
@@ -1159,7 +1162,7 @@ function setLang(l) {
   if (state.loc.type === "room") { const { house: h, room: r } = ROOMS[state.loc.room]; left.setView(infoView(h, r)); right.setView(socraticView(h, r)); }
   setGuide(guideFor()); updateHUD(); buildHtmlMenu();
 }
-function toggleSfx() { SFX.on = !SFX.on; store.set("sfx", SFX.on); if (SFX.on) { unlockAudio(); sfx("click"); } updateHUD(); menu.dirty = true; }
+function toggleSfx() { SFX.on = !SFX.on; ambWant = null; store.set("sfx", SFX.on); if (SFX.on) { unlockAudio(); sfx("click"); } updateHUD(); menu.dirty = true; }
 function toggleSound() { state.sound = !state.sound; if (state.sound) speak(state.guide); else if ("speechSynthesis" in window) speechSynthesis.cancel(); updateHUD(); menu.dirty = true; }
 function updateHUD() {
   const crumb = $("#crumb"); if (!crumb) return;

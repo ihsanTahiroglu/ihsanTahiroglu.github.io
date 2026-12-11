@@ -27,3 +27,8 @@ Tasarım: **İhsan Tahiroğlu**
 - Bilgisayar: W A S D veya oklar ile yürü, fareyle sürükleyerek bak, V ile göz görünümü / avatar görünümü.
 - Telefon: yere dokun, oraya yürür; eve dokun, kapısına gider ve girer.
 - VR: tetik ya da çimdik = seç / ışınlan, sol çubuk = yürü, sağ çubuk = dön, B/Y = menü; masadaki cismi tetikle tutup sürükleyerek döndür.
+
+## Sesler
+- Etkileşim sesleri ve köydeki doğa sesi (rüzgâr, kuş, koyun, horoz) hazır ses dosyası kullanmaz; hepsi tarayıcıda WebAudio ile üretilir (`src/sfx.js`). Telif ya da lisans gerektiren bir kayıt yoktur.
+- "Ses efekti" düğmesi efektleri ve doğa sesini birlikte açıp kapatır; "Anlatım" düğmesi Kübo'nun sesli anlatımını (tarayıcının konuşma sentezi) yönetir.
+- Doğa sesi yalnız köyde çalar, bir eve girince kısılır.

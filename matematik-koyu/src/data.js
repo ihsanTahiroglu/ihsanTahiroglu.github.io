@@ -35,7 +35,7 @@ export const UI = {
     designer: "Tasarımcı", credits: "Hakkında",
     vrHelp: "Tetik: seç / ışınla · Sol çubuk: yürü · Sağ çubuk: dön · B/Y: menü",
     flatHelp: "W A S D veya oklar: yürü · Sürükle: bak · Yere dokun: oraya yürü · Eve dokun: kapısına git · V: göz görünümü",
-    fp: "Göz görünümü", tp: "Avatar görünümü", ggbOpen: "GeoGebra'da çalış", rotate: "Paneli rahat okumak için telefonunu yan çevir.", rotateOk: "Dik tutmaya devam et", ggbVR: "VR'dan çık, GeoGebra'yı aç", openOriginalShort: "Orijinal materyal",
+    fp: "Göz görünümü", tp: "Avatar görünümü", ggbOpen: "GeoGebra'da çalış", ggbSure: "VR kapanıp GeoGebra açılacak. Tekrar bas", rotate: "Paneli rahat okumak için telefonunu yan çevir.", rotateOk: "Dik tutmaya devam et", ggbVR: "VR'dan çık, GeoGebra'yı aç", openOriginalShort: "Orijinal materyal",
     vrHow: "Bu tarayıcı VR açamıyor. Quest'te Meta Quest Browser ile, telefonda Chrome ile aç; telefonu VR Box'a yerleştirip VR düğmesine dokun.",
     newVisitor: "Yeni ziyaretçi", newVisitorDone: "Pasaport sıfırlandı. Hoş geldin!", exitVR: "VR'dan çık",
     gazeHelp: "Seçmek için bakışını bir düğmede, kapıda ya da evde 1,5 saniye tut. Yere uzun bakarsan oraya ışınlanırsın.",
@@ -58,7 +58,7 @@ export const UI = {
     designer: "Designer", credits: "About",
     vrHelp: "Trigger: select / teleport · Left stick: walk · Right stick: turn · B/Y: menu",
     flatHelp: "W A S D or arrows: walk · Drag: look · Tap the ground: walk there · Tap a house: go to its door · V: eye view",
-    fp: "Eye view", tp: "Avatar view", ggbOpen: "Work in GeoGebra", rotate: "Turn your phone sideways to read the panel comfortably.", rotateOk: "Keep it upright", ggbVR: "Leave VR, open GeoGebra", openOriginalShort: "Original material",
+    fp: "Eye view", tp: "Avatar view", ggbOpen: "Work in GeoGebra", ggbSure: "VR will close and GeoGebra open. Press again", rotate: "Turn your phone sideways to read the panel comfortably.", rotateOk: "Keep it upright", ggbVR: "Leave VR, open GeoGebra", openOriginalShort: "Original material",
     vrHow: "This browser cannot open VR. On Quest use Meta Quest Browser, on a phone use Chrome; put the phone in the VR Box and tap the VR button.",
     newVisitor: "New visitor", newVisitorDone: "Passport reset. Welcome!", exitVR: "Exit VR",
     gazeHelp: "To select, hold your gaze on a button, door or house for 1.5 seconds. Look at the ground a little longer to teleport there.",
@@ -148,9 +148,12 @@ export const MAHALLELER = [
       { id: "sekiller", color: "#BFD7EA", roof: "#2F6690", name: t("Şekiller Evi", "House of Shapes"),
         desc: t("Çokgenler, Pisagor, açınımlar ve simetri.", "Polygons, Pythagoras, nets and symmetry."),
         rooms: ["cokgen", "pisagor", "acinim", "simetri"] },
+      { id: "olcme", color: "#F2D7C9", roof: "#B5523B", name: t("Ölçme Evi", "House of Measurement"),
+        desc: t("Üçgenin açıları, alan, çember ve üçgende yardımcı elemanlar.", "Angles of a triangle, area, the circle and special lines in a triangle."),
+        rooms: ["ucgenaci", "alanlar", "cember", "yardimci"] },
       { id: "fraktal", color: "#CDEAC0", roof: "#3A7D44", name: t("Fraktal Evi", "House of Fractals"),
-        desc: t("Kendine benzeyen şekiller: Sierpiński üçgeni ve kaos oyunu.", "Self-similar shapes: the Sierpiński triangle and the chaos game."),
-        rooms: [] }
+        desc: t("Kendine benzeyen şekiller: Sierpiński üçgeni, kaos oyunu ve Pascal üçgeni.", "Self-similar shapes: the Sierpiński triangle, the chaos game and Pascal's triangle."),
+        rooms: ["sierpinski"] }
     ]
   },
   {

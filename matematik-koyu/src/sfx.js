@@ -48,3 +48,40 @@ export function sfx(kind) {
   const now = ctx.currentTime; if (last[kind] && now - last[kind] < (GAP[kind] || 0.03)) return; last[kind] = now;
   try { KINDS[kind](); } catch (e) { }
 }
+
+// ───── Köy doğa sesi: rüzgâr, kuş cıvıltısı, ara sıra koyun ve horoz (hepsi üretilir, dosya yok) ─────
+let amb = null, ambOn = false, ambTimer = null;
+function ambNodes() {
+  if (amb || !ctx) return amb;
+  const bus = ctx.createGain(); bus.gain.value = 0; bus.connect(master);
+  // rüzgâr: döngülü gürültü, bant geçiren süzgeç, yavaş dalgalanan ses düzeyi
+  const n = ctx.sampleRate * 4, buf = ctx.createBuffer(1, n, ctx.sampleRate), ch = buf.getChannelData(0);
+  let b = 0; for (let i = 0; i < n; i++) { b = 0.985 * b + 0.015 * (Math.random() * 2 - 1); ch[i] = b * 3; }
+  const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+  const bp = ctx.createBiquadFilter(); bp.type = "lowpass"; bp.frequency.value = 520;
+  const wg = ctx.createGain(); wg.gain.value = 0.11;
+  const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.07; lg.gain.value = 0.06; lfo.connect(lg); lg.connect(wg.gain);
+  src.connect(bp); bp.connect(wg); wg.connect(bus); src.start(); lfo.start();
+  amb = { bus };
+  return amb;
+}
+function chirp(at, f0, f1, d, v) { const o = ctx.createOscillator(), g = ctx.createGain(), t0 = ctx.currentTime + at; o.type = "sine"; o.frequency.setValueAtTime(f0, t0); o.frequency.exponentialRampToValueAtTime(f1, t0 + d); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d); o.connect(g); g.connect(amb.bus); o.start(t0); o.stop(t0 + d + 0.02); }
+function bird() { const base = 2200 + Math.random() * 2200, k = 2 + Math.floor(Math.random() * 4); for (let i = 0; i < k; i++) chirp(i * (0.09 + Math.random() * 0.05), base * (0.9 + Math.random() * 0.3), base * (1.2 + Math.random() * 0.5), 0.07 + Math.random() * 0.05, 0.05); }
+function voice(f, d, vib, formant, v, at = 0, f2 = 0) { const t0 = ctx.currentTime + at, o = ctx.createOscillator(), vb = ctx.createOscillator(), vg = ctx.createGain(), bp = ctx.createBiquadFilter(), g = ctx.createGain(); o.type = "sawtooth"; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.linearRampToValueAtTime(f2, t0 + d); vb.frequency.value = vib; vg.gain.value = f * 0.04; vb.connect(vg); vg.connect(o.frequency); bp.type = "bandpass"; bp.frequency.value = formant; bp.Q.value = 3; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + 0.06); g.gain.setValueAtTime(v, t0 + d * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d); o.connect(bp); bp.connect(g); g.connect(amb.bus); o.start(t0); vb.start(t0); o.stop(t0 + d + 0.05); vb.stop(t0 + d + 0.05); }
+const sheep = () => voice(250 + Math.random() * 60, 0.75, 7, 900, 0.045, 0, 230);
+const rooster = () => { voice(520, 0.18, 0, 1400, 0.03); voice(700, 0.22, 0, 1500, 0.03, 0.2); voice(820, 0.7, 4, 1600, 0.035, 0.44, 600); };
+function tickAmb() {
+  if (!ambOn || !ctx || ctx.state !== "running") return;
+  const r = Math.random();
+  if (r < 0.55) bird(); else if (r < 0.62) sheep(); else if (r < 0.64) rooster();
+}
+// on: köyde ve ses efekti açıkken true. Yumuşakça açılır/kapanır.
+export function ambience(on) {
+  on = !!on && SFX.on;
+  if (!ctx) { ambOn = false; return; }
+  if (on && !ambNodes()) return;
+  if (!amb) return;
+  ambOn = on; const t = ctx.currentTime;
+  amb.bus.gain.cancelScheduledValues(t); amb.bus.gain.setValueAtTime(amb.bus.gain.value, t); amb.bus.gain.linearRampToValueAtTime(on ? 1 : 0, t + (on ? 2.5 : 0.8));
+  clearInterval(ambTimer); if (on) ambTimer = setInterval(tickAmb, 2600);
+}
