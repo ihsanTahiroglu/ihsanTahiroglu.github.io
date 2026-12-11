@@ -122,7 +122,7 @@ export function buildAnimals(parent, heightAt, PASTURES, base = "assets/models/"
     separate(SH, 1.3); separate(hens.concat(roost), 0.38);
     walk(SH, mSheep, d, t, "sheep"); walk(hens, mHen, d, t, "hen"); walk(roost, mRoo, d, t, "hen");
     models.butterflies.forEach(({ w, mixer, b }) => { const u = t * b.sp + b.ph, x = b.cx + Math.sin(u) * b.r, z = b.cz + Math.sin(u * 2) * b.r * 0.6; w.position.set(x, heightAt(x, z) + 1.15 + Math.sin(u * 3.1) * 0.3, z); w.rotation.y = Math.atan2(Math.cos(u) * b.r, Math.cos(u * 2) * 1.2 * b.r); mixer.update(dt); });
-    if (models.flock) { const { w, mixer } = models.flock, a = t * 0.07; w.position.set(Math.sin(a) * 30, 13 + Math.sin(t * 0.3) * 1.2, -Math.cos(a) * 30); w.rotation.y = Math.PI / 2 - a; mixer.update(dt); }
+    if (models.flock) { const { w, mixer } = models.flock, a = t * 0.07; w.position.set(Math.sin(a) * 30, 13 + Math.sin(t * 0.3) * 1.2, -Math.cos(a) * 30); w.rotation.y = 1.5 * Math.PI - a; mixer.update(dt); } // model başı -z yönünde: uçuş yönüne çevir
     BUT.forEach((b, i) => {
       const u = t * b.sp + b.ph, x = b.cx + Math.sin(u) * b.r, z = b.cz + Math.sin(u * 2) * b.r * 0.6, y = heightAt(x, z) + 1.15 + Math.sin(u * 3.1) * 0.3;
       const yaw = Math.atan2(Math.cos(u) * b.r, Math.cos(u * 2) * 1.2 * b.r), f = Math.sin(t * 18 + b.ph) * 1.1;

@@ -29,7 +29,7 @@ Tasarım: **İhsan Tahiroğlu**
 - VR: tetik ya da çimdik = seç / ışınlan, sol çubuk = yürü, sağ çubuk = dön, B/Y = menü; masadaki cismi tetikle tutup sürükleyerek döndür.
 
 ## Sesler
-- Etkileşim sesleri ve köydeki doğa sesi (kuş, koyun, horoz; rüzgâr sesi yok) hazır ses dosyası kullanmaz; hepsi tarayıcıda WebAudio ile üretilir (`src/sfx.js`). Telif ya da lisans gerektiren bir kayıt yoktur.
+- Etkileşim sesleri ve köydeki doğa sesi (yalnız kuş cıvıltısı; rüzgâr, koyun ve horoz sesi kaldırıldı) hazır ses dosyası kullanmaz; hepsi tarayıcıda WebAudio ile üretilir (`src/sfx.js`). Telif ya da lisans gerektiren bir kayıt yoktur.
 - "Ses efekti" düğmesi efektleri ve doğa sesini birlikte açıp kapatır; "Anlatım" düğmesi Kübo'nun sesli anlatımını (tarayıcının konuşma sentezi) yönetir.
 - Doğa sesi yalnız köyde çalar, bir eve girince kısılır.
 
@@ -45,3 +45,8 @@ Köydeki hazır modellerin tümü Sketchfab'den, **CC BY 4.0** lisansıyla (http
 | `birds.glb` | Bird | Blender Artist | https://sketchfab.com/3d-models/bird-e93a906eb38343c4a14458a637136329 |
 
 Modeller yüklenemezse (ör. çevrimdışı) köy, kodla çizilmiş basit hayvanları ve avatarı kullanır.
+
+## Sesli anlatım
+- Kübo'nun anlatımı önce `assets/voice/<dil>/index.json` listesine bakar. Listede metnin özeti (FNV-1a, 8 hane) varsa `assets/voice/<dil>/<özet>.mp3` dosyasını çalar; yoksa tarayıcının sesini kullanır.
+- Tarayıcı sesinde en doğal Türkçe ses seçilir (Google, Microsoft Natural/Online vb.), simgeler okunur hâle getirilir (=, ², ×, virgül) ve metin cümle cümle okunur.
+- Şu an kayıtlı ses dosyası yok; listeler boş.

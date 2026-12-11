@@ -5,6 +5,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { XRHandModelFactory } from "three/addons/webxr/XRHandModelFactory.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { ParametricGeometry } from "three/addons/geometries/ParametricGeometry.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { SITE, UI as STR, GUIDE, HOUSES, MAHALLELER, TOUR } from "./data.js";
@@ -135,6 +136,7 @@ const MATS = {
   stone: new THREE.MeshLambertMaterial({ map: TEX.stone, vertexColors: true }),
   trim: new THREE.MeshLambertMaterial({ vertexColors: true }),
   glass: new THREE.MeshLambertMaterial({ color: "#ffffff", emissive: "#1e2a33", vertexColors: true }),
+  flora: new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }),
   shadow: new THREE.MeshBasicMaterial({ color: "#000", transparent: true, opacity: 0.2, depthWrite: false })
 };
 const _v = new THREE.Vector3(), _n = new THREE.Vector3(), _c = new THREE.Color();
@@ -162,6 +164,22 @@ function put(name, geo, color, base, x, y, z, rx = 0, ry = 0, rz = 0, uvScale = 
   bucket(name, MATS[name]).geos.push(g);
 }
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+// Pencere saksısı çiçekleri: yeşil yaprak öbeği + saplı, beş yapraklı taçlar (sardunya/papatya gibi), öne eğik
+const FLORA = (() => {
+  const petal = (n, r, w) => { const s = new THREE.Shape(); for (let k = 0; k < n; k++) { const a = k * 2 * Math.PI / n, m = a + Math.PI / n, b = a + 2 * Math.PI / n; if (!k) s.moveTo(Math.cos(a) * r * 0.18, Math.sin(a) * r * 0.18); s.quadraticCurveTo(Math.cos(m - w) * r * 1.15, Math.sin(m - w) * r * 1.15, Math.cos(m) * r, Math.sin(m) * r); s.quadraticCurveTo(Math.cos(m + w) * r * 1.15, Math.sin(m + w) * r * 1.15, Math.cos(b) * r * 0.18, Math.sin(b) * r * 0.18); } return new THREE.ShapeGeometry(s, 2).rotateX(-Math.PI / 2); };
+  const leaf = () => { const s = new THREE.Shape(); s.moveTo(0, 0); s.quadraticCurveTo(0.05, 0.05, 0, 0.13); s.quadraticCurveTo(-0.05, 0.05, 0, 0); return new THREE.ShapeGeometry(s, 3); };
+  return { p5: petal(5, 0.07, 0.45), p8: petal(8, 0.065, 0.2), ctr: new THREE.CircleGeometry(0.022, 8).rotateX(-Math.PI / 2), leaf: leaf(), stem: new THREE.CylinderGeometry(0.005, 0.006, 1, 4).translate(0, 0.5, 0) };
+})();
+const FLC = [["#D62839", "#FFD23F"], ["#F48FB1", "#FFE082"], ["#FFFFFF", "#F9C80E"], ["#E85D04", "#FFD23F"], ["#9B5DE5", "#FFF3B0"]];
+function windowFlowers(M, seed) {
+  const R = rng(500 + seed * 7);
+  for (let k = 0; k < 11; k++) { const x = -0.56 + R() * 1.12, z = 0.08 + R() * 0.2, g = FLORA.leaf.clone(); g.rotateZ((R() - 0.5) * 1.6); g.rotateX(0.3 + R() * 0.9); g.rotateY((R() - 0.5) * 2.4); g.scale(1.1, 1.1, 1.1); put("flora", g, R() < 0.5 ? "#3f7d32" : "#4f9a3c", M, x, 1.3 + R() * 0.04, z); }
+  const n = 5; for (let k = 0; k < n; k++) { const x = -0.48 + k * 0.24 + (R() - 0.5) * 0.06, z = 0.16 + (R() - 0.5) * 0.08, h = 0.1 + R() * 0.12, [pc, cc] = FLC[(seed + k + (R() < 0.3 ? 2 : 0)) % FLC.length], daisy = pc === "#FFFFFF";
+    put("flora", FLORA.stem.clone().scale(1, h, 1), "#3d7a2e", M, x, 1.3, z, 0.25, 0, 0);
+    const tilt = 0.55 + R() * 0.35, ry = (R() - 0.5) * 0.8, hy = 1.3 + h * 0.97, hz = z + h * Math.sin(0.25);
+    put("flora", (daisy ? FLORA.p8 : FLORA.p5).clone().rotateY(R() * 6), pc, M, x, hy, hz, tilt, ry, 0);
+    put("flora", FLORA.ctr.clone(), cc, M, x, hy + 0.006, hz + 0.004, tilt, ry, 0); }
+}
 const _bq = new THREE.Quaternion(), _bd = new THREE.Vector3(), _bE = new THREE.Euler(), _X = new THREE.Vector3(1, 0, 0);
 const _bM = new THREE.Matrix4(), _b0 = new THREE.Vector3(), _bUp = new THREE.Vector3();
 function beam(name, B, a, b, t, color, depth = t) { _bd.set(b[0] - a[0], b[1] - a[1], b[2] - a[2]); const L = _bd.length(); _bd.normalize(); _bUp.set(0, 1, 0); if (Math.abs(_bd.y) > 0.99) _bUp.set(1, 0, 0); _bM.lookAt(_b0, _bd, _bUp); _bq.setFromRotationMatrix(_bM).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2)); _bE.setFromQuaternion(_bq); put(name, box(L, t, depth), color, B, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, _bE.x, _bE.y, _bE.z, 1.2); }
@@ -316,7 +334,7 @@ HOUSES.forEach((h, i) => {
     put("trim", box(0.07, 1.18, 0.08), "#f2ede4", M, 0, 2.05, 0.12); put("trim", box(1.04, 0.07, 0.08), "#f2ede4", M, 0, 2.15, 0.12);
     [-1, 1].forEach(s => put("wood", box(0.55, 1.35, 0.06), lighten(shut, 0.12), M, s * 0.98, 2.05, 0.06, 0, 0, 0, 1.6));
     put("wood", box(1.25, 0.24, 0.3), "#ffffff", M, 0, 1.2, 0.18, 0, 0, 0, 1.4);
-    [-0.4, -0.13, 0.13, 0.4].forEach((fx, k) => put("trim", new THREE.IcosahedronGeometry(0.12, 0), ["#E63946", "#FFB703", "#F4A1C1", "#ffffff"][(k + i) % 4], M, fx, 1.4, 0.2));
+    windowFlowers(M, i);
   };
   win(-2.15, fz, 0); win(2.15, fz, 0); win(W / 2, 0, Math.PI / 2); win(-W / 2, 0, -Math.PI / 2);
   // tabela (ön alınlık + arka alınlık) — tek atlas, tek çizim
@@ -343,7 +361,7 @@ village.add(new THREE.Mesh(mergeGeometries(signGeos, false), new THREE.MeshBasic
 // Dekor yerleri: değirmen (Geometri yanında), ayçiçeği (Örüntü yanında), dev zar (Olasılık yanında)
 const SPOT = { mill: angPos(92 * D2R, 31), flower: angPos(62 * D2R, 30), dice: angPos(-90 * D2R, 27) };
 // giriş yolu kenarındaki matematik nesneleri (çayırda): güneş saati, onikiyüzlü, kafes yirmiyüzlü, kazınmış taş
-const PROPS = { sundial: [-6, 23.5], dodeca: [-4.4, 16.3], icosa: [6.8, 22.8], stele: [-4.7, 29.6] };
+const PROPS = { sundial: [-6, 23.5], dodeca: [-4.4, 16.3], icosa: [6.8, 22.8], stele: [-4.7, 29.6], pyth: [19.4, 10.3, 2.9], mobius: [-1.5, -21.9] }; // [x, z, bitki için boş bırakılan yarıçap]
 function decorSpots() { return Object.values(SPOT).map(p => [p.x, p.z]); }
 
 // Bitki örtüsü: çam, yapraklı ağaç, çalı, kaya, çim öbeği (her tür tek InstancedMesh)
@@ -359,7 +377,7 @@ function decorSpots() { return Object.values(SPOT).map(p => [p.x, p.z]); }
   const TUFT = mergeGeometries([0, 1, 2, 3, 4].map(j => { const g = new THREE.BufferGeometry(), a = j * 1.26, w = 0.06, hgt = 0.35 + (j % 2) * 0.15, lean = 0.12; g.setAttribute("position", new THREE.Float32BufferAttribute([-w * Math.cos(a), 0, -w * Math.sin(a), w * Math.cos(a), 0, w * Math.sin(a), lean * Math.sin(a), hgt, -lean * Math.cos(a)], 3)); g.computeVertexNormals(); const c = new Float32Array([0.22, 0.38, 0.14, 0.22, 0.38, 0.14, 0.55, 0.72, 0.32]); g.setAttribute("color", new THREE.BufferAttribute(c, 3)); return g; }));
   const avoidHouse = (x, z, m) => housePos.some(p => Math.hypot(x - p.x, z - p.z) < m);
   const spots = decorSpots(), board = [8.5, 7.5];
-  const free = (x, z, mh, mp) => !Object.values(PROPS).some(([px, pz]) => Math.hypot(x - px, z - pz) < 1.3) && !PASTURES.some(p => Math.hypot(x - p.x, z - p.z) < p.s + 1.8) && !avoidHouse(x, z, mh) && !onPath(x, z, mp) && Math.hypot(x, z) > 14.5 && !spots.some(([dx, dz]) => Math.hypot(x - dx, z - dz) < 5) && Math.hypot(x - 0, z - 40) > 6 && Math.hypot(x - board[0], z - board[1]) > 3;
+  const free = (x, z, mh, mp) => !Object.values(PROPS).some(([px, pz, pr = 1.3]) => Math.hypot(x - px, z - pz) < pr) && !PASTURES.some(p => Math.hypot(x - p.x, z - p.z) < p.s + 1.8) && !avoidHouse(x, z, mh) && !onPath(x, z, mp) && Math.hypot(x, z) > 14.5 && !spots.some(([dx, dz]) => Math.hypot(x - dx, z - dz) < 5) && Math.hypot(x - 0, z - 40) > 6 && Math.hypot(x - board[0], z - board[1]) > 3;
   const scatter = (n, rMin, rMax, mh, mp, tries = 12000) => { const out = []; for (let t = 0; t < tries && out.length < n; t++) { const a = R() * Math.PI * 2, r = rMin + Math.sqrt(R()) * (rMax - rMin), x = Math.sin(a) * r, z = Math.cos(a) * r; if (free(x, z, mh, mp)) out.push([x, z, R(), R()]); } return out; };
   const shadowL = [];
   const inst = (geo, mat, list, sc, tint, yoff = 0, sh = 0) => {
@@ -395,7 +413,7 @@ function decorSpots() { return Object.values(SPOT).map(p => [p.x, p.z]); }
   const clump = (cx, cz, n, rad, ci) => { for (let k = 0; k < n; k++) { const a = R() * Math.PI * 2, d = Math.sqrt(R()) * rad, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d; if (!onPath(x, z, 1.0)) fl.push([x, z, ci, R()]); } };
   for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + 0.13 + R() * 0.2, r = 13.5 + R() * 1.1, x = Math.sin(a) * r, z = Math.cos(a) * r; if (!onPath(x, z, 1.5)) clump(x, z, 7, 0.55, i % FL.length); }
   housePos.forEach((p, hi) => { const t = new THREE.Vector3(-p.z, 0, p.x).normalize(), o = p.clone().normalize(); [-1, 1].forEach((sd, k) => { const s = sd * (2.1 + R() * 0.8), f = 3.9, x = p.x + t.x * s - o.x * f, z = p.z + t.z * s - o.z * f; clump(x, z, 5, 0.45, (hi + k * 2) % FL.length); }); });
-  let mp = 0; for (let tries = 0; tries < 400 && mp < 14; tries++) { const a = R() * Math.PI * 2, r = 20 + R() * 15, x = Math.sin(a) * r, z = Math.cos(a) * r; if (onPath(x, z, 2) || housePos.some(h => Math.hypot(x - h.x, z - h.z) < 6.5) || PASTURES.some(q => Math.hypot(x - q.x, z - q.z) < q.s + 1)) continue; clump(x, z, 6, 0.8, mp % FL.length); mp++; }
+  let mp = 0; for (let tries = 0; tries < 400 && mp < 14; tries++) { const a = R() * Math.PI * 2, r = 20 + R() * 15, x = Math.sin(a) * r, z = Math.cos(a) * r; if (onPath(x, z, 2) || Object.values(PROPS).some(([px, pz, pr = 1.3]) => Math.hypot(x - px, z - pz) < pr + 1.2) || housePos.some(h => Math.hypot(x - h.x, z - h.z) < 6.5) || PASTURES.some(q => Math.hypot(x - q.x, z - q.z) < q.s + 1)) continue; clump(x, z, 6, 0.8, mp % FL.length); mp++; }
   paths.forEach(([ax, az, bx, bz], pi) => { if (pi % 2) return; const t = 0.55 + R() * 0.2, L = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / L, nz = (bx - ax) / L, sd = R() < 0.5 ? -1 : 1, x = ax + (bx - ax) * t + nx * sd * 1.6, z = az + (bz - az) * t + nz * sd * 1.6; clump(x, z, 4, 0.35, pi % FL.length); });
   // çiçek: ince sap + beş yapraklı taç (renk her çiçekte ayrı) + sarı göbek
   const petal = new THREE.Shape(); for (let k = 0; k < 5; k++) { const a0 = k * 2 * Math.PI / 5, a1 = a0 + 2 * Math.PI / 5, am = (a0 + a1) / 2; const p0 = [Math.cos(a0) * 0.03, Math.sin(a0) * 0.03], p1 = [Math.cos(a1) * 0.03, Math.sin(a1) * 0.03], tip = [Math.cos(am) * 0.13, Math.sin(am) * 0.13]; if (k === 0) petal.moveTo(...p0); petal.quadraticCurveTo(Math.cos(am - 0.5) * 0.15, Math.sin(am - 0.5) * 0.15, ...tip); petal.quadraticCurveTo(Math.cos(am + 0.5) * 0.15, Math.sin(am + 0.5) * 0.15, ...p1); }
@@ -443,11 +461,11 @@ let blades;
   const dice = new THREE.Mesh(box(1.6, 1.6, 1.6), faces); dice.position.set(p.x, y0 + 0.8, p.z); dice.rotation.y = 0.5; village.add(dice);
 }
 // Matematik nesneleri: dokununca Kübo kısa bir bilgi verir
-let icosaSpin;
+let icosaSpin, mobiusSpin;
 {
   const at = ([x, z]) => new THREE.Matrix4().makeTranslation(x, heightAt(x, z), z), BR = "#a8793a", ST = "#c9c2b6";
   const say = (tr, en) => () => { sfx("click"); setGuide(L() === "tr" ? tr : en); };
-  Object.values(PROPS).forEach(pp => put("shadow", new THREE.CircleGeometry(0.75, 20).rotateX(-Math.PI / 2), "#000", at(pp), 0, 0.07, 0));
+  [PROPS.sundial, PROPS.dodeca, PROPS.icosa, PROPS.stele, PROPS.mobius].forEach(pp => put("shadow", new THREE.CircleGeometry(0.75, 20).rotateX(-Math.PI / 2), "#000", at(pp), 0, 0.07, 0));
   const hitBox = ([x, z], w, h, fn) => { const m = new THREE.Mesh(box(w, h, w), new THREE.MeshBasicMaterial({ visible: false })); m.position.set(x, heightAt(x, z) + h / 2, z); m.userData.onSelect = fn; village.add(m); interactive.village.push(m); };
   { // güneş saati: taş ayak, bronz kadran, saat çizgileri, eğik gölge çubuğu (kuzeye bakar)
     const B = at(PROPS.sundial);
@@ -456,7 +474,7 @@ let icosaSpin;
     for (let k = 0; k <= 12; k++) { const a = -Math.PI / 2 + (k / 12) * Math.PI; put("trim", box(0.16, 0.012, 0.025), "#4a3520", B, Math.sin(a) * 0.42, 0.785, -Math.cos(a) * 0.42, 0, Math.PI / 2 - a, 0); }
     const g = new THREE.Shape(); g.moveTo(0, 0); g.lineTo(0.46, 0); g.lineTo(0, 0.38); g.closePath();
     put("trim", new THREE.ExtrudeGeometry(g, { depth: 0.03, bevelEnabled: false }).translate(-0.23, 0, -0.015).rotateY(-Math.PI / 2), "#8c6430", B, 0, 0.78, 0);
-    hitBox(PROPS.sundial, 1.3, 1.3, say("Güneş saati: Çubuğun gölgesi gün boyunca kadranda döner, saati gölgenin yönünden okursun. Gölge en kısa olduğunda Güneş gökyüzünde en yüksektedir: bu yerel öğle vaktidir. Bu an, saatlerin gösterdiği 12.00 ile aynı olmayabilir.", "Sundial: the shadow of the rod turns around the dial during the day, and you read the time from its direction. When the shadow is shortest, the Sun is at its highest: that is local noon. This moment may not match 12:00 on a clock."));
+    hitBox(PROPS.sundial, 1.3, 1.3, say("Güneş saati: Çubuğun gölgesi gün boyunca kadranda döner, saati gölgenin yönünden okursun. Gölge en kısa olduğunda Güneş gökyüzünde en yüksektedir: Bu, yerel öğle vaktidir. Bu an, saatlerin gösterdiği 12.00 ile aynı olmayabilir.", "Sundial: the shadow of the rod turns around the dial during the day, and you read the time from its direction. When the shadow is shortest, the Sun is at its highest: that is local noon. This moment may not match 12:00 on a clock."));
   }
   { // taş onikiyüzlü
     const B = at(PROPS.dodeca);
@@ -481,6 +499,25 @@ let icosaSpin;
     const face = new THREE.Mesh(new THREE.PlaneGeometry(0.82, 1.23), new THREE.MeshLambertMaterial({ map: tex })); face.position.set(0, 0.64, 0.135); face.rotation.x = -0.06;
     const fg = new THREE.Group(); fg.position.set(x, heightAt(x, z), z); fg.rotation.y = Math.PI / 2 - 0.25; fg.add(face); village.add(fg);
     hitBox(PROPS.stele, 1.3, 1.6, say("Bu taşta bir çember ve köşeleri çemberin üzerinde olan bir üçgen var. Üçgenin bir kenarı çap ise bu kenarın karşısındaki açı her zaman 90° olur. Bu kural Tales'e (Thales) atfedilir.", "This stone shows a circle and a triangle whose corners all lie on the circle. If one side is a diameter, the angle opposite it is always 90°. This rule is attributed to Thales."));
+  }
+  { // Pisagor taş mozaiği: 3-4-5 dik üçgen ve kenarlarındaki karelerde 9, 16, 25 taş
+    const [px, pz] = PROPS.pyth, U = 0.3, P = [[0, 0], [4, 0], [0, 3]], B = new THREE.Matrix4().compose(new THREE.Vector3(px, heightAt(px, pz), pz), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 0.4), ONE), C0 = [-2 * U * 0.7, 0, -1.5 * U * 0.7];
+    const tile = (x, z, ang, col, sz) => put("trim", box(sz, 0.07, sz), col, B, C0[0] + x, 0.06, C0[2] + z, 0, ang, 0);
+    // her kenar için dışa doğru kare: kenar P→Q, birim adımlar
+    [[0, 1, "#d9a441"], [2, 0, "#5b8fb9"], [1, 2, "#b5473a"]].forEach(([i, j, col]) => { const [ax, az] = P[i], [bx, bz] = P[j], L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, nx = uz, nz = -ux, ang = -Math.atan2(uz, ux);
+      for (let a = 0; a < L; a++) for (let b = 0; b < L; b++) { const cx = ax + ux * (a + 0.5) + nx * (b + 0.5), cz = az + uz * (a + 0.5) + nz * (b + 0.5); tile(cx * U, cz * U, ang, (a + b) % 2 ? col : lighten(col, 0.25), U * 0.9); } });
+    const tri = new THREE.Shape(); tri.moveTo(0, 0); tri.lineTo(4 * U, 0); tri.lineTo(0, -3 * U); tri.closePath();
+    put("stone", new THREE.ExtrudeGeometry(tri, { depth: 0.09, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(C0[0], 0.02, C0[2]), "#e8dcc4", B, 0, 0, 0, 0, 0, 0, 0.8);
+    put("trim", box(0.12, 0.1, 0.12), "#3b2f4a", B, C0[0] + 0.06, 0.1, C0[2] + 0.06);
+    hitBox([px, pz], 3.4, 0.4, say("Pisagor taşları: Kenarları 3, 4 ve 5 birim olan dik üçgenin kenarlarındaki karelerde 9, 16 ve 25 küçük taş var. 9 + 16 = 25: İki küçük karenin taşları büyük kareyi tam doldurur. Dik kenarlar a ve b, en uzun kenar (hipotenüs) c ise a² + b² = c² olur. Bu bağıntı Pisagor'a atfedilir; Babilliler de çok önceden biliyordu.", "Pythagoras stones: the squares on the sides of the right triangle with sides 3, 4 and 5 hold 9, 16 and 25 small stones. 9 + 16 = 25: the stones of the two small squares exactly fill the big one. In a right triangle with legs a and b and hypotenuse c (the longest side), a² + b² = c². It is named after Pythagoras, though the Babylonians knew it much earlier."));
+  }
+  { // kaide üstünde yavaşça dönen Möbius şeridi (renkler tek yüzü izler)
+    const [x, z] = PROPS.mobius, B = at(PROPS.mobius);
+    put("stone", box(0.7, 0.85, 0.7), ST, B, 0, 0.42, 0, 0, 0, 0, 0.8, 0.2); put("stone", box(0.84, 0.1, 0.84), "#bdb5a8", B, 0, 0.9, 0, 0, 0, 0, 0.8);
+    const g = new ParametricGeometry((u, v, t) => { const th = u * Math.PI * 2, s = (v - 0.5) * 0.36, R = 0.48; t.set((R + s * Math.cos(th / 2)) * Math.cos(th), s * Math.sin(th / 2), (R + s * Math.cos(th / 2)) * Math.sin(th)); }, 72, 6);
+    const cA = g.attributes.position.count, cols = new Float32Array(cA * 3), cc = new THREE.Color(); for (let k = 0; k < cA; k++) { const u = (k % 73) / 72; cc.setHSL(u, 0.6, 0.56); cols.set([cc.r, cc.g, cc.b], k * 3); } g.setAttribute("color", new THREE.BufferAttribute(cols, 3));
+    mobiusSpin = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })); mobiusSpin.rotation.x = Math.PI / 2; const holder = new THREE.Group(); holder.position.set(x, heightAt(x, z) + 1.55, z); holder.add(mobiusSpin); village.add(holder); mobiusSpin = holder;
+    hitBox(PROPS.mobius, 1.3, 2.2, say("Möbius şeridi: Bir kâğıt şeridi yarım tur bükülüp uçları yapıştırılınca oluşur. Tek yüzü ve tek kenarı vardır. Parmağınla şeridin ortasında yürüdüğünü düşün: Bir tur sonra başladığın yerin arkasına, iki tur sonra başladığın yere dönersin.", "Möbius strip: made by giving a paper strip a half twist and joining its ends. It has only one side and one edge. Imagine tracing a line along its middle: after one lap you are on the back of your starting point, and after two laps you are back where you started."));
   }
 }
 flushBuckets(village);
@@ -754,6 +791,61 @@ const doorsG = new THREE.Group(); interior.add(doorsG);
   const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.6, 0.35, 20, 1, true), new THREE.MeshLambertMaterial({ color: "#FFF3D6", side: THREE.DoubleSide, emissive: "#6b5a30" })); shade.position.y = 3.9; interior.add(shade);
   const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.4, 6), lam("#2B2140")); cord.position.y = 4.25; interior.add(cord);
 }
+// Ev içi: köşelerde mobilya (duvarlardaki panel ve kapılar ile ortadaki gezinme alanı boş kalır)
+{
+  const cozy = new THREE.Group(); interior.add(cozy);
+  const T = (x, z, ry = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry), ONE);
+  const DW = "#6b4a32", LW = "#a8794f";
+  // kitaplık (arka duvar, sol)
+  { const B = T(-4.0, 4.78);
+    [-0.68, 0.68].forEach(x => put("wood", box(0.06, 2.1, 0.34), DW, B, x, 1.05, 0, 0, 0, 0, 1.2)); put("wood", box(1.42, 2.1, 0.03), "#5a3d28", B, 0, 1.05, 0.155, 0, 0, 0, 1.2);
+    [0.04, 0.55, 1.05, 1.55, 2.08].forEach(y => put("wood", box(1.36, 0.04, 0.34), DW, B, 0, y, 0, 0, 0, 0, 1.2));
+    const R = rng(808), BC = ["#8e3b46", "#2f5d8a", "#d9a441", "#3f7d5c", "#6b4a9e", "#c25b2e", "#e8dcc4"];
+    [0.06, 0.57, 1.07, 1.57].forEach(y => { let x = -0.62; while (x < 0.55) { const w = 0.04 + R() * 0.05, h = 0.26 + R() * 0.16; if (R() < 0.12) { x += 0.12; continue; } put("trim", box(w, h, 0.22 + R() * 0.06), BC[(R() * BC.length) | 0], B, x + w / 2, y + 0.02 + h / 2, -0.02, 0, 0, R() < 0.1 ? 0.18 : 0); x += w + 0.008; } });
+  }
+  // yuvarlak masa ve iki sandalye
+  { const B = T(-3.0, 3.6);
+    put("wood", new THREE.CylinderGeometry(0.48, 0.48, 0.05, 24), LW, B, 0, 0.74, 0, 0, 0, 0, 1.2); put("wood", new THREE.CylinderGeometry(0.06, 0.08, 0.7, 10), DW, B, 0, 0.37, 0); put("wood", new THREE.CylinderGeometry(0.3, 0.32, 0.04, 16), DW, B, 0, 0.02, 0);
+    put("trim", new THREE.CylinderGeometry(0.1, 0.07, 0.12, 12), "#f2ede4", B, 0.12, 0.83, -0.05); put("trim", new THREE.SphereGeometry(0.07, 10, 8), "#5c9a4a", B, 0.12, 0.93, -0.05);
+    [[0, -0.66, 0], [0.66, 0.08, -Math.PI / 2]].forEach(([cx, cz, r]) => { const C = new THREE.Matrix4().compose(new THREE.Vector3(cx, 0, cz), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r), ONE).premultiply(B);
+      put("wood", box(0.42, 0.05, 0.42), LW, C, 0, 0.46, 0, 0, 0, 0, 1.2); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([u, v]) => put("wood", box(0.04, 0.46, 0.04), DW, C, u * 0.18, 0.23, v * 0.18));
+      put("wood", box(0.42, 0.5, 0.04), LW, C, 0, 0.73, -0.2, 0, 0, 0, 1.2); put("trim", box(0.36, 0.04, 0.36), "#b5473a", C, 0, 0.5, 0.01); });
+  }
+  // koltuk, yan sehpa, ayaklı lamba (arka sağ köşe)
+  { const B = T(3.55, 3.85, -2.4), F = "#2f6f73", F2 = "#3c8a8e";
+    put("trim", box(0.95, 0.38, 0.85), F, B, 0, 0.29, 0); put("trim", box(0.78, 0.14, 0.7), F2, B, 0, 0.53, 0.06);
+    put("trim", box(0.95, 0.62, 0.2), F, B, 0, 0.72, -0.33, -0.12, 0, 0); [-1, 1].forEach(sx => put("trim", box(0.16, 0.28, 0.82), F2, B, sx * 0.4, 0.58, 0.01));
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([u, v]) => put("wood", box(0.06, 0.1, 0.06), DW, B, u * 0.4, 0.05, v * 0.36)); put("trim", box(0.32, 0.26, 0.1), "#f2c14e", B, 0.12, 0.72, -0.2, -0.2, 0.3, 0);
+    const S = T(2.95, 4.45); put("wood", new THREE.CylinderGeometry(0.24, 0.24, 0.04, 18), LW, S, 0, 0.56, 0); put("wood", new THREE.CylinderGeometry(0.03, 0.03, 0.54, 8), DW, S, 0, 0.27, 0); put("wood", new THREE.CylinderGeometry(0.16, 0.18, 0.03, 14), DW, S, 0, 0.015, 0);
+    put("trim", box(0.16, 0.05, 0.22), "#8e3b46", S, 0, 0.6, 0); put("trim", box(0.15, 0.04, 0.21), "#2f5d8a", S, 0.01, 0.645, 0, 0, 0.3, 0);
+    const L2 = T(4.5, 4.5); put("trim", new THREE.CylinderGeometry(0.16, 0.2, 0.04, 16), "#2b2b2e", L2, 0, 0.02, 0); put("trim", new THREE.CylinderGeometry(0.018, 0.018, 1.6, 8), "#2b2b2e", L2, 0, 0.82, 0); put("glass", new THREE.CylinderGeometry(0.16, 0.26, 0.3, 18, 1, true), "#fff1cf", L2, 0, 1.72, 0);
+  }
+  // saksı bitkileri (ön köşeler)
+  const plant = (x, z, h, seed) => { const B = T(x, z), R = rng(seed); put("trim", new THREE.CylinderGeometry(0.22, 0.16, 0.38, 14), "#b5623d", B, 0, 0.19, 0); put("trim", new THREE.CylinderGeometry(0.2, 0.2, 0.02, 14), "#4a3526", B, 0, 0.37, 0);
+    for (let k = 0; k < 22; k++) { const a = R() * 6.283, up = 0.35 + R() * 0.9, g = FLORA.leaf.clone().scale(2.4, 2.4 + R() * 1.6, 2.4); g.rotateX(-0.25 - R() * 0.9); g.rotateY(a); put("flora", g, R() < 0.5 ? "#3f7d32" : "#5b9e45", B, Math.cos(a) * 0.05, 0.35 + up * (h - 0.4) * 0.6, Math.sin(a) * 0.05); } };
+  plant(4.3, -4.35, 1.5, 11); plant(-4.4, -4.4, 1.1, 12);
+  // halı
+  const rugT = textTex(512, 360, (c, w, h) => { c.fillStyle = "#8e3b46"; rr(c, 0, 0, w, h, 30); c.fill(); c.strokeStyle = "#e8c07d"; c.lineWidth = 10; rr(c, 22, 22, w - 44, h - 44, 22); c.stroke(); c.lineWidth = 4; rr(c, 44, 44, w - 88, h - 88, 16); c.stroke(); c.fillStyle = "#2f5d8a"; for (let i = 0; i < 6; i++) { const x = 100 + i * 62; c.beginPath(); c.moveTo(x, h / 2 - 34); c.lineTo(x + 26, h / 2); c.lineTo(x, h / 2 + 34); c.lineTo(x - 26, h / 2); c.closePath(); c.fill(); } c.fillStyle = "#e8c07d"; for (let i = 0; i < 6; i++) { c.beginPath(); c.arc(100 + i * 62, h / 2, 7, 0, 7); c.fill(); } });
+  const rug = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 2.95).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: rugT.tex, transparent: true })); rug.position.set(0, 0.012, 1.0); cozy.add(rug);
+  // ön duvarda pencere (perdeli) ve tablo
+  { const B = new THREE.Matrix4().makeTranslation(3.9, 0, -4.93);
+    const sky = textTex(256, 320, (c, w, h) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#7fb8e6"); g.addColorStop(0.65, "#cfe8f5"); g.addColorStop(0.66, "#7fae5a"); g.addColorStop(1, "#5b8f43"); c.fillStyle = g; c.fillRect(0, 0, w, h); c.fillStyle = "#fff"; [[60, 70, 30], [90, 60, 26], [180, 110, 22]].forEach(([x, y, r]) => { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }); c.fillStyle = "#3f7a3a"; for (let i = 0; i < 7; i++) { c.beginPath(); c.arc(20 + i * 38, 214, 22, 0, 7); c.fill(); } });
+    const gl = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.25), new THREE.MeshBasicMaterial({ map: sky.tex })); gl.position.set(3.9, 2.35, -4.94); cozy.add(gl);
+    put("trim", box(1.16, 0.08, 0.08), "#f2ede4", B, 0, 1.72, 0.03); put("trim", box(1.16, 0.08, 0.14), "#f2ede4", B, 0, 2.98, 0.03); [-0.56, 0.56].forEach(x => put("trim", box(0.08, 1.34, 0.08), "#f2ede4", B, x, 2.35, 0.03)); put("trim", box(0.05, 1.25, 0.05), "#f2ede4", B, 0, 2.35, 0.04); put("trim", box(1.0, 0.05, 0.05), "#f2ede4", B, 0, 2.45, 0.04);
+    put("trim", box(1.4, 0.14, 0.22), "#e6d5bf", B, 0, 1.66, 0.1); put("trim", new THREE.CylinderGeometry(0.02, 0.02, 1.7, 8).rotateZ(Math.PI / 2), "#6b4a32", B, 0, 3.12, 0.14);
+    [-1, 1].forEach(sx => { for (let k = 0; k < 4; k++) put("trim", box(0.09, 1.55, 0.05), k % 2 ? "#b8d4c9" : "#a4c6ba", B, sx * (0.6 + k * 0.07), 2.32, 0.12 + (k % 2) * 0.03); });
+  }
+  { const ptT = textTex(256, 320, (c, w, h) => { c.fillStyle = "#f7f1e3"; c.fillRect(0, 0, w, h); c.strokeStyle = "#8a7a60"; c.lineWidth = 2; c.strokeRect(30, 40, w - 60, h - 80);
+      c.strokeStyle = "#b5473a"; c.lineWidth = 4; c.beginPath(); for (let t = 0; t <= 4 * Math.PI; t += 0.04) { const r = 1.5 * Math.pow(1.618034, 2 * t / Math.PI), x = w / 2 + r * Math.cos(t), y = h / 2 - 10 + r * Math.sin(t); t ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke();
+      c.fillStyle = "#3b2f4a"; c.font = `800 26px ${FONT}`; c.textAlign = "center"; c.fillText("φ ≈ 1,618", w / 2, h - 50); }); // altın sarmal: her çeyrek turda φ kat büyür const sq = [[96, 120, 34], [96, 86, 34], [62, 86, 34]]; c.strokeStyle = "#8a7a60"; c.lineWidth = 2; for (let i = 0; i < 8; i++) { c.strokeRect(30 + i * 3, 40 + i * 3, w - 60 - i * 6, h - 80 - i * 6); if (i > 0) break; } c.strokeStyle = "#b5473a"; c.lineWidth = 4; c.beginPath(); let a = 0, r = 2; c.moveTo(w / 2, h / 2); for (let t = 0; t < 4.2 * Math.PI; t += 0.05) { r = 2 * Math.pow(1.3, t); c.lineTo(w / 2 + r * Math.cos(t), h / 2 + r * Math.sin(t)); } c.stroke(); c.fillStyle = "#3b2f4a"; c.font = `800 26px ${FONT}`; c.textAlign = "center"; c.fillText("φ ≈ 1,618", w / 2, h - 50); });
+    const pic = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 1.0), new THREE.MeshLambertMaterial({ map: ptT.tex })); pic.position.set(-3.9, 2.5, -4.92); cozy.add(pic);
+    const B = new THREE.Matrix4().makeTranslation(-3.9, 2.5, -4.95); put("wood", box(0.92, 0.06, 0.05), DW, B, 0, 0.53, 0); put("wood", box(0.92, 0.06, 0.05), DW, B, 0, -0.53, 0); [-1, 1].forEach(sx => put("wood", box(0.06, 1.12, 0.05), DW, B, sx * 0.43, 0, 0)); }
+  // arka duvarda küçük tablo (koltuğun üstü)
+  { const t2 = textTex(256, 200, (c, w, h) => { c.fillStyle = "#eef4f7"; c.fillRect(0, 0, w, h); c.fillStyle = "#2f6f73"; c.font = `900 70px ${FONT}`; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("π", w / 2, h / 2 - 18); c.font = `700 22px ${FONT}`; c.fillStyle = "#3b2f4a"; c.fillText("3,14159265…", w / 2, h / 2 + 50); });
+    const p2 = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 0.55), new THREE.MeshLambertMaterial({ map: t2.tex })); p2.position.set(3.75, 2.55, 4.92); p2.rotation.y = Math.PI; cozy.add(p2);
+    const B = new THREE.Matrix4().makeTranslation(3.75, 2.55, 4.95); put("wood", box(0.82, 0.06, 0.05), DW, B, 0, 0.3, 0); put("wood", box(0.82, 0.06, 0.05), DW, B, 0, -0.3, 0); [-1, 1].forEach(sx => put("wood", box(0.06, 0.66, 0.05), DW, B, sx * 0.38, 0, 0)); }
+  flushBuckets(cozy);
+}
 let currentSim = null, currentProp = null;
 
 function makeDoor(label, color, star, onSelect) {
@@ -1019,12 +1111,35 @@ function setGuide(text) {
 }
 let ambCheck = 0, ambWant = false;
 let speakKeep = null, speechStarted = false, speechEverWorked = false, speechRetry = false, speechNotice = false;
+// Sesli anlatım: varsa önceden kaydedilmiş ses dosyası (assets/voice/<dil>/<özet>.mp3, liste index.json), yoksa tarayıcı sesi.
+// Tarayıcı sesinde en doğal Türkçe ses seçilir, simgeler okunur hâle getirilir ve metin cümlelere bölünür (uzun metinde kesilmesin).
+const VOICE = { files: {}, best: {}, audio: null, q: [], gen: 0, bad: null };
+["tr", "en"].forEach(lg => fetch(`assets/voice/${lg}/index.json`).then(r => r.ok ? r.json() : null).then(j => { if (j) VOICE.files[lg] = new Set(j); }).catch(() => { }));
+const textKey = t => { let h = 2166136261; for (const ch of t) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).padStart(8, "0"); }; // FNV-1a
+function pickVoice(lg) {
+  if (VOICE.best[lg]) return VOICE.best[lg];
+  const vs = speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().replace("_", "-").startsWith(lg)); if (!vs.length) return null;
+  const score = v => { const n = v.name.toLowerCase(); let s = 0; if (/natural|neural|online|premium|enhanced|wavenet/.test(n)) s += 6; if (/google/.test(n)) s += 4; if (/emel|ahmet|yelda|filiz|cem|seda/.test(n)) s += 3; if (!v.localService) s += 1; if (/espeak|compact|albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox/.test(n)) s -= 10; if (v.default) s += 2; if (!navigator.onLine && !v.localService) s -= 8; if (VOICE.bad && v === VOICE.bad) s -= 20; if (v.lang.toLowerCase().replace("_", "-") === (lg === "tr" ? "tr-tr" : "en-us")) s += 1; return s; };
+  vs.sort((a, b) => score(b) - score(a)); return (VOICE.best[lg] = score(vs[0]) >= 3 ? vs[0] : null) || null;
+}
+if ("speechSynthesis" in window) speechSynthesis.addEventListener?.("voiceschanged", () => { VOICE.best = {}; });
+function speakable(t, lg) {
+  const tr = lg === "tr", R = [[/(\d) (?=\d{3}\b)/g, "$1"], [/(\d),(\d)/g, tr ? "$1 virgül $2" : "$1,$2"], [/(\b(?:\d+|[a-zA-Z]))\/((?:\d+|[a-zA-Z])\b)/g, tr ? "$1 bölü $2" : "$1 over $2"], [/\//g, tr ? " ya da " : " or "], [/≠/g, tr ? " eşit değildir " : " is not equal to "], [/\s*→\s*/g, ", "], [/·/g, tr ? " çarpı " : " times "], [/(\d)–(\d)/g, tr ? "$1 ile $2" : "$1 to $2"], [/&/g, tr ? " ve " : " and "], [/×/g, tr ? " çarpı " : " times "], [/÷/g, tr ? " bölü " : " divided by "], [/≈/g, tr ? " yaklaşık " : " approximately "], [/=/g, tr ? " eşittir " : " equals "], [/([a-zA-Z0-9)])²/g, tr ? "$1 kare" : "$1 squared"], [/([a-zA-Z0-9)])³/g, tr ? "$1 küp" : "$1 cubed"], [/√/g, tr ? " karekök " : " square root of "], [/ − | - (?=\d)/g, tr ? " eksi " : " minus "], [/(\d)−(\d)/g, tr ? "$1 eksi $2" : "$1 minus $2"], [/\+/g, tr ? " artı " : " plus "], [/π/g, tr ? "pi" : "pi"], [/φ/g, tr ? "fi" : "phi"], [/°/g, tr ? " derece" : " degrees"], [/…/g, "."], [/★/g, ""], [/\s+/g, " "]];
+  return R.reduce((a, [r, b]) => a.replace(r, b), t).trim();
+}
+function stopSpeech() { if ("speechSynthesis" in window) speechSynthesis.cancel(); clearInterval(speakKeep); VOICE.q = []; VOICE.gen++; if (VOICE.audio) { VOICE.audio.pause(); VOICE.audio = null; } }
 function speak(text) {
-  if (!("speechSynthesis" in window)) return; speechSynthesis.cancel(); clearInterval(speakKeep);
+  stopSpeech();
   if (!state.sound || !text) return;
-  const u = new SpeechSynthesisUtterance(text); u.lang = L() === "tr" ? "tr-TR" : "en-US"; u.rate = 1; speechStarted = false; u.onstart = () => { speechStarted = true; speechEverWorked = true; };
-  const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith(L())); if (v) u.voice = v;
-  speechSynthesis.speak(u); try { speechSynthesis.resume(); } catch (e) { }
+  const lg = L(), f = VOICE.files[lg], key = textKey(text);
+  if (f && f.has(key)) { const a = new Audio(`assets/voice/${lg}/${key}.mp3`); VOICE.audio = a; speechStarted = false; a.onplaying = () => { speechStarted = true; speechEverWorked = true; }; a.onended = () => { if (VOICE.audio === a) VOICE.audio = null; }; a.play().catch(() => { if (VOICE.audio !== a || !state.sound) return; VOICE.audio = null; speakTTS(text, lg); }); return; }
+  speakTTS(text, lg);
+}
+function speakTTS(text, lg) {
+  if (!("speechSynthesis" in window)) return;
+  const parts = speakable(text, lg).replace(/([.!?:])\s+/g, "$1\n").split("\n").filter(Boolean), v = pickVoice(lg); speechStarted = false;
+  VOICE.q = parts.map(p => { const u = new SpeechSynthesisUtterance(p.trim()); u.lang = lg === "tr" ? "tr-TR" : "en-US"; if (v) u.voice = v; u.rate = lg === "tr" ? 0.93 : 1; u.pitch = 1; u.onstart = () => { speechStarted = true; speechEverWorked = true; }; u.onerror = e => { if (e.error !== "interrupted" && e.error !== "canceled" && !speechStarted && v && VOICE.bad !== v) { VOICE.bad = v; VOICE.best = {}; speakTTS(text, lg); } }; return u; });
+  const gen = ++VOICE.gen; setTimeout(() => { if (gen !== VOICE.gen) return; VOICE.q.forEach(u => speechSynthesis.speak(u)); try { speechSynthesis.resume(); } catch (e) { } }, 60); // cancel() hemen ardından konuşma bazı tarayıcılarda düşüyor
   // bazı tarayıcılar (VR dahil) uzun konuşmayı askıya alır: konuşma sürerken düzenli olarak devam ettir
   speakKeep = setInterval(() => { if (!speechSynthesis.speaking) { clearInterval(speakKeep); return; } try { speechSynthesis.resume(); } catch (e) { } }, 4000);
 }
@@ -1336,6 +1451,7 @@ renderer.setAnimationLoop((ts) => {
   timer.update(ts); const dt = Math.min(0.05, timer.getDelta()), t = timer.getElapsed();
   if (blades) blades.rotation.z += dt * 0.6;
   if (icosaSpin) icosaSpin.rotation.y += dt * 0.35;
+  if (mobiusSpin) mobiusSpin.rotation.y += dt * 0.25;
   // robot
   robot.children[0].position.y = 1.18 + Math.sin(t * 2) * 0.03;
   if (state.loc.type === "village") {
@@ -1395,7 +1511,7 @@ function setLang(l) {
   setGuide(guideFor()); updateHUD(); buildHtmlMenu();
 }
 function toggleSfx() { SFX.on = !SFX.on; ambWant = null; store.set("sfx", SFX.on); if (SFX.on) { unlockAudio(); sfx("click"); } updateHUD(); menu.dirty = true; }
-function toggleSound() { state.sound = !state.sound; if (state.sound) speak(state.guide); else if ("speechSynthesis" in window) speechSynthesis.cancel(); updateHUD(); menu.dirty = true; }
+function toggleSound() { state.sound = !state.sound; if (state.sound) speak(state.guide); else stopSpeech(); updateHUD(); menu.dirty = true; }
 function updateHUD() {
   const crumb = $("#crumb"); if (!crumb) return;
   const parts = [U("village")];
