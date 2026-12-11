@@ -36,7 +36,7 @@ const KINDS = {
   fold: () => tone(300, 0.32, { type: "sine", v: 0.3, f2: 760, attack: 0.03 }),
   unfold: () => tone(760, 0.32, { type: "sine", v: 0.3, f2: 300, attack: 0.03 }),
   stamp: () => { noise(0.08, { v: 0.5, lp: 500 }); [1047, 1319, 1568, 2093].forEach((f, i) => tone(f, 0.5, { v: 0.22, at: 0.06 + i * 0.07 })); },
-  door: () => { noise(0.18, { v: 0.45, lp: 520 }); tone(170, 0.22, { v: 0.35, f2: 110 }); },
+  door: () => { if (doorRec()) return; noise(0.18, { v: 0.45, lp: 520 }); tone(170, 0.22, { v: 0.35, f2: 110 }); },
   step: () => tone(200, 0.05, { type: "sine", v: 0.12 }),
   open: () => { tone(523, 0.1, { v: 0.25 }); tone(784, 0.16, { v: 0.25, at: 0.07 }); },
   crank: () => { tone(150, 0.14, { type: "sawtooth", v: 0.06, f2: 120 }); noise(0.1, { v: 0.12, lp: 1400 }); },
@@ -44,8 +44,21 @@ const KINDS = {
 };
 const GAP = { click: 0.05, tick: 0.045, grab: 0.08, step: 0.25, crank: 0.12 };
 
+// Kapı sesi: ElevenLabs ile üretilmiş kayıt (assets/sfx/door1.mp3); dosya yoksa ya da yüklenmediyse üretilen ses çalar.
+const DOOR = []; let doorLoading = false;
+function loadDoor() {
+  if (doorLoading || !ctx) return; doorLoading = true;
+  ["door1"].forEach(k => fetch(`assets/sfx/${k}.mp3`).then(r => (r.ok ? r.arrayBuffer() : null))
+    .then(b => b && new Promise((res, rej) => ctx.decodeAudioData(b, res, rej))).then(buf => { if (buf) DOOR.push(buf); }).catch(() => { }));
+}
+function doorRec() {
+  if (!DOOR.length) return false;
+  const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = DOOR[Math.floor(Math.random() * DOOR.length)];
+  g.gain.value = 0.45; s.connect(g); g.connect(master); s.start(); return true; // master 0.32 ile çarpılır: üretilen kapı sesiyle aynı düzeyde, anlaşılır ama yüksek değil
+}
 export function sfx(kind) {
   if (!SFX.on || !ctx || !KINDS[kind]) return;
+  loadDoor();
   if (ctx.state !== "running") ctx.resume();
   const now = ctx.currentTime; if (last[kind] && now - last[kind] < (GAP[kind] || 0.03)) return; last[kind] = now;
   try { KINDS[kind](); } catch (e) { }

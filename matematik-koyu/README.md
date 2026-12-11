@@ -30,7 +30,7 @@ Tasarım: **İhsan Tahiroğlu**
 
 ## Sesler
 - Etkileşim sesleri ve kuş cıvıltısı hazır ses dosyası kullanmaz; tarayıcıda WebAudio ile üretilir (`src/sfx.js`).
-- Koyun, tavuk ve horoz sesleri (`assets/sfx/`) İhsan Tahiroğlu'nun ElevenLabs hesabında ses efekti modeliyle üretildi (ElevenLabs, https://elevenlabs.io). Köyde çok kısık ve seyrek çalar (ortalama 40 saniyede bir; horoz en çok 3 dakikada bir), yakındaki ağıla göre biraz güçlenir.
+- Koyun, tavuk, horoz ve kapı sesleri (`assets/sfx/`) İhsan Tahiroğlu'nun ElevenLabs hesabında ses efekti modeliyle üretildi (ElevenLabs, https://elevenlabs.io). Köyde çok kısık ve seyrek çalar (ortalama 40 saniyede bir; horoz en çok 3 dakikada bir), yakındaki ağıla göre biraz güçlenir.
 - "Ses efekti" düğmesi efektleri ve doğa sesini birlikte açıp kapatır; "Anlatım" düğmesi Kübo'nun sesli anlatımını (tarayıcının konuşma sentezi) yönetir.
 - Doğa sesi yalnız köyde çalar, bir eve girince kısılır.
 
