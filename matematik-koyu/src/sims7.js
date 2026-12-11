@@ -231,7 +231,7 @@ export const FACTORY7 = {
         const tx = 40, ty = 330; ui.text(T(L, "Adım", "Step"), tx, ty, { size: 20, weight: 900 }); ui.text(T(L, "Kibrit", "Matches"), tx, ty + 48, { size: 20, weight: 900 });
         for (let n = 1; n <= 6; n++) { const x = tx + 90 + (n - 1) * 74; ui.text(n, x + 30, ty, { size: 22, align: "center", weight: 800 }); ui.rect(x, ty + 38, 60, 44, { fill: n <= st.steps ? "#fff" : "#F3EEFB", stroke: "#E6DCCB", r: 10 }); if (n <= st.steps) ui.text(term(n), x + 30, ty + 60, { size: 24, align: "center", baseline: "middle", weight: 900 }); }
         ui.button(tx + 540, ty + 34, 60, 52, "+", () => { st.steps = Math.min(6, st.steps + 1); }, { fill: "#457B9D", size: 28 });
-        ui.text(T(L, "Her adımda kaç kibrit ekleniyor? n. adımın kuralı hangisi?", "How many matches are added each step? Which rule gives step n?"), 40, 430, { size: 21, weight: 800, maxW: 640 });
+        ui.text(T(L, "Her adımda kaç kibrit ekleniyor? n. adımın kuralı hangisi?", "How many matches does each step add? Which rule gives step n?"), 40, 430, { size: 21, weight: 800, maxW: 640, maxLines: 2 });
         RULES.forEach((r, i) => ui.button(40 + (i % 3) * 210, 470 + Math.floor(i / 3) * 62, 198, 52, r, () => { st.guess = r; const ok = r === P().rule; st.msg = ok ? T(L, "Doğru! ", "Correct! ") + r + " → " + [1, 2, 3].map(n => term(n)).join(", ") + T(L, ", … 10. adım: ", ", … step 10: ") + term(10) : T(L, "Bir adımı dene: n = 2 için kural " + P().a + " + " + P().d + " = " + term(2) + " vermeli.", "Test one step: for n = 2 the rule should give " + term(2) + "."); sfx(ok ? "ok" : "no"); if (ok) { st.solved.add(st.p); if (st.solved.size >= 2) env.award(); } }, { fill: st.guess === r ? (r === P().rule ? OK : BAD) : "#8C7BA5", size: 24 }));
         if (st.msg) ui.text(st.msg, 40, 604, { size: 21, weight: 900, maxW: 640, maxLines: 2, color: st.msg.startsWith("Doğru") || st.msg.startsWith("Correct") ? OK : BAD });
         // akış şeması
@@ -244,7 +244,7 @@ export const FACTORY7 = {
         arrow(fx + 170, 472, fx + 205, 472); c.beginPath(); c.ellipse(fx + 248, 472, 42, 22, 0, 0, 7); c.fillStyle = "#B5523B"; c.fill(); ui.text(T(L, "Bitir", "Stop"), fx + 248, 472, { size: 18, align: "center", baseline: "middle", weight: 900, color: "#fff" });
         ui.text(T(L, "evet", "yes"), fx + 176, 440, { size: 18, weight: 900 });
         ui.line(fx - 150, 592, fx - 200, 592, INK, 3); ui.line(fx - 200, 592, fx - 200, 408, INK, 3); arrow(fx - 200, 408, fx - 140, 408); ui.text(T(L, "hayır", "no"), fx + 12, 528, { size: 18, weight: 900 });
-        ui.text(T(L, "t: kibrit sayısı", "t: number of matches"), fx - 200, 650 - 4, { size: 18, color: MUTED, weight: 800 });
+        ui.text(T(L, "t: kibrit sayısı", "t: matches"), fx - 200, 650 - 4, { size: 18, color: MUTED, weight: 800 });
         ui.button(fx - 40, 640, 300, 56, T(L, "▶ Akışı çalıştır", "▶ Run the flowchart"), () => { st.run = 0; st.out = []; st.at = 0; }, { fill: OK, size: 22 });
         ui.text(st.out.join(", ") + (st.run < 0 && st.out.length ? T(L, "  (dur: son yazdırılan " + st.out[st.out.length - 1] + " > " + LIM + ")", "  (stop: last printed " + st.out[st.out.length - 1] + " > " + LIM + ")") : ""), 690, 716, { size: 22, weight: 900, maxW: 560, maxLines: 2, color: "#3D3B6E" });
       }

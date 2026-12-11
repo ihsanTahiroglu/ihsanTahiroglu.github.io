@@ -3,7 +3,7 @@
 import { sfx } from "./sfx.js";
 const INK = "#2B2140", MUTED = "#6b5f80";
 const T = (L, tr, en) => (L === "tr" ? tr : en);
-const nf = (v, L, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toFixed(d).replace(".", L === "tr" ? "," : ".");
+const nf = (v, L, d = 1) => { const p = (Math.round(v * 10 ** d) / 10 ** d).toFixed(d).split("."); const ip = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, L === "tr" ? "." : ","); return p[1] ? ip + (L === "tr" ? "," : ".") + p[1] : ip; };
 const tabs = (ui, items, cur, set, color, y = 112) => { const w = (1208 - (items.length - 1) * 10) / items.length; items.forEach(([k, lab], i) => ui.button(36 + i * (w + 10), y, w, 54, lab, () => set(k), { active: cur === k, fill: color, size: 22 })); };
 const chip = (ui, x, y, w, h, label, fn, on, color) => ui.button(x, y, w, h, label, fn, { fill: on ? color : "#8C7BA5", active: on, size: 22, r: 14 });
 const box = (ui, x, y, w, h, fill = "#fff") => ui.rect(x, y, w, h, { fill, stroke: "#E6DCCB", r: 18 });
@@ -158,7 +158,7 @@ export const FACTORY5 = {
 
   // ───────── Çember ve daire ─────────
   cember(S, env) {
-    let mode = "pi", d = 2, roll = 0, rollTo = 0, last = 0, arc = 100, pAng = 250, slices = 8, seen = new Set(["pi"]);
+    let mode = "pi", d = 2, roll = 0, rollTo = 0, last = 0, arc = 100, pAng = 250, slices = 8, seen = new Set(["pi"]), rr = 3, rows = [], dq = null; // dedektif: İhsan Tahiroğlu, Pi Dedektifleri Laboratuvarı
     // P büyük yay dışına düşerse yasak bölgenin öbür ucuna atlar: bakışla kullananlar takılmasın
     const moveP = dl => { const a0 = 90 - arc / 2, a1 = 90 + arc / 2; let pd = ((pAng + dl) % 360 + 360) % 360; if (pd > a0 - 8 && pd < a1 + 8) pd = dl > 0 ? a1 + 8 : a0 - 8; pAng = pd; };
     return {
@@ -167,7 +167,7 @@ export const FACTORY5 = {
       draw(ui) {
         const L = env.lang(), col = env.color, ctx = ui.c, now = performance.now();
         if (Math.abs(roll - rollTo) > 1e-3) { const dt = Math.min(0.05, (now - last) / 1000); roll += Math.sign(rollTo - roll) * Math.min(Math.abs(rollTo - roll), dt * 0.35); } last = now;
-        tabs(ui, [["pi", T(L, "🛞 π'yi ölç", "🛞 Measure π")], ["alan", T(L, "🍕 Dairenin alanı", "🍕 Area of a disc")], ["aci", T(L, "BİLSEM: Merkez ve çevre açı", "Gifted: Central and inscribed angle")]], mode, k => { mode = k; seen.add(k); if (seen.size >= 3) env.award(); }, col);
+        tabs(ui, [["pi", T(L, "🛞 π'yi ölç", "🛞 Measure π")], ["dedektif", T(L, "π Dedektifi", "π Detective")], ["alan", T(L, "🍕 Dairenin alanı", "🍕 Area of a disc")], ["aci", T(L, "BİLSEM: Merkez-çevre açı", "Central & inscribed")]], mode, k => { mode = k; if (k !== "dedektif") seen.add(k); if (seen.size >= 3 && seen.has("dedektif")) env.award(); }, col);
         stage(ui); box(ui, 36, 184, 320, 586);
         if (mode === "pi") {
           ui.stepper(56, 196, T(L, "Çap (birim)", "Diameter (units)"), d, () => { d = Math.max(1, d - 1); roll = rollTo = 0; }, () => { d = Math.min(3, d + 1); roll = rollTo = 0; }, { w: 280, color: col });
@@ -181,6 +181,19 @@ export const FACTORY5 = {
           ui.text(T(L, "Çevre ÷ çap = 3,14159…", "Circumference ÷ diameter = 3.14159…"), 56, 420, { size: 23, weight: 900, maxW: 280, maxLines: 2, color: "#1d7a6e" });
           ui.text(T(L, "Çap kaç olursa olsun, çevre çapın 3 katından biraz fazla. Bu sayıya π (pi) denir.", "Whatever the diameter, the circumference is a bit more than 3 diameters. This number is called π (pi)."), 56, 500, { size: 21, maxW: 280, maxLines: 6 });
           ui.text(T(L, "Mavi-yeşil şeritler çap uzunluğunda. Turuncu iz: çevre.", "Blue-green strips are one diameter long. Orange trail: the circumference."), SX + 24, SY + 20, { size: 21, weight: 800, maxW: SW - 48 });
+        } else if (mode === "dedektif") {
+          ui.stepper(56, 196, T(L, "Yarıçap (cm)", "Radius (cm)"), rr, () => { rr = Math.max(1, rr - 1); }, () => { rr = Math.min(10, rr + 1); }, { w: 280, color: col });
+          ui.button(56, 330, 280, 66, T(L, "Ölç, tabloya ekle", "Measure, add to table"), () => { if (!rows.some(o => o.r === rr)) { rows.push({ r: rr, d: 2 * rr, C: Math.round(2 * Math.PI * rr * 100) / 100 }); rows.sort((a, b) => a.r - b.r); sfx("open"); } dq = null; }, { fill: CA, size: 22 });
+          ui.button(56, 410, 280, 56, T(L, "Tabloyu temizle", "Clear the table"), () => { rows = []; dq = null; }, { fill: "#8C7BA5", size: 20 });
+          ui.text(T(L, "En az 5 farklı çember ölç. Sonra hangi sütunun hep aynı kaldığını bul.", "Measure at least 5 different circles. Then find the column that always stays the same."), 56, 490, { size: 21, maxW: 280, maxLines: 5 });
+          const ccx = SX + 130, ccy = SY + 150, pr = 10 + rr * 11; ui.circle(ccx, ccy, pr, "#BFD7EA88", INK, 4); ui.line(ccx - pr, ccy, ccx + pr, ccy, "#457B9D", 3, [6, 5]); ui.text(T(L, "çap = ", "d = ") + 2 * rr + " cm", ccx, ccy + pr + 26, { size: 20, align: "center", weight: 800 });
+          const H = [T(L, "Çap d", "Diam. d"), T(L, "Çevre Ç", "Circ. C"), "Ç × d", "Ç ÷ d", "Ç − d", "Ç + d"].map((h, i) => (L === "tr" || i < 2 ? h : h.replace(/Ç/g, "C"))), tx = SX + 270, cw = [90, 100, 110, 90, 90, 90];
+          let xx = tx; H.forEach((h, i) => { ui.rect(xx, SY + 20, cw[i] - 6, 44, { fill: i === 3 && dq === "div" ? "#2A9D8F" : "#3D3B6E", r: 8 }); ui.text(h, xx + (cw[i] - 6) / 2, SY + 42, { size: 18, align: "center", baseline: "middle", weight: 900, color: "#fff" }); xx += cw[i]; });
+          rows.slice(-8).forEach((o, j) => { const vals = [o.d, o.C, o.C * o.d, o.C / o.d, o.C - o.d, o.C + o.d], y = SY + 74 + j * 40; let x = tx; vals.forEach((v, i) => { ui.rect(x, y, cw[i] - 6, 34, { fill: i === 3 && dq === "div" ? "#D8F3EE" : "#fff", stroke: "#E6DCCB", r: 6 }); ui.text(nf(v, L, i === 0 ? 0 : 2), x + (cw[i] - 6) / 2, y + 17, { size: 18, align: "center", baseline: "middle", weight: 800 }); x += cw[i]; }); });
+          if (!rows.length) ui.text(T(L, "Henüz ölçüm yok.", "No measurements yet."), tx, SY + 84, { size: 20, color: MUTED });
+          if (rows.length >= 5) { const qy = SY + 420; ui.text(T(L, "Hangi sütun çap değişse de hep aynı?", "Which column stays the same whatever the diameter?"), SX + 24, qy, { size: 22, weight: 900 });
+            [["mul", "Ç × d"], ["div", "Ç ÷ d"], ["sub", "Ç − d"], ["add", "Ç + d"]].forEach(([k, lab], i) => ui.button(SX + 24 + i * 205, qy + 40, 190, 56, L === "tr" ? lab : lab.replace(/Ç/g, "C"), () => { dq = k; sfx(k === "div" ? "ok" : "no"); if (k === "div") { seen.add("dedektif"); if (seen.size >= 3) env.award(); } }, { fill: dq === k ? (k === "div" ? CB : CA) : "#8C7BA5", size: 22 }));
+            if (dq) ui.text(dq === "div" ? T(L, "Evet! Çevre ÷ çap her çemberde ≈ 3,14. Bu sabit orana π denir; çevre ile çap doğru orantılıdır.", "Yes! Circumference ÷ diameter ≈ 3.14 for every circle. This constant ratio is called π; circumference and diameter are directly proportional.") : T(L, "Bu sütundaki sayılara bak: çember büyüdükçe değişiyor.", "Look at that column: it changes as the circle grows."), SX + 24, qy + 112, { size: 21, weight: 900, maxW: SW - 48, maxLines: 2, color: dq === "div" ? "#1d7a6e" : "#B5523B" }); }
         } else if (mode === "alan") {
           ui.stepper(56, 196, T(L, "Dilim sayısı", "Number of slices"), slices, () => { slices = Math.max(4, slices - 4); }, () => { slices = Math.min(32, slices + 4); }, { w: 280, color: col });
           const r = 130, ccx = SX + 180, ccy = SY + 230, n = slices, da = 2 * Math.PI / n;

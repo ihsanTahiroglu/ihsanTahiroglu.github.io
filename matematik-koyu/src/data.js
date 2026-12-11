@@ -117,14 +117,14 @@ export const MAHALLELER = [
     desc: t("Doğal sayılar, sayıların karakterleri ve kesirler.", "Natural numbers, the characters of numbers, and fractions."),
     houses: [
       { id: "dogal", color: "#F4A261", roof: "#B5452B", name: t("Doğal Sayılar Evi", "House of Natural Numbers"),
-        desc: t("Basamaklar, asal sayılar, çarpanlar ve bölenler.", "Place value, primes, factors and divisors."),
-        rooms: ["basamak", "asal", "carpanlar", "ulam", "bolen"] },
+        desc: t("Basamaklar, asal sayılar, çarpanlar, bölenler ve eski çarpma yöntemleri.", "Place value, primes, factors, divisors and old multiplication methods."),
+        rooms: ["basamak", "asal", "carpanlar", "ulam", "bolen", "eskicarpma"] },
       { id: "karakter", color: "#F2CC8F", roof: "#9C4A1A", name: t("Sayı Karakterleri Evi", "House of Number Characters"),
         desc: t("Palindromlar, mutlu sayılar, Harshad sayıları; mükemmel, bol ve eksik sayılar.", "Palindromes, happy numbers, Harshad numbers; perfect, abundant and deficient numbers."),
         rooms: ["palindrom", "mutlu", "harshad", "kovan"] },
       { id: "kesirler", color: "#F7D488", roof: "#A6761D", name: t("Kesirler Evi", "House of Fractions"),
-        desc: t("Bütünün parçaları: kesirler, rasyonel sayılar, yüzdeler ve Mısır kesirleri.", "Parts of a whole: fractions, rational numbers, percentages and Egyptian fractions."),
-        rooms: ["kesir", "rasyonel", "yuzde", "horus"] }
+        desc: t("Bütünün parçaları: kesirler, ondalık gösterim, kesirlerle çarpma, rasyonel sayılar, yüzdeler ve Mısır kesirleri.", "Parts of a whole: fractions, decimals, multiplying fractions, rational numbers, percentages and Egyptian fractions."),
+        rooms: ["kesir", "rasyonel", "yuzde", "horus", "ondalik", "kesircarp"] }
     ]
   },
   {
@@ -146,11 +146,11 @@ export const MAHALLELER = [
     desc: t("Şekiller, cisimler, simetri ve fraktallar.", "Shapes, solids, symmetry and fractals."),
     houses: [
       { id: "sekiller", color: "#BFD7EA", roof: "#2F6690", name: t("Şekiller Evi", "House of Shapes"),
-        desc: t("Çokgenler, Pisagor, açınımlar ve simetri.", "Polygons, Pythagoras, nets and symmetry."),
-        rooms: ["cokgen", "pisagor", "acinim", "simetri"] },
+        desc: t("Çokgenler, Pisagor bağıntısı, açınımlar, simetri, paralel doğrular ve kesen.", "Polygons, Pythagoras, nets, symmetry, parallel lines and a transversal."),
+        rooms: ["cokgen", "pisagor", "acinim", "simetri", "paralel"] },
       { id: "olcme", color: "#F2D7C9", roof: "#B5523B", name: t("Ölçme Evi", "House of Measurement"),
-        desc: t("Üçgenin açıları, alan, çember ve üçgende yardımcı elemanlar.", "Angles of a triangle, area, the circle and special lines in a triangle."),
-        rooms: ["ucgenaci", "alanlar", "cember", "yardimci"] },
+        desc: t("Üçgenin açıları, alan, çember ve π, üçgende yardımcı elemanlar ve birim dönüşümleri.", "Angles of a triangle, area, the circle and π, special lines in a triangle and unit conversions."),
+        rooms: ["ucgenaci", "alanlar", "cember", "yardimci", "birim"] },
       { id: "fraktal", color: "#CDEAC0", roof: "#3A7D44", name: t("Fraktal Evi", "House of Fractals"),
         desc: t("Kendine benzeyen şekiller: Sierpiński üçgeni, kaos oyunu ve Pascal üçgeni.", "Self-similar shapes: the Sierpiński triangle, the chaos game and Pascal's triangle."),
         rooms: ["sierpinski"] }

@@ -275,5 +275,162 @@ export const ROOM_LIST2 = [
       "Finds the rule of a pattern, writes it with a letter, works out the term at a given step and shows the pattern as a flowchart.",
       "Kuralın neden doğru olduğunu şekil üzerinde kanıtlar; terimin belli bir sayıyı ilk aştığı adımı bulan algoritmalar tasarlar.",
       "Proves on the figure why the rule works and designs algorithms that find the first step where a term exceeds a given number.")
+  },
+  // ───── Sayılar Mahallesi · Kesirler Evi ─────
+  {
+    id: "ondalik", full: true, sim: "ondalik",
+    name: t("Kesirden Ondalığa Odası · Elanur ve Hasan", "Fractions to Decimals Room · Elanur and Hasan"),
+    intro: t("Elanur 7/5'i paydasını 10 yaparak, Hasan da 7'yi 5'e bölerek ondalık gösterime çeviriyor. İkisi aynı sonucu bulur mu? Peki 1/3 neden hiç bitmiyor?",
+      "Elanur turns 7/5 into a decimal by making the denominator 10, and Hasan by dividing 7 by 5. Do they get the same answer? And why does 1/3 never end?"),
+    history: [
+      H("belge", "Semerkant'ta çalışan Gıyaseddin Cemşid el-Kâşî 1427'de yazdığı Aritmetiğin Anahtarı kitabında ondalık kesirleri ayrıntılı biçimde kullandı.", "Jamshid al-Kashi, working in Samarkand, used decimal fractions in detail in his Key to Arithmetic written in 1427."),
+      H("belge", "Flaman matematikçi Simon Stevin 1585'te yayımladığı Onda Bir adlı kitapçıkla ondalık kesirlerin Avrupa'da yaygınlaşmasına büyük katkı yaptı.", "With his 1585 booklet The Tenth, the Flemish mathematician Simon Stevin did much to spread decimal fractions in Europe."),
+      H("belge", "Ondalık ayracı ülkeden ülkeye değişir: Türkiye'de virgül (0,75), İngilizce konuşulan ülkelerin çoğunda nokta (0.75) kullanılır.", "The decimal separator differs between countries: Türkiye uses a comma (0,75), most English-speaking countries a point (0.75).")
+    ],
+    origin: t("Bir kesrin paydası 10'un bir kuvvetine (10, 100, 1000…) genişletilebiliyorsa ondalık gösterim biter. Bu, sadeleşmiş paydada yalnızca 2 ve 5 çarpanları olduğunda mümkündür, çünkü 10 = 2 × 5.",
+      "If a fraction's denominator can be expanded to a power of ten (10, 100, 1000…), its decimal ends. This is possible only when the simplified denominator has no prime factors other than 2 and 5, because 10 = 2 × 5."),
+    daily: t("Fiyatlar (12,50 TL), boy ve kilo ölçüleri, sınav ortalamaları, hesap makinesi ekranı.",
+      "Prices (12.50 TL), height and weight, average scores, a calculator display."),
+    socratic: [
+      q("3/8'i ondalığa çevirmek için paydayı neden 10 ya da 100 değil de 1000 yaparız?", "To turn 3/8 into a decimal, why do we make the denominator 1000 and not 10 or 100?",
+        "8'i hangi sayıyla çarparsan 10'un bir kuvveti olur?", "What number times 8 gives a power of ten?",
+        "8 = 2 × 2 × 2, yani üç tane 2 çarpanı var. 10'da bir, 100'de iki tane 2 var; üç tane 2 ilk kez 1000 = 2³ × 5³ sayısında bulunur. 8 × 125 = 1000, yani 3/8 = 375/1000 = 0,375.", "8 = 2 × 2 × 2, so it has three factors of 2. 10 has one 2 and 100 has two; three 2s first appear in 1000 = 2³ × 5³. 8 × 125 = 1000, so 3/8 = 375/1000 = 0.375."),
+      q("1/3'ü bölerek çevirince kalan hep kaç çıkıyor? Bu ne anlama geliyor?", "When you divide to convert 1/3, what is the remainder every time? What does that mean?",
+        "10 ÷ 3 = 3, kalan 1. Sonra yine 10 ÷ 3…", "10 ÷ 3 = 3, remainder 1. Then 10 ÷ 3 again…",
+        "Kalan hep 1 olduğu için bölme aynı adımı sonsuza kadar tekrarlar: 0,333… Bu yüzden 1/3'ün ondalık gösterimi devirlidir.", "The remainder is always 1, so the division repeats the same step forever: 0.333… That is why the decimal for 1/3 repeats.")
+    ],
+    trial: trial("Paydası 3 olan her kesrin ondalık gösterimi devirlidir.", "Every fraction with denominator 3 has a repeating decimal.", "yanlis",
+      "3/3 = 1 ve 6/3 = 2 tam sayıdır. Önce kesir sadeleştirilir; sadeleşmiş paydada 3 kalırsa devirli olur.",
+      "3/3 = 1 and 6/3 = 2 are whole numbers. Simplify first; if 3 remains in the simplified denominator, the decimal repeats."),
+    level: level("Paydası 10'un bir kuvvetine genişletilebilen kesirleri ondalık gösterimle yazar; bölme yoluyla ondalık gösterimi bulur ve iki yolu karşılaştırır.",
+      "Writes fractions whose denominators can be expanded to powers of ten as decimals, finds decimals by division and compares the two ways.",
+      "Hangi kesirlerin sonlu, hangilerinin devirli ondalık gösterimi olduğunu asal çarpanlarla açıklar; devreden kısmın uzunluğunu araştırır (1/7 neden 6 basamakta devreder?).",
+      "Explains with prime factors which fractions have terminating and which have repeating decimals, and investigates the length of the repeating block (why does 1/7 repeat every 6 digits?).")
+  },
+  {
+    id: "kesircarp", full: true, sim: "kesircarp",
+    name: t("Kesirlerle Çarpma Odası", "Multiplying Fractions Room"),
+    intro: t("2/3'ün 3/4'ü ne kadar eder? Bir kareyi dikine ve enine bölüp iki rengin kesiştiği yere bak: çarpmanın kuralı karşına çıkacak.",
+      "How much is 3/4 of 2/3? Cut a square one way and then the other, and look where the two colours overlap: the rule for multiplying appears."),
+    history: [
+      H("belge", "MÖ 1550 dolaylarına tarihlenen Mısır'ın Rhind Papirüsü'nde birim kesirlerle yapılmış çarpma ve bölme örnekleri vardır.", "The Egyptian Rhind Papyrus, dated to around 1550 BC, contains examples of multiplying and dividing with unit fractions."),
+      H("belge", "Hintli matematikçi Brahmagupta 628'de yazdığı kitapta kesirlerle dört işlemin kurallarını verdi.", "The Indian mathematician Brahmagupta gave the rules for the four operations with fractions in his book of 628.")
+    ],
+    origin: t("a/b × c/d modelinde kare b × d eş parçaya bölünür; iki rengin kesiştiği bölge a × c parçadır. Bu yüzden sonuç (a × c)/(b × d) olur.",
+      "In the model of a/b × c/d the square is cut into b × d equal parts and the overlap is a × c parts, so the result is (a × c)/(b × d)."),
+    daily: t("Tarifin yarısını yapmak (3/4 su bardağının yarısı), indirimli fiyat, bir tarlanın bir bölümünün bir bölümü.",
+      "Halving a recipe (half of 3/4 of a cup), a discounted price, part of a part of a field."),
+    socratic: [
+      q("1/2 × 1/2 neden 1/4 eder, 1 etmez?", "Why is 1/2 × 1/2 equal to 1/4 and not 1?",
+        "\"Yarımın yarısı\" ne kadardır?", "What is \"half of a half\"?",
+        "1/2 ile çarpmak yarısını almak demektir. Yarımın yarısı dörtte birdir. Toplama ile karıştırma: 1/2 + 1/2 = 1.", "Multiplying by 1/2 means taking half. Half of a half is a quarter. Don't mix it up with addition: 1/2 + 1/2 = 1."),
+      q("2/3 × 3/2 kaç eder?", "What is 2/3 × 3/2?",
+        "Pay ve paydaları çarp: 6/6.", "Multiply numerators and denominators: 6/6.",
+        "Sonuç 1'dir. Çarpımı 1 olan iki sayıya birbirinin çarpma işlemine göre tersi denir; 3/2, 2/3'ün çarpma işlemine göre tersidir.", "The result is 1. Two numbers whose product is 1 are reciprocals; 3/2 is the reciprocal of 2/3.")
+    ],
+    trial: trial("Çarpma her zaman sonucu büyütür.", "Multiplication always makes things bigger.", "yanlis",
+      "1'den küçük pozitif bir sayıyla çarpınca sonuç küçülür: 8 × 1/2 = 4. Bir şeyin bir parçasını alıyoruz.",
+      "Multiplying by a positive number smaller than 1 makes the result smaller: 8 × 1/2 = 4. We are taking part of something."),
+    level: level("İki kesri çarpar, alan modeliyle gösterir ve sonucu sadeleştirir.",
+      "Multiplies two fractions, shows the product with an area model and simplifies the result.",
+      "Çarpmanın sonucu ne zaman büyüttüğünü, ne zaman küçülttüğünü genel olarak açıklar; kesirlerle bölmeyi çarpmaya göre tersle ilişkilendirir.",
+      "Explains in general when multiplying makes a result larger or smaller, and links division of fractions to multiplying by the reciprocal.")
+  },
+
+  // ───── Geometri Mahallesi · Ölçme Evi ─────
+  {
+    id: "birim", full: true, sim: "birim",
+    name: t("Birim Merdiveni Odası", "Unit Ladder Room"),
+    intro: t("Uzunluk merdiveninde tavşan bir basamak aşağı inince sayı 10 ile çarpılıyor, bir basamak yukarı çıkınca 10'a bölünüyor. Alan merdiveninde neden 100?",
+      "When the rabbit goes down one step, the number is multiplied by 10; up one step, it is divided by 10. Why is it 100 on the area ladder?"),
+    history: [
+      H("belge", "Metre 1790'larda Fransa'da, Kuzey Kutbu'ndan Ekvator'a olan uzaklığın on milyonda biri olarak tanımlandı.", "The metre was defined in France in the 1790s as one ten-millionth of the distance from the North Pole to the Equator."),
+      H("belge", "Türkiye metrik sistemi 1931'de çıkarılan Ölçüler Kanunu ile kabul etti; arşın, endaze ve okka gibi eski ölçülerin yerini metre ve kilogram aldı.", "Türkiye adopted the metric system with the Law on Measures of 1931; the metre and kilogram replaced old units such as the arşın, endaze and okka."),
+      H("belge", "Ön ekler Yunanca ve Latinceden gelir: kilo bin, hekto yüz, deka on; desi onda bir, santi yüzde bir, mili binde bir demektir.", "The prefixes come from Greek and Latin: kilo means thousand, hecto hundred, deca ten; deci a tenth, centi a hundredth, milli a thousandth.")
+    ],
+    origin: t("Uzunluk birimleri onar onar büyür. Alanda bir karenin hem eni hem boyu 10 kat büyüdüğü için alan birimleri 10 × 10 = 100'er 100'er büyür.",
+      "Length units grow in tens. For area, both the length and the width of a square grow 10 times, so area units grow by 10 × 10 = 100."),
+    daily: t("Harita ölçekleri, ev planları (m²), boy ölçümü (cm), koşu mesafesi (km), tapu belgelerindeki arazi alanı.",
+      "Map scales, floor plans (m²), height (cm), running distances (km), land areas on title deeds."),
+    socratic: [
+      q("1 m² kaç cm²'dir? Merdivende kaç basamak iner ve her basamakta ne olur?", "How many cm² are in 1 m²? How many steps down the ladder, and what happens at each?",
+        "m'den cm'ye iki basamak var. Alan merdiveninde her basamak ×100.", "From m to cm is two steps. On the area ladder each step is ×100.",
+        "İki basamak: 1 × 100 × 100 = 10.000 cm². Çünkü 1 m'lik karenin bir kenarı 100 cm, alanı 100 × 100 = 10.000 cm².", "Two steps: 1 × 100 × 100 = 10,000 cm². A 1 m square has sides of 100 cm, so its area is 100 × 100 = 10,000 cm²."),
+      q("2,5 km kaç metredir? Virgül hangi yöne kayar?", "How many metres is 2.5 km? Which way does the decimal point move?",
+        "km'den m'ye kaç basamak iniyorsun?", "How many steps down from km to m?",
+        "Üç basamak aşağı: 2,5 × 1000 = 2500 m. Aşağı inerken sayı büyür, virgül sağa kayar.", "Three steps down: 2.5 × 1000 = 2500 m. Going down makes the number bigger; the decimal point moves right.")
+    ],
+    trial: trial("1 m² = 10 dm²", "1 m² = 10 dm²", "yanlis",
+      "1 m'lik karenin bir kenarı 10 dm'dir; içine 10 × 10 = 100 tane 1 dm²'lik kare sığar. 1 m² = 100 dm².",
+      "A 1 m square has sides of 10 dm; 10 × 10 = 100 squares of 1 dm² fit inside. 1 m² = 100 dm²."),
+    level: level("Uzunluk ve alan ölçü birimlerini birbirine dönüştürür, virgülün kaymasını basamak sayısıyla açıklar.",
+      "Converts between units of length and area and explains the shift of the decimal point by the number of steps.",
+      "Hacim birimlerinde basamak başına neden 1000 olduğunu çıkarır; farklı birim sistemlerini (inç, mil) karşılaştırır.",
+      "Works out why volume units step by 1000 and compares other unit systems (inch, mile).")
+  },
+
+  // ───── Geometri Mahallesi · Şekiller Evi ─────
+  {
+    id: "paralel", full: true, sim: "paralel",
+    name: t("Paralel Doğrular ve Kesen Odası", "Parallel Lines and a Transversal Room"),
+    intro: t("İki paralel doğruyu üçüncü bir doğru keserse sekiz açı oluşur. Bunlardan hangileri eş, hangileri bütünler? Doğrular paralel olmasaydı ne değişirdi?",
+      "When a third line cuts two parallel lines, eight angles appear. Which are equal and which add up to 180°? What would change if the lines were not parallel?"),
+    history: [
+      H("belge", "Öklid, MÖ 300 civarında yazdığı Elemanlar kitabında paralel doğrularla ilgili ünlü beşinci postulatı verdi.", "Around 300 BC Euclid stated the famous fifth postulate about parallel lines in his Elements."),
+      H("belge", "Lobaçevski ve Bolyai 1820'ler ve 1830'larda beşinci postulatın yerine başka bir varsayım koyarak yeni geometriler kurdu.", "In the 1820s and 1830s Lobachevsky and Bolyai built new geometries by replacing the fifth postulate with a different assumption.")
+    ],
+    origin: t("Yöndeş açılar eşse kesen iki doğruyu da aynı açıyla keser. Bu, iki doğrunun aynı doğrultuda uzandığı, yani paralel olduğu anlamına gelir.",
+      "If corresponding angles are equal, the transversal meets both lines at the same angle. That means the two lines run in the same direction, so they are parallel."),
+    daily: t("Tren rayları, merdiven basamakları, yol çizgileri, çatı kirişleri, defter çizgileri.",
+      "Railway tracks, stair steps, road markings, roof beams, lines in a notebook."),
+    socratic: [
+      q("1. açı 60° ise 4. açı kaç derecedir? Neden?", "If angle 1 is 60°, how big is angle 4? Why?",
+        "1 ve 4 aynı doğru üzerinde yan yana duruyor.", "Angles 1 and 4 sit side by side on the same line.",
+        "120°. Bir doğru üzerindeki komşu açıların toplamı 180°'dir: 180 − 60 = 120.", "120°. Adjacent angles on a line add to 180°: 180 − 60 = 120."),
+      q("d₂'yi eğince hangi eşitlikler bozulur, hangileri bozulmaz?", "When you tilt d₂, which equalities break and which survive?",
+        "Ters açılar tek bir kesişimde oluşur; yöndeş açılar iki farklı kesişimde.", "Vertical angles are at one crossing; corresponding angles are at two different crossings.",
+        "Ters açılar ve komşu bütünler hâlâ doğrudur, çünkü tek bir kesişime aittir. Yöndeş, iç ters ve dış ters açıların eşliği ise doğruların paralel olmasına bağlıdır ve bozulur.", "Vertical angles and linear pairs still hold, because they belong to one crossing. Equal corresponding, alternate interior and alternate exterior angles depend on the lines being parallel, so they break.")
+    ],
+    trial: trial("Yöndeş açılar her zaman eştir.", "Corresponding angles are always equal.", "yanlis",
+      "Yalnızca kesilen iki doğru paralelse eştir. Simülatörde d₂'yi eğince yöndeş açıların eşliği bozulur.",
+      "Only when the two lines being cut are parallel. Tilt d₂ in the simulator and the corresponding angles are no longer equal."),
+    level: level("Paralel iki doğrunun bir kesenle oluşturduğu açıları tanır, eş ve bütünler açıları belirler ve ölçülerini hesaplar.",
+      "Recognises the angles a transversal makes with two parallel lines, identifies equal and supplementary angles and calculates their measures.",
+      "Yöndeş açıların eşliğini kullanarak üçgenin iç açıları toplamının 180° olduğunu kanıtlar; paralellik postulatının rolünü tartışır.",
+      "Uses equal corresponding angles to prove that the angles of a triangle add to 180° and discusses the role of the parallel postulate.")
+  },
+
+  // ───── Sayılar Mahallesi · Doğal Sayılar Evi ─────
+  {
+    id: "eskicarpma", full: true, sim: "eskicarpma",
+    name: t("Eski Çarpma Yöntemleri Odası", "Old Multiplication Methods Room"),
+    intro: t("Okulda öğrendiğimiz alt alta çarpma tek yol değil. Kafeslerle, yarılayıp ikiye katlayarak ya da çizgileri kesiştirerek de çarpabilirsin. Hepsi neden aynı sonucu veriyor?",
+      "The column method we learn at school is not the only way. You can multiply with lattices, by halving and doubling, or by crossing lines. Why do they all give the same result?"),
+    history: [
+      H("belge", "Kafes (gelosia) yöntemi, 1478'de İtalya'da basılan Treviso Aritmetiği kitabında yer alır.", "The lattice (gelosia) method appears in the Treviso Arithmetic, printed in Italy in 1478."),
+      H("gorus", "Tarihçiler kafes yönteminin İslam dünyasında ve Hindistan'da daha önce de kullanıldığını düşünür.", "Historians think the lattice method was used earlier in the Islamic world and in India."),
+      H("belge", "MÖ 1550 dolaylarına tarihlenen Mısır'ın Rhind Papirüsü'nde çarpma, bir sayıyı art arda ikiye katlayıp gereken satırları toplayarak yapılır.", "In the Egyptian Rhind Papyrus, dated to around 1550 BC, multiplication is done by doubling a number again and again and adding the rows needed."),
+      H("gorus", "Tarihçiler Rus köylü çarpmasının bu ikiye katlama yönteminin bir çeşidi olduğunu düşünür; 'Rus köylü' adı çok daha sonra verilmiştir.", "Historians see Russian peasant multiplication as a variant of this doubling method; the name 'Russian peasant' was given much later."),
+      H("bilinmiyor", "Çizgilerle çarpmanın kökeni belirsizdir. İnternette 'Japon yöntemi' diye anılır ama Japonya'dan çıktığını gösteren bir belge yoktur.", "The origin of line multiplication is unclear. Online it is called the 'Japanese method', but no document shows that it came from Japan.")
+    ],
+    origin: t("Kafes ve çizgi yöntemleri, alt alta çarpma gibi, sayıları basamaklarına ayırır, parçaları çarpar ve basamak değerine göre toplar. Rus köylü yöntemi ise bir sayıyı ikili sistemde yazar ve diğer sayının 1, 2, 4, 8… katlarından gerekenleri toplar.",
+      "The lattice and line methods, like column multiplication, split the numbers into digits, multiply the parts and add them by place value. The Russian peasant method writes one number in binary and adds the needed multiples 1, 2, 4, 8… of the other."),
+    daily: t("Zihinden işlem (25 × 16 = 50 × 8 = 100 × 4 = 400), bilgisayarların ikili çarpma devreleri.",
+      "Mental arithmetic (25 × 16 = 50 × 8 = 100 × 4 = 400), binary multiplier circuits in computers."),
+    socratic: [
+      q("Kafes yönteminde köşegenler neden basamaklara karşılık gelir?", "Why do the diagonals of the lattice correspond to place values?",
+        "Sağ alt kutuda birler × birler var. Bir köşegen yukarı çıkınca ne değişir?", "The bottom-right box holds ones × ones. What changes one diagonal up?",
+        "Her köşegen bir basamak değeridir: en sağdaki birler, sonraki onlar, sonraki yüzler. Kutuların çapraz bölmesi onlar basamağını bir sonraki köşegene gönderir.", "Each diagonal is a place value: the rightmost is ones, the next tens, the next hundreds. The diagonal split in each box sends the tens digit on to the next diagonal."),
+      q("Rus köylü yönteminde 13 × 17 yaparken soldaki sütun neden 13'ün ikili yazılışını verir?", "In the Russian peasant method for 13 × 17, why does the left column give 13 in binary?",
+        "13, 6, 3, 1: hangileri tek? 13 = 8 + 4 + 1.", "13, 6, 3, 1: which are odd? 13 = 8 + 4 + 1.",
+        "Her yarılamada kalan (tek mi çift mi) ikili sistemin bir basamağıdır. Tek satırlar 1, 4 ve 8'e karşılık gelir; toplanan sağ sayılar 17, 68 ve 136'dır: 17 + 68 + 136 = 221.", "Each halving's remainder (odd or even) is a binary digit. The odd rows match 1, 4 and 8, and the right numbers added are 17, 68 and 136: 17 + 68 + 136 = 221.")
+    ],
+    trial: trial("Farklı çarpma yöntemleri bazen farklı sonuçlar verebilir.", "Different multiplication methods can sometimes give different results.", "yanlis",
+      "Doğru uygulanan her yöntem aynı sonucu verir, çünkü hepsi aynı basamak değeri ve dağılma özelliğine dayanır. Farklı sonuç çıkıyorsa bir adımda hata vardır.",
+      "Every method carried out correctly gives the same result, because they all rest on place value and the distributive property. A different result means a mistake in some step."),
+    level: level("İki basamaklı sayıları farklı yöntemlerle çarpar, sonuçları alt alta çarpmayla karşılaştırır.",
+      "Multiplies two-digit numbers in different ways and checks the results against the column method.",
+      "Yöntemlerin neden çalıştığını dağılma özelliği ve ikili sistemle kanıtlar; üç basamaklı sayılar için kafesi genişletir.",
+      "Proves why the methods work using the distributive property and binary, and extends the lattice to three-digit numbers.")
   }
 ];

@@ -156,7 +156,7 @@ export const FACTORY6 = {
     const val = () => st.d.reduce((a, x) => a * st.b + x, 0);
     const toB = (v, b) => { const d = []; do { d.unshift(v % b); v = Math.floor(v / b); } while (v > 0); return d; };
     const check = () => { if (st.seen.size >= 3 && st.tabs.size >= 3) env.award(); };
-    const setB = b => { const v = val(), nd = toB(v, b); st.b = b; st.d = nd.length <= 5 ? nd : st.d.map(x => Math.min(x, b - 1)); st.seen.add(b); check(); sfx("click"); }; // değer korunur, yeni tabanda yazılır
+    const setB = b => { const v = val(), nd = toB(v, b); st.b = b; st.warn = nd.length > 5 ? v : 0; st.d = nd.length <= 5 ? nd : st.d.map(x => Math.min(x, b - 1)); st.seen.add(b); check(); sfx("click"); }; // değer korunur, yeni tabanda yazılır
     const sup = k => String(k).split("").map(ch => "⁰¹²³⁴⁵⁶⁷⁸⁹"[+ch]).join("");
     return {
       demo() { setB(2); st.d = [1, 1, 0, 1]; },
@@ -171,13 +171,14 @@ export const FACTORY6 = {
           const n = st.d.length, cw = 150, x0 = 40;
           st.d.forEach((dg, i) => { const k = n - 1 - i, x = x0 + i * (cw + 14), y = 262;
             ui.rect(x, y, cw, 184, { fill: "#fff", stroke: col, lw: 4, r: 16 });
-            ui.button(x + 10, y + 6, cw - 20, 52, "▲", () => { st.d[i] = (dg + 1) % b; sfx("tick"); }, { fill: "#457B9D", size: 22, r: 10 });
+            ui.button(x + 10, y + 6, cw - 20, 52, "▲", () => { st.d[i] = (dg + 1) % b; st.warn = 0; sfx("tick"); }, { fill: "#457B9D", size: 22, r: 10 });
             ui.text(DIG[dg], x + cw / 2, y + 92, { size: 50, align: "center", baseline: "middle", weight: 900 });
-            ui.button(x + 10, y + 126, cw - 20, 52, "▼", () => { st.d[i] = (dg - 1 + b) % b; sfx("tick"); }, { fill: "#457B9D", size: 22, r: 10 });
+            ui.button(x + 10, y + 126, cw - 20, 52, "▼", () => { st.d[i] = (dg - 1 + b) % b; st.warn = 0; sfx("tick"); }, { fill: "#457B9D", size: 22, r: 10 });
             ui.text(b + sup(k) + " = " + Math.pow(b, k), x + cw / 2, y + 206, { size: 20, align: "center", weight: 800, color: MUTED }); });
           const bx = x0 + n * (cw + 14);
           if (n < 5) ui.button(bx, 290, 60, 54, "+", () => { st.d.unshift(1); }, { fill: col, size: 30 });
           if (n > 1) ui.button(bx, 360, 60, 54, "−", () => { st.d.shift(); if (!st.d.length) st.d = [0]; }, { fill: col, size: 30 });
+          if (st.warn) ui.text(T(L, st.warn + " sayısı " + b + " tabanında 5 basamağa sığmıyor (" + toB(st.warn, b).map(x => DIG[x]).join("") + "). Kartlar yeni bir sayı gösteriyor.", st.warn + " needs more than 5 digits in base " + b + " (" + toB(st.warn, b).map(x => DIG[x]).join("") + "). The cards now show a new number."), bx + 80, 300, { size: 19, weight: 800, color: "#B5523B", maxW: 1240 - bx - 80, maxLines: 6 });
           const word = "(" + st.d.map(x => DIG[x]).join("") + ")" + T(L, " taban ", " base ") + b;
           ui.text(word + " = " + v + T(L, " (onluk)", " (decimal)"), 40, 500, { size: 32, weight: 900 });
           if (st.tab === "acilim") ui.text(st.d.map((x, i) => DIG[x] + "·" + b + sup(n - 1 - i)).join(" + ") + " = " + st.d.map((x, i) => x * Math.pow(b, n - 1 - i)).join(" + ") + " = " + v, 40, 548, { size: 24, weight: 800, color: "#3D3B6E", maxW: 1200, maxLines: 2 });
@@ -189,8 +190,9 @@ export const FACTORY6 = {
           ui.button(420, 292, 90, 70, "−10", () => { st.n = Math.max(1, st.n - 10); }, { fill: col, size: 24 }); ui.button(520, 292, 90, 70, "+10", () => { st.n = Math.min(999, st.n + 10); }, { fill: col, size: 24 });
           let m = st.n; const rem = [], EK = { 2: "'ye", 5: "'e", 8: "'e", 10: "'a", 16: "'ya" };
           ui.text(T(L, b + EK[b] + " böl, kalanı yaz; bölüm 0 olana kadar sürdür:", "Divide by " + b + ", write the remainder; continue until the quotient is 0:"), 40, 384, { size: 21, color: MUTED, weight: 800 });
-          let row = 0; while (m > 0) { const q = Math.floor(m / b), r = m % b, cx = row < 6 ? 60 : 640, y = 420 + (row % 6) * 38; rem.push(r);
-            ui.text(`${m} ÷ ${b} = ${q}`, cx, y, { size: 23, weight: 800 }); ui.text(T(L, "kalan ", "remainder ") + DIG[r], cx + 270, y, { size: 23, weight: 900, color: "#E76F51" }); m = q; row++; }
+          const nrow = toB(st.n, b).length, dy = Math.min(38, 232 / nrow), fs = dy < 30 ? 19 : 23; let row = 0; while (m > 0) { const q = Math.floor(m / b), r = m % b, cx = 60, y = 420 + row * dy; rem.push(r);
+            ui.text(`${m} ÷ ${b} = ${q}`, cx, y, { size: fs, weight: 800 }); ui.text(T(L, "kalan ", "remainder ") + DIG[r], cx + 270, y, { size: fs, weight: 900, color: "#E76F51" }); m = q; row++; }
+          ui.text("↑", 470, 420 + Math.max(0, row - 1) * dy / 2, { size: 30, weight: 900, color: "#E76F51" });
           ui.text(T(L, "Kalanları aşağıdan yukarı oku: ", "Read the remainders from bottom to top: ") + "(" + rem.slice().reverse().map(r => DIG[r]).join("") + ")" + T(L, " taban ", " base ") + b, 640, 256, { size: 26, weight: 900, maxW: 600, color: "#3D3B6E" });
         }
         ui.rect(40, 660, 1200, 124, { fill: "#F3EEFB", r: 18 });
