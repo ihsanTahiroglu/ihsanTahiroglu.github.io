@@ -152,8 +152,8 @@ export const MAHALLELER = [
         desc: t("Üçgenin açıları, alan, çember ve π, üçgende yardımcı elemanlar ve birim dönüşümleri.", "Angles of a triangle, area, the circle and π, special lines in a triangle and unit conversions."),
         rooms: ["ucgenaci", "alanlar", "cember", "yardimci", "birim"] },
       { id: "fraktal", color: "#CDEAC0", roof: "#3A7D44", name: t("Fraktal Evi", "House of Fractals"),
-        desc: t("Kendine benzeyen şekiller: Sierpiński üçgeni, kaos oyunu ve Pascal üçgeni.", "Self-similar shapes: the Sierpiński triangle, the chaos game and Pascal's triangle."),
-        rooms: ["sierpinski"] }
+        desc: t("Kendine benzeyen şekiller ve sonsuzluk: Sierpiński üçgeni, kaos oyunu, Pascal üçgeni ve Hilbert'in sonsuz oteli.", "Self-similar shapes and infinity: the Sierpiński triangle, the chaos game, Pascal's triangle and Hilbert's infinite hotel."),
+        rooms: ["sierpinski", "hilbert"] }
     ]
   },
   {
@@ -162,14 +162,14 @@ export const MAHALLELER = [
     desc: t("Olasılık, sayma, algoritmalar ve şifreler.", "Probability, counting, algorithms and codes."),
     houses: [
       { id: "olasilik", color: "#C5E1A5", roof: "#4F772D", name: t("Olasılık ve Sayma Evi", "House of Chance & Counting"),
-        desc: t("Olasılık deneyleri, grafikler ve sayma problemleri.", "Probability experiments, graphs and counting problems."),
-        rooms: ["olasilik", "veri"] },
+        desc: t("Olasılık deneyleri, grafikler, sayma problemleri ve güvercin yuvası ilkesi.", "Probability experiments, graphs, counting problems and the pigeonhole principle."),
+        rooms: ["olasilik", "veri", "guvercin"] },
       { id: "algoritma", color: "#B8E0D2", roof: "#2A6F62", name: t("Algoritma Evi", "House of Algorithms"),
         desc: t("Hanoi Kuleleri, akış şemaları, sıralama ağları, terazi yarışı ve örüntü algoritmaları.", "Towers of Hanoi, flowcharts, sorting networks, the balance race and pattern algorithms."),
         rooms: ["hanoi", "akis", "siralama", "terazi", "kibrit"] },
       { id: "sifre", color: "#D6D1E8", roof: "#3D3B6E", name: t("Şifre Evi", "House of Codes"),
-        desc: t("Sezar şifresi, fener sinyalleriyle ikili sayılar, frekans analizi ve sayı tabanları.", "The Caesar cipher, binary numbers with lighthouse signals, frequency analysis and number bases."),
-        rooms: ["sezar", "fener", "frekans", "taban"] }
+        desc: t("Sezar şifresi, fener sinyalleriyle ikili sayılar, frekans analizi, sayı tabanları, Polybius karesi, Maya ve Babil sayıları.", "The Caesar cipher, binary numbers with lighthouse signals, frequency analysis, number bases, the Polybius square, Maya and Babylonian numbers."),
+        rooms: ["sezar", "fener", "frekans", "taban", "polybius", "eskisayi"] }
     ]
   }
 ];

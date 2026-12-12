@@ -9,12 +9,13 @@ import { SIM5, FACTORY5 } from "./sims5.js";
 import { SIM6, FACTORY6 } from "./sims6.js";
 import { SIM7, FACTORY7 } from "./sims7.js";
 import { SIM8, FACTORY8 } from "./sims8.js";
+import { SIM9, FACTORY9 } from "./sims9.js";
 
 const INK = "#2B2140", MUTED = "#6b5f80", PAPER = "#FFF8EC";
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 
 export function makeSim(id, env) {
-  const S = k => (SIM[id] || SIM2[id] || SIM3[id] || SIM4[id] || SIM5[id] || SIM6[id] || SIM7[id] || SIM8[id])[env.lang()][k];
+  const S = k => (SIM[id] || SIM2[id] || SIM3[id] || SIM4[id] || SIM5[id] || SIM6[id] || SIM7[id] || SIM8[id] || SIM9[id])[env.lang()][k];
   const f = FACTORY[id];
   const sim = f ? f(S, env) : { draw: ui => { ui.bg(PAPER); ui.text("…", 40, 40); } };
   const color = env.color || "#6B4A9E";
@@ -601,4 +602,4 @@ const FACTORY = {
   }
 };
 
-Object.assign(FACTORY, FACTORY2, FACTORY3, FACTORY4, FACTORY5, FACTORY6, FACTORY7, FACTORY8);
+Object.assign(FACTORY, FACTORY2, FACTORY3, FACTORY4, FACTORY5, FACTORY6, FACTORY7, FACTORY8, FACTORY9);
