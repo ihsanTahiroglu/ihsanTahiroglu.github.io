@@ -11,7 +11,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { SITE, UI as STR, GUIDE, HOUSES, MAHALLELER, TOUR } from "./data.js";
 import { Panel, FONT } from "./ui.js";
 import { makeSim } from "./sims.js";
-import { sfx, unlockAudio, SFX, ambience, audioState, setAnimalDistance, setXRBoost } from "./sfx.js";
+import { sfx, unlockAudio, SFX, ambience, audioState, setAnimalDistance, setXRBoost, music, setMusicDuck } from "./sfx.js";
 import { drawArt } from "./art.js";
 import { buildAnimals, lambertize } from "./animals.js";
 
@@ -1132,6 +1132,7 @@ function stopSpeech() { if ("speechSynthesis" in window) speechSynthesis.cancel(
 function speak(text) {
   stopSpeech();
   if (!state.sound || !text) return;
+  musicDuckNow(true); // anlatım başlarken müzik hemen kısılsın
   const lg = L(), f = VOICE.files[lg], key = textKey(text);
   if (f && f.has(key)) { const a = new Audio(`assets/voice/${lg}/${key}.mp3`); VOICE.audio = a; speechStarted = false; a.onplaying = () => { speechStarted = true; speechEverWorked = true; }; a.onended = () => { if (VOICE.audio === a) VOICE.audio = null; }; a.play().catch(() => { if (VOICE.audio !== a || !state.sound) return; VOICE.audio = null; speakTTS(text, lg); }); return; }
   speakTTS(text, lg);
@@ -1205,12 +1206,13 @@ menu.setView({
     B(2, "TR / EN", () => setLang(L() === "tr" ? "en" : "tr"), { fill: "#2A9D8F" });
     B(3, state.sound ? U("soundOn") : U("soundOff"), () => toggleSound(), { active: state.sound, fill: "#2A9D8F" });
     B(4, SFX.on ? U("sfxOn") : U("sfxOff"), () => toggleSfx(), { active: SFX.on, fill: "#2A9D8F" });
-    B(5, state.tour ? U("stopTour") : U("tour"), () => { toggleMenu(false); state.tour ? stopTour() : startTour(); }, { fill: "#E76F51" });
+    B(5, state.music ? U("musicOn") : U("musicOff"), () => toggleMusic(), { active: state.music, fill: "#2A9D8F" });
     B(6, state.tour ? U("next") : U("passport"), () => { if (state.tour) { toggleMenu(false); tourNext(); } else menuMode = "passport"; }, { fill: "#E76F51" });
     B(7, U("credits"), () => { menuMode = "about"; }, { fill: "#8C7BA5" });
     B(8, confirmKey === "reset" ? U("sure") : U("newVisitor"), () => askConfirm("reset", resetVisitor), { fill: confirmKey === "reset" ? "#C0392B" : "#8C7BA5", size: 24 });
     ui.text(U("houses"), 40, 398, { size: 24, color: "#6b5f80" });
     HOUSES.forEach((h, i) => ui.button(40 + (i % 3) * 320, 432 + Math.floor(i / 3) * 84, 300, 74, tx(h.name), () => { toggleMenu(false); enterHall(h.id); }, { fill: h.roof, size: 23 }));
+    ui.button(40, 772, 300, 74, state.tour ? U("stopTour") : U("tour"), () => { toggleMenu(false); state.tour ? stopTour() : startTour(); }, { fill: "#E76F51", size: 24 });
     ui.button(360, 772, 300, 74, U("close"), () => toggleMenu(false), { fill: "#6B4A9E", size: 28 });
     ui.button(680, 772, 300, 74, confirmKey === "exit" ? U("sure") : U("exitVR"), () => askConfirm("exit", () => { const s = renderer.xr.getSession(); if (s) s.end(); }), { fill: "#C0392B", size: confirmKey === "exit" ? 22 : 26 });
     ui.text(U("vrHelp"), 40, 862, { size: 20, color: "#6b5f80", maxW: 950, maxLines: 2 });
@@ -1468,6 +1470,9 @@ renderer.setAnimationLoop((ts) => {
   animalsUpdate(dt, t); WELL.update(dt); probeQuality(dt);
   // köyde doğa sesi: evde ya da efekt kapalıyken kısılır
   if (t - ambCheck > 0.5) { ambCheck = t; const want = state.started && village.visible && SFX.on && audioState() === "running"; if (want !== ambWant) { ambWant = want; ambience(want); }
+    // fon müziği: yalnız ilk dokunuştan sonra (ses bağlamı açıkken); evde/odada ve anlatım sırasında kısılır
+    const mWant = state.started && state.music && audioState() === "running"; music(mWant);
+    if (mWant) musicDuckNow();
     if (want) { const lp = renderer.xr.isPresenting ? camera.getWorldPosition(new THREE.Vector3()) : AV.pos, dd = kind => Math.min(...PASTURES.filter(p => p.kind === kind).map(p => Math.hypot(lp.x - p.x, lp.z - p.z))); setAnimalDistance({ sheep: dd("sheep"), hen: dd("hen") }); } }
   // menü görüş alanından çıkınca önüne gelsin (VR)
   if (menu.mesh.visible && renderer.xr.isPresenting) { const cp = new THREE.Vector3(), cq = new THREE.Quaternion(); camera.getWorldPosition(cp); camera.getWorldQuaternion(cq); const f = new THREE.Vector3(0, 0, -1).applyQuaternion(cq), m = menu.mesh.position.clone().sub(cp).normalize(); const pointing = ctrls.some(s => s.hit && s.hit.object === menu.mesh); if (!pointing && Math.abs(f.y) < 0.8) { f.y = 0; m.y = 0; f.normalize(); m.normalize(); if (f.dot(m) < 0.5) placeMenu(); } }
@@ -1513,6 +1518,9 @@ function setLang(l) {
   setGuide(guideFor()); updateHUD(); buildHtmlMenu();
 }
 function toggleSfx() { SFX.on = !SFX.on; ambWant = null; store.set("sfx", SFX.on); if (SFX.on) { unlockAudio(); sfx("click"); } updateHUD(); menu.dirty = true; }
+// müzik kısma: köyde tam, salonda %25, simülatör odasında sessiz; anlatım sırasında ayrıca %40
+function musicDuckNow(talk) { const talking = talk || ("speechSynthesis" in window && speechSynthesis.speaking) || !!(VOICE.audio && !VOICE.audio.paused); setMusicDuck((state.loc.type === "room" ? 0 : village.visible ? 1 : 0.25) * (talking ? 0.4 : 1)); }
+function toggleMusic() { state.music = !state.music; store.set("music", state.music); if (state.music) unlockAudio(); updateHUD(); menu.dirty = true; }
 function toggleSound() { state.sound = !state.sound; if (state.sound) speak(state.guide); else stopSpeech(); updateHUD(); menu.dirty = true; }
 function updateHUD() {
   const crumb = $("#crumb"); if (!crumb) return;
@@ -1523,6 +1531,8 @@ function updateHUD() {
   const narrow = innerWidth < 700; // dar ekranda yalnız simge: araç çubuğu iki satırı geçmesin
   $("#bSound").textContent = (state.sound ? "🗣️" : "🤐") + (narrow ? "" : " " + (state.sound ? U("soundOn") : U("soundOff")));
   const bs = $("#bSfx"); if (bs) bs.textContent = (SFX.on ? "🔔" : "🔕") + (narrow ? "" : " " + (SFX.on ? U("sfxOn") : U("sfxOff")));
+  const bm = $("#bMusic"); if (bm) { bm.textContent = "🎵" + (narrow ? "" : " " + (state.music ? U("musicOn") : U("musicOff"))); bm.classList.toggle("off", !state.music); }
+  [["#bSound", state.sound, state.sound ? U("soundOn") : U("soundOff")], ["#bSfx", SFX.on, SFX.on ? U("sfxOn") : U("sfxOff")], ["#bMusic", state.music, state.music ? U("musicOn") : U("musicOff")]].forEach(([id, on, lab]) => { const el = $(id); if (el) { el.title = lab; el.setAttribute("aria-label", lab); el.setAttribute("aria-pressed", on ? "true" : "false"); } });
   $("#bTour").textContent = state.tour ? "■ " + U("stopTour") : "▶ " + U("tour");
   $("#tourNext").style.display = state.tour ? "" : "none";
   $("#walls").style.display = state.loc.type === "room" ? "" : "none";
@@ -1555,7 +1565,8 @@ $("#bStartTour").onclick = () => { beginFree(); setTimeout(startTour, 300); };
 const vrTap = () => { if (document.body.classList.contains("novr")) toast(U("vrHow")); else enterVR(); };
 $("#bVRintro").onclick = vrTap; $("#bVR").onclick = vrTap; $("#bigVR").onclick = vrTap; $("#bView").onclick = () => toggleFP();
 $("#bLangIntro").onclick = $("#bLang").onclick = () => setLang(L() === "tr" ? "en" : "tr");
-$("#bSound").onclick = toggleSound; $("#bSfx").onclick = toggleSfx;
+$("#bSound").onclick = toggleSound; $("#bSfx").onclick = toggleSfx; $("#bMusic").onclick = toggleMusic;
+state.music = store.get("music", true);
 SFX.on = store.get("sfx", true);
 ["pointerdown", "keydown", "touchend"].forEach(ev => addEventListener(ev, unlockAudio, { capture: true, passive: true }));
 Panel.onPress = h => sfx(h.drag ? "grab" : "click");

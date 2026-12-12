@@ -3,7 +3,7 @@
 let ctx = null, master = null, last = {}, xrBoost = false;
 const GAIN_FLAT = 0.32, GAIN_XR = 1.6, AMB_XR = 3, ANIM_XR = 0.75; // İhsan (12 Ara, iki kez): gözlükte sesler az duyuluyor. Yalnız VR oturumunda: efektler 5 kat (+14 dB), ortam (kuş, hayvan) 15 kat (+23,5 dB); sınırlayıcı bozulmayı önler
 const ramp = (p, v, d) => { const t = ctx.currentTime; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(v, t + d); };
-export function setXRBoost(on) { xrBoost = !!on; if (!ctx || !master) return; ramp(master.gain, xrBoost ? GAIN_XR : GAIN_FLAT, 0.4); if (amb && ambOn) { ramp(amb.bus.gain, xrBoost ? AMB_XR : 1, 0.4); ramp(amb.anim.gain, xrBoost ? ANIM_XR : 1, 0.4); } }
+export function setXRBoost(on) { xrBoost = !!on; if (!ctx || !master) return; ramp(master.gain, xrBoost ? GAIN_XR : GAIN_FLAT, 0.4); if (amb && ambOn) { ramp(amb.bus.gain, xrBoost ? AMB_XR : 1, 0.4); ramp(amb.anim.gain, xrBoost ? ANIM_XR : 1, 0.4); } if (MUS.on && MUS.bus) ramp(MUS.bus.gain, musicTarget(), 0.4); }
 export const SFX = { on: true };
 
 export function unlockAudio() {
@@ -122,3 +122,36 @@ export function ambience(on) {
   amb.anim.gain.cancelScheduledValues(t); amb.anim.gain.setValueAtTime(amb.anim.gain.value, t); amb.anim.gain.linearRampToValueAtTime(on ? (xrBoost ? ANIM_XR : 1) : 0, t + (on ? 2.5 : 0.8));
   clearInterval(ambTimer); if (on) ambTimer = setInterval(tickAmb, 2600);
 }
+
+// ───── Fon müziği (İhsan, 12 Ara): ElevenLabs ile üretilmiş 60 sn'lik sakin köy ezgisi (assets/sfx/music.mp3) ─────
+// Kesintisiz döngü: her tur bitmeden 2,5 sn önce yenisi başlar, ikisi yumuşakça geçişir. Hayvanların ve anlatımın çok altında çalar;
+// evde/odada ve anlatım sırasında kısılır. İlk dokunuştan önce başlamaz (ctx ancak dokunuşla açılır).
+const MUS = { buf: null, loading: false, bus: null, on: false, duck: 1, next: 0, timer: null };
+const MUS_BASE = 0.3, MUS_XR = 0.3, MUS_XF = 2.5; // VR'da ana ses 5 kat: müzik ayrıca 0,3 ile çarpılır, hayvanların altında kalsın
+const XF_IN = new Float32Array(32).map((_, i) => Math.sin((i / 31) * Math.PI / 2)), XF_OUT = XF_IN.slice().reverse(); // eşit güçte geçiş
+function loadMusic() {
+  if (MUS.loading || MUS.buf || !ctx) return; MUS.loading = true;
+  fetch("assets/sfx/music.mp3").then(r => (r.ok ? r.arrayBuffer() : null)).then(b => b && new Promise((res, rej) => ctx.decodeAudioData(b, res, rej)))
+    .then(buf => { MUS.loading = false; if (!buf) return; const ch = buf.getChannelData(0); let i = 0; while (i < ch.length && Math.abs(ch[i]) < 1e-4) i++; MUS.buf = buf; MUS.off = i / buf.sampleRate; if (MUS.on) scheduleMusic(); })
+    .catch(() => { MUS.loading = false; });
+}
+function musicPiece(at) {
+  const s = ctx.createBufferSource(), g = ctx.createGain(), len = MUS.buf.duration - MUS.off;
+  s.buffer = MUS.buf; s.connect(g); g.connect(MUS.bus);
+  g.gain.value = 0; g.gain.setValueCurveAtTime(XF_IN, at, MUS_XF); g.gain.setValueCurveAtTime(XF_OUT, at + len - MUS_XF, MUS_XF);
+  s.start(at, MUS.off); s.stop(at + len + 0.05);
+  return at + len - MUS_XF;
+}
+function scheduleMusic() {
+  clearTimeout(MUS.timer); if (!MUS.on || !MUS.buf) return;
+  if (!MUS.next || MUS.next < ctx.currentTime) MUS.next = ctx.currentTime + 0.1;
+  while (MUS.next < ctx.currentTime + MUS.buf.duration) MUS.next = musicPiece(MUS.next); // bir tam tur hep önden planlı: arka planda yavaşlayan zamanlayıcılar boşluk bırakmasın
+  MUS.timer = setTimeout(scheduleMusic, 4000);
+}
+function musicTarget() { return MUS.on ? MUS_BASE * MUS.duck * (xrBoost ? MUS_XR : 1) : 0; }
+export function music(on) {
+  on = !!on; if (!ctx || on === MUS.on) return; MUS.on = on;
+  if (on) { MUS.bus = ctx.createGain(); MUS.bus.gain.value = 0; MUS.bus.connect(master); MUS.next = 0; ramp(MUS.bus.gain, musicTarget(), 3); loadMusic(); scheduleMusic(); }
+  else if (MUS.bus) { clearTimeout(MUS.timer); const old = MUS.bus; ramp(old.gain, 0, 1); setTimeout(() => { try { old.disconnect(); } catch (e) { } }, 1300); MUS.bus = null; } // eski kanal susar; hızlı aç-kapa çift çalmaz
+}
+export function setMusicDuck(d) { if (!ctx || Math.abs(d - MUS.duck) < 0.01) return; MUS.duck = d; if (MUS.on && MUS.bus) ramp(MUS.bus.gain, musicTarget(), 0.8); }
