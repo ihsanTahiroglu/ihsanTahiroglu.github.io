@@ -1,8 +1,9 @@
 // Etkileşim sesleri: dosya yok, hepsi WebAudio ile üretilir (VR'da da çalışır).
 // Tarayıcılar sesi ancak bir dokunuş/tıklamadan sonra açar; unlockAudio() her kullanıcı hareketinde ve VR'a girişte çağrılır.
 let ctx = null, master = null, last = {}, xrBoost = false;
-const GAIN_FLAT = 0.32, GAIN_XR = 0.8; // İhsan (12 Ara): gözlükte sesler az duyuluyordu; yalnız VR oturumunda yaklaşık 2,5 kat (+8 dB)
-export function setXRBoost(on) { xrBoost = !!on; if (!ctx || !master) return; const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(xrBoost ? GAIN_XR : GAIN_FLAT, t + 0.4); }
+const GAIN_FLAT = 0.32, GAIN_XR = 1.6, AMB_XR = 3; // İhsan (12 Ara, iki kez): gözlükte sesler az duyuluyor. Yalnız VR oturumunda: efektler 5 kat (+14 dB), ortam (kuş, hayvan) 15 kat (+23,5 dB); sınırlayıcı bozulmayı önler
+const ramp = (p, v, d) => { const t = ctx.currentTime; p.cancelScheduledValues(t); p.setValueAtTime(p.value, t); p.linearRampToValueAtTime(v, t + d); };
+export function setXRBoost(on) { xrBoost = !!on; if (!ctx || !master) return; ramp(master.gain, xrBoost ? GAIN_XR : GAIN_FLAT, 0.4); if (amb && ambOn) ramp(amb.bus.gain, xrBoost ? AMB_XR : 1, 0.4); }
 export const SFX = { on: true };
 
 export function unlockAudio() {
@@ -11,7 +12,7 @@ export function unlockAudio() {
       const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
       ctx = new A(); master = ctx.createGain(); master.gain.value = xrBoost ? GAIN_XR : GAIN_FLAT;
       // sınırlayıcı: VR'da ses yükseltilince tepe noktaları bozulmasın (kırpılma olmasın)
-      const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -6; lim.knee.value = 3; lim.ratio.value = 20; lim.attack.value = 0.003; lim.release.value = 0.2;
+      const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 2; lim.ratio.value = 20; lim.attack.value = 0.003; lim.release.value = 0.2;
       master.connect(lim); lim.connect(ctx.destination);
     }
     if (ctx.state !== "running") ctx.resume();
@@ -112,6 +113,6 @@ export function ambience(on) {
   if (on) loadAnimals();
   if (!amb) return;
   ambOn = on; const t = ctx.currentTime;
-  amb.bus.gain.cancelScheduledValues(t); amb.bus.gain.setValueAtTime(amb.bus.gain.value, t); amb.bus.gain.linearRampToValueAtTime(on ? 1 : 0, t + (on ? 2.5 : 0.8));
+  amb.bus.gain.cancelScheduledValues(t); amb.bus.gain.setValueAtTime(amb.bus.gain.value, t); amb.bus.gain.linearRampToValueAtTime(on ? (xrBoost ? AMB_XR : 1) : 0, t + (on ? 2.5 : 0.8));
   clearInterval(ambTimer); if (on) ambTimer = setInterval(tickAmb, 2600);
 }
