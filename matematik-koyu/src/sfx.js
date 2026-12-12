@@ -1,13 +1,18 @@
 // Etkileşim sesleri: dosya yok, hepsi WebAudio ile üretilir (VR'da da çalışır).
 // Tarayıcılar sesi ancak bir dokunuş/tıklamadan sonra açar; unlockAudio() her kullanıcı hareketinde ve VR'a girişte çağrılır.
-let ctx = null, master = null, last = {};
+let ctx = null, master = null, last = {}, xrBoost = false;
+const GAIN_FLAT = 0.32, GAIN_XR = 0.8; // İhsan (12 Ara): gözlükte sesler az duyuluyordu; yalnız VR oturumunda yaklaşık 2,5 kat (+8 dB)
+export function setXRBoost(on) { xrBoost = !!on; if (!ctx || !master) return; const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(xrBoost ? GAIN_XR : GAIN_FLAT, t + 0.4); }
 export const SFX = { on: true };
 
 export function unlockAudio() {
   try {
     if (!ctx) {
       const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
-      ctx = new A(); master = ctx.createGain(); master.gain.value = 0.32; master.connect(ctx.destination);
+      ctx = new A(); master = ctx.createGain(); master.gain.value = xrBoost ? GAIN_XR : GAIN_FLAT;
+      // sınırlayıcı: VR'da ses yükseltilince tepe noktaları bozulmasın (kırpılma olmasın)
+      const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -6; lim.knee.value = 3; lim.ratio.value = 20; lim.attack.value = 0.003; lim.release.value = 0.2;
+      master.connect(lim); lim.connect(ctx.destination);
     }
     if (ctx.state !== "running") ctx.resume();
   } catch (e) { /* ses yoksa sessiz devam */ }
@@ -93,9 +98,9 @@ function animal(kind) {
 function tickAmb() {
   if (!ambOn || !ctx || ctx.state !== "running") return;
   if (Math.random() < 0.6) bird();
-  const now = ctx.currentTime; if (!nextAnimal) nextAnimal = now + 5 + Math.random() * 7;
-  if (now >= nextAnimal) { // ortalama 20 saniyede bir hayvan sesi (İhsan: biraz daha sık); horoz en çok 3 dakikada bir
-    nextAnimal = now + 14 + Math.random() * 14; const r = Math.random();
+  const now = ctx.currentTime; if (!nextAnimal) nextAnimal = now + 4 + Math.random() * 4;
+  if (now >= nextAnimal) { // ortalama 13 saniyede bir hayvan sesi (İhsan 12 Ara: daha sık); horoz en çok 3 dakikada bir
+    nextAnimal = now + 9 + Math.random() * 8; const r = Math.random();
     if (r < 0.15 && now - lastRooster > 180) { lastRooster = now; animal("rooster"); } else { const k = r < 0.6 ? "sheep" : "hen", o = k === "sheep" ? "hen" : "sheep"; if (!animal(k)) animal(o); } // seçilen uzaktaysa diğeri
   }
 }

@@ -11,7 +11,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { SITE, UI as STR, GUIDE, HOUSES, MAHALLELER, TOUR } from "./data.js";
 import { Panel, FONT } from "./ui.js";
 import { makeSim } from "./sims.js";
-import { sfx, unlockAudio, SFX, ambience, audioState, setAnimalDistance } from "./sfx.js";
+import { sfx, unlockAudio, SFX, ambience, audioState, setAnimalDistance, setXRBoost } from "./sfx.js";
 import { drawArt } from "./art.js";
 import { buildAnimals, lambertize } from "./animals.js";
 
@@ -1139,7 +1139,7 @@ function speak(text) {
 function speakTTS(text, lg) {
   if (!("speechSynthesis" in window)) return;
   const parts = speakable(text, lg).replace(/([.!?:])\s+/g, "$1\n").split("\n").filter(Boolean), v = pickVoice(lg); speechStarted = false;
-  VOICE.q = parts.map(p => { const u = new SpeechSynthesisUtterance(p.trim()); u.lang = lg === "tr" ? "tr-TR" : "en-US"; if (v) u.voice = v; u.rate = lg === "tr" ? 0.93 : 1; u.pitch = 1; u.onstart = () => { speechStarted = true; speechEverWorked = true; }; u.onerror = e => { if (e.error !== "interrupted" && e.error !== "canceled" && !speechStarted && v && VOICE.bad !== v) { VOICE.bad = v; VOICE.best = {}; speakTTS(text, lg); } }; return u; });
+  VOICE.q = parts.map(p => { const u = new SpeechSynthesisUtterance(p.trim()); u.lang = lg === "tr" ? "tr-TR" : "en-US"; if (v) u.voice = v; u.rate = lg === "tr" ? 0.93 : 1; u.pitch = 1; u.volume = 1; u.onstart = () => { speechStarted = true; speechEverWorked = true; }; u.onerror = e => { if (e.error !== "interrupted" && e.error !== "canceled" && !speechStarted && v && VOICE.bad !== v) { VOICE.bad = v; VOICE.best = {}; speakTTS(text, lg); } }; return u; });
   const gen = ++VOICE.gen; setTimeout(() => { if (gen !== VOICE.gen) return; VOICE.q.forEach(u => speechSynthesis.speak(u)); try { speechSynthesis.resume(); } catch (e) { } }, 60); // cancel() hemen ardından konuşma bazı tarayıcılarda düşüyor
   // bazı tarayıcılar (VR dahil) uzun konuşmayı askıya alır: konuşma sürerken düzenli olarak devam ettir
   speakKeep = setInterval(() => { if (!speechSynthesis.speaking) { clearInterval(speakKeep); return; } try { speechSynthesis.resume(); } catch (e) { } }, 4000);
@@ -1394,7 +1394,7 @@ function xrInput(dt) {
 let flatSave = null;
 renderer.xr.addEventListener("sessionstart", () => {
   applyQuality();
-  unlockAudio(); if ("speechSynthesis" in window) { try { speechSynthesis.resume(); } catch (e) { } }
+  unlockAudio(); setXRBoost(true); if ("speechSynthesis" in window) { try { speechSynthesis.resume(); } catch (e) { } }
   if (!store.get("vrVoiceSet", false)) { state.sound = true; store.set("vrVoiceSet", true); } // gözlükte ilk girişte anlatım açık başlar
   setTimeout(() => { unlockAudio(); if (state.sound && "speechSynthesis" in window && !speechStarted) { if (!speechSynthesis.speaking && !speechSynthesis.pending) speak(state.guide); speechRetry = true; } }, 2500);
   avatar.visible = false; walkMarker.visible = false; AV.keys.clear(); AV.goal = null; AV.onArrive = null;
@@ -1406,7 +1406,7 @@ renderer.xr.addEventListener("sessionstart", () => {
   setGuide(tx(GUIDE.intro) + " " + U("vrHelp"));
 });
 renderer.xr.addEventListener("sessionend", () => {
-  applyQuality();
+  applyQuality(); setXRBoost(false);
   ctrls.forEach(c => { c.grab = null; c.panel = null; });
   if (state.loc.type === "village") { const wp = new THREE.Vector3(), q = new THREE.Quaternion(); camera.getWorldPosition(wp); camera.getWorldQuaternion(q); const f = new THREE.Vector3(0, 0, -1).applyQuaternion(q); placeAvatar(wp, Math.atan2(f.x, f.z)); }
   dolly.position.set(0, 0, 0); dolly.rotation.set(0, 0, 0); menu.mesh.visible = false; marker.visible = false;
