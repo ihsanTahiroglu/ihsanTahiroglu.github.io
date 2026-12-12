@@ -11,7 +11,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { SITE, UI as STR, GUIDE, HOUSES, MAHALLELER, TOUR } from "./data.js";
 import { Panel, FONT } from "./ui.js";
 import { makeSim } from "./sims.js";
-import { sfx, unlockAudio, SFX, ambience, audioState, setAnimalDistance, setXRBoost, music, setMusicDuck } from "./sfx.js";
+import { sfx, unlockAudio, SFX, ambience, audioState, setAnimalDistance, setXRBoost, music, setMusicDuck, musicInfo } from "./sfx.js";
 import { drawArt } from "./art.js";
 import { buildAnimals, lambertize } from "./animals.js";
 
@@ -1592,7 +1592,7 @@ if (navigator.xr) navigator.xr.isSessionSupported("immersive-vr").then(ok => { i
 // Başlangıç kamerası (giriş ekranının arkasında köy görünür)
 camera.position.set(-30, 30, 70); controls.target.set(0, 2, 0); state.wall = "front"; setOrbitVillage(); onResize();
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { setLang(state.lang); });
-window.MK = {
+window.MK = { _music: musicInfo,
   _shot(p, t) { const c = camera.clone(); c.position.set(...p); c.lookAt(...t); c.updateMatrixWorld(); renderer.render(scene, c); return renderer.domElement.toDataURL('image/png'); },
   _gaze(o, tgt, secs) { const st = ctrls[0]; const saved = st.src; st.src = { targetRayMode: 'gaze', handedness: 'none', gamepad: null }; st.c.position.copy(o); st.c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, -1), tgt.clone().sub(o).normalize()); st.c.updateMatrix(); st.c.updateMatrixWorld(true); for (let t = 0; t < secs; t += 0.05) xrInput(0.05); st.src = saved; return { loc: state.loc, fired: st.fired, dk: st.dk, hit: st.hit && (st.hit.object.name || st.hit.object.type), d: st.hit && st.hit.distance }; },
   _dk(o, tgt) { const r = new THREE.Raycaster(o, tgt.clone().sub(o).normalize()); const h = pick(r); if (!h) return 'nohit'; const P = h.object.userData.panel; return { key: dwellKey(h), uv: h.uv, xy: P && P.toXY(h.uv), n: P && P.hits.length }; },

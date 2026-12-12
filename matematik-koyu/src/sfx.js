@@ -127,11 +127,11 @@ export function ambience(on) {
 // Kesintisiz döngü: her tur bitmeden 2,5 sn önce yenisi başlar, ikisi yumuşakça geçişir. Hayvanların ve anlatımın çok altında çalar;
 // evde/odada ve anlatım sırasında kısılır. İlk dokunuştan önce başlamaz (ctx ancak dokunuşla açılır).
 const MUS = { buf: null, loading: false, bus: null, on: false, duck: 1, next: 0, timer: null };
-const MUS_BASE = 0.3, MUS_XR = 0.3, MUS_XF = 2.5; // VR'da ana ses 5 kat: müzik ayrıca 0,3 ile çarpılır, hayvanların altında kalsın
+const MUS_BASE = 1.0, MUS_XR = 0.3, MUS_XF = 2.5; // İhsan (12 Ara): ilk düzeyde (yaklaşık −35 dBFS) hiç duyulmadı. Şimdi telefon/bilgisayarda yaklaşık −27,5, VR'da −24 dBFS; VR'da ana ses 5 kat olduğu için müzik ayrıca 0,3 ile çarpılır
 const XF_IN = new Float32Array(32).map((_, i) => Math.sin((i / 31) * Math.PI / 2)), XF_OUT = XF_IN.slice().reverse(); // eşit güçte geçiş
 function loadMusic() {
   if (MUS.loading || MUS.buf || !ctx) return; MUS.loading = true;
-  fetch("assets/sfx/music.mp3").then(r => (r.ok ? r.arrayBuffer() : null)).then(b => b && new Promise((res, rej) => ctx.decodeAudioData(b, res, rej)))
+  fetch("assets/sfx/music.mp3?v=2").then(r => (r.ok ? r.arrayBuffer() : null)).then(b => b && new Promise((res, rej) => ctx.decodeAudioData(b, res, rej)))
     .then(buf => { MUS.loading = false; if (!buf) return; const ch = buf.getChannelData(0); let i = 0; while (i < ch.length && Math.abs(ch[i]) < 1e-4) i++; MUS.buf = buf; MUS.off = i / buf.sampleRate; if (MUS.on) scheduleMusic(); })
     .catch(() => { MUS.loading = false; });
 }
@@ -155,3 +155,4 @@ export function music(on) {
   else if (MUS.bus) { clearTimeout(MUS.timer); const old = MUS.bus; ramp(old.gain, 0, 1); setTimeout(() => { try { old.disconnect(); } catch (e) { } }, 1300); MUS.bus = null; } // eski kanal susar; hızlı aç-kapa çift çalmaz
 }
 export function setMusicDuck(d) { if (!ctx || Math.abs(d - MUS.duck) < 0.01) return; MUS.duck = d; if (MUS.on && MUS.bus) ramp(MUS.bus.gain, musicTarget(), 0.8); }
+export const musicInfo = () => ({ on: MUS.on, loaded: !!MUS.buf, gain: MUS.bus ? +MUS.bus.gain.value.toFixed(3) : 0, duck: MUS.duck, ctx: ctx ? ctx.state : "none", master: master ? +master.gain.value.toFixed(3) : 0 });
