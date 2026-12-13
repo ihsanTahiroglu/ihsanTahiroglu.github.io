@@ -192,12 +192,17 @@ function flushBuckets(parent) {
 }
 // hazır modeller (bank, sandalye, koltuk; künye README ve CREDITS'te): bir kez yüklenir, her yere kopyalanır; yüklenemezse el yapımı hali çizilir
 const propLd = new GLTFLoader(); propLd.setMeshoptDecoder(MeshoptDecoder);
-function propModel(url, parent, places, o, fallback) {
-  propLd.loadAsync(url).then(g => {
+function propTemplate(url, o) {
+  return propLd.loadAsync(url).then(g => {
     const m = g.scene, T = new THREE.Group(); T.add(m); m.rotation.y = o.ry || 0; T.updateMatrixWorld(true);
     let bb = new THREE.Box3().setFromObject(m); const sz = bb.getSize(new THREE.Vector3()); m.scale.multiplyScalar(o.h ? o.h / sz.y : o.len / sz.x); T.updateMatrixWorld(true);
     bb = new THREE.Box3().setFromObject(m); const c = bb.getCenter(new THREE.Vector3()); m.position.set(-c.x, -bb.min.y + (o.y || 0), -c.z); T.updateMatrixWorld(true);
     m.traverse(x => { if (!x.isMesh) return; const q = x.material; x.material = new THREE.MeshLambertMaterial({ map: q.map || null, color: q.color ? q.color.clone() : 0xffffff, transparent: q.transparent, alphaTest: q.alphaTest, side: q.side }); x.castShadow = x.receiveShadow = true; }); // köyün geri kalanı gibi Lambert
+    return T;
+  });
+}
+function propModel(url, parent, places, o, fallback) {
+  propTemplate(url, o).then(T => {
     places.forEach(M => { const k = T.clone(); k.name = url; M.decompose(k.position, k.quaternion, k.scale); k.updateMatrixWorld(true); k.traverse(x => (x.matrixAutoUpdate = false)); parent.add(k); });
   }, e => { console.warn("prop yüklenemedi", url, e && e.message); places.forEach(fallback); flushBuckets(parent); }); // yalnız yükleme hatasında el yapımı (yarım kopya + el yapımı üst üste binmesin)
 }
@@ -814,9 +819,9 @@ const doorsG = new THREE.Group(); interior.add(doorsG);
 }
 // Ev içi: köşelerde mobilya (duvarlardaki panel ve kapılar ile ortadaki gezinme alanı boş kalır)
 // evin konusuna göre duvar tabloları (art.js); dokular ilk kullanımda üretilir
-const ART_CACHE = {}; let picA = null, picB = null;
+const ART_CACHE = {}; let picA = null, picB = null, plantHid = null, showPlants = () => {};
 function artTex(hid, which) { const k = hid + which; if (!ART_CACHE[k]) ART_CACHE[k] = textTex(384, which === "A" ? 480 : 300, (c, w, h) => drawArt(hid, which, c, w, h, FONT)).tex; return ART_CACHE[k]; }
-function setHouseArt(hid) { if (!picA) return; picA.material.map = artTex(hid, "A"); picB.material.map = artTex(hid, "B"); picA.material.needsUpdate = picB.material.needsUpdate = true; }
+function setHouseArt(hid) { plantHid = hid; showPlants(); if (!picA) return; picA.material.map = artTex(hid, "A"); picB.material.map = artTex(hid, "B"); picA.material.needsUpdate = picB.material.needsUpdate = true; }
 {
   const cozy = new THREE.Group(); interior.add(cozy);
   const T = (x, z, ry = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry), ONE);
@@ -831,7 +836,6 @@ function setHouseArt(hid) { if (!picA) return; picA.material.map = artTex(hid, "
   // yuvarlak masa ve iki sandalye
   { const B = T(-3.0, 3.6);
     put("wood", new THREE.CylinderGeometry(0.48, 0.48, 0.05, 24), LW, B, 0, 0.74, 0, 0, 0, 0, 1.2); put("wood", new THREE.CylinderGeometry(0.06, 0.08, 0.7, 10), DW, B, 0, 0.37, 0); put("wood", new THREE.CylinderGeometry(0.3, 0.32, 0.04, 16), DW, B, 0, 0.02, 0);
-    put("trim", new THREE.CylinderGeometry(0.1, 0.07, 0.12, 12), "#f2ede4", B, 0.12, 0.83, -0.05); put("trim", new THREE.SphereGeometry(0.07, 10, 8), "#5c9a4a", B, 0.12, 0.93, -0.05);
     const CH = [[0, -0.66, 0], [0.66, 0.08, -Math.PI / 2]].map(([cx, cz, r]) => new THREE.Matrix4().compose(new THREE.Vector3(cx, 0, cz), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r), ONE).premultiply(B));
     const handChair = C => { put("wood", box(0.42, 0.05, 0.42), LW, C, 0, 0.46, 0, 0, 0, 0, 1.2); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([u, v]) => put("wood", box(0.04, 0.46, 0.04), DW, C, u * 0.18, 0.23, v * 0.18));
       put("wood", box(0.42, 0.5, 0.04), LW, C, 0, 0.73, -0.2, 0, 0, 0, 1.2); put("trim", box(0.36, 0.04, 0.36), "#b5473a", C, 0, 0.5, 0.01); };
@@ -850,7 +854,20 @@ function setHouseArt(hid) { if (!picA) return; picA.material.map = artTex(hid, "
   // saksı bitkileri (ön köşeler)
   const plant = (x, z, h, seed) => { const B = T(x, z), R = rng(seed); put("trim", new THREE.CylinderGeometry(0.22, 0.16, 0.38, 14), "#b5623d", B, 0, 0.19, 0); put("trim", new THREE.CylinderGeometry(0.2, 0.2, 0.02, 14), "#4a3526", B, 0, 0.37, 0);
     for (let k = 0; k < 22; k++) { const a = R() * 6.283, up = 0.35 + R() * 0.9, g = FLORA.leaf.clone().scale(2.4, 2.4 + R() * 1.6, 2.4); g.rotateX(-0.25 - R() * 0.9); g.rotateY(a); put("flora", g, R() < 0.5 ? "#3f7d32" : "#5b9e45", B, Math.cos(a) * 0.05, 0.35 + up * (h - 0.4) * 0.6, Math.sin(a) * 0.05); } };
+  // saksı çiçekleri: kullanıcının 5 modeli; her evde farklı üçlü (iki köşe + masa), odalarda da o evin çiçekleri. Hepsi yüklenene dek el yapımı saksılar görünür
+  flushBuckets(cozy); const handPlants = new THREE.Group(); cozy.add(handPlants);
   plant(4.3, -4.35, 1.5, 11); plant(-4.4, -4.4, 1.1, 12);
+  { const B = T(-3.0, 3.6); put("trim", new THREE.CylinderGeometry(0.1, 0.07, 0.12, 12), "#f2ede4", B, 0.12, 0.83, -0.05); put("trim", new THREE.SphereGeometry(0.07, 10, 8), "#5c9a4a", B, 0.12, 0.93, -0.05); }
+  flushBuckets(handPlants);
+  const PN = ["armeria", "purple", "flower", "pot", "vase"], PH = { armeria: [1.0, 0.42], purple: [1.1, 0.45], flower: [1.4, 0.5], pot: [0.75, 0.36], vase: [1.15, 0.5] }; // [yerde, masada] boy (m)
+  const PSLOT = [[4.3, 0, -4.35, 0], [-4.4, 0, -4.4, 0], [-2.88, 0.765, 3.55, 1]], PSET = PSLOT.map(() => []), PCOMB = []; // 5 modelden 10 farklı üçlü: 11 evde yalnız bir tekrar
+  for (let a = 0; a < 5; a++) for (let b = a + 1; b < 5; b++) for (let c = b + 1; c < 5; c++) PCOMB.push([a, b, c]); let pOK = 0, pFail = false;
+  showPlants = () => { const hi = Math.max(0, HOUSES.findIndex(x => x.id === plantHid)), ready = pOK === PN.length && !pFail; handPlants.visible = !ready;
+    const trio = PCOMB[hi % PCOMB.length]; PSET.forEach((set, si) => set.forEach((k, mi) => (k.visible = ready && mi === trio[(si + hi) % 3]))); };
+  PN.forEach((n, mi) => propTemplate(`assets/models/plant_${n}.glb`, { h: 1 }).then(Tp => {
+    PSLOT.forEach(([x, y, z, kind], si) => { const k = Tp.clone(); k.name = "plant_" + n; k.scale.setScalar(PH[n][kind]); k.position.set(x, y, z); k.rotation.y = mi * 1.3 + si * 2.1; k.visible = false; k.updateMatrix(); k.traverse(x => (x.matrixAutoUpdate = false)); cozy.add(k); PSET[si][mi] = k; });
+    pOK++; showPlants();
+  }, e => { console.warn("saksı yüklenemedi", n, e && e.message); pFail = true; showPlants(); }));
   // halı
   const rugT = textTex(512, 360, (c, w, h) => { c.fillStyle = "#8e3b46"; rr(c, 0, 0, w, h, 30); c.fill(); c.strokeStyle = "#e8c07d"; c.lineWidth = 10; rr(c, 22, 22, w - 44, h - 44, 22); c.stroke(); c.lineWidth = 4; rr(c, 44, 44, w - 88, h - 88, 16); c.stroke(); c.fillStyle = "#2f5d8a"; for (let i = 0; i < 6; i++) { const x = 100 + i * 62; c.beginPath(); c.moveTo(x, h / 2 - 34); c.lineTo(x + 26, h / 2); c.lineTo(x, h / 2 + 34); c.lineTo(x - 26, h / 2); c.closePath(); c.fill(); } c.fillStyle = "#e8c07d"; for (let i = 0; i < 6; i++) { c.beginPath(); c.arc(100 + i * 62, h / 2, 7, 0, 7); c.fill(); } });
   const rug = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 2.95).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: rugT.tex, transparent: true })); rug.position.set(0, 0.012, 1.0); cozy.add(rug);

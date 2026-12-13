@@ -11,6 +11,12 @@ bench.glb     "Park Bench" — selfie 3D scan — https://sketchfab.com/3d-model
 chair.glb     "Furniture Chair" — Indira Trianisa — https://sketchfab.com/3d-models/furniture-chair-8880dca1478c432e8d31eeef62cc666a
 armchair.glb  "Soviet Chair" — SuperMopsek — https://sketchfab.com/3d-models/soviet-chair-ead3b6ebf8e3448488a61319d8785666
   (bench ve armchair: dokular 1024 px JPEG'e küçültüldü; armchair'de yalnız renk dokusu bırakıldı)
+plant_armeria.glb "Flower - Armeria maritima" — BrushDip — https://sketchfab.com/3d-models/flower-armeria-maritima-19778fa549cd4f21a7e5cdf036859beb
+plant_purple.glb  "Low Poly Purple Flowers" — Anna Obradow — https://sketchfab.com/3d-models/low-poly-purple-flowers-fa217fe0c7614f73aa9f4bc59685df73
+plant_flower.glb  "Flower" — KJ — https://sketchfab.com/3d-models/flower-4ae706aa53c043fa8261ebf40f580303
+plant_pot.glb     "Flower in a pot" — Dmitriy Nikonov — https://sketchfab.com/3d-models/flower-in-a-pot-ff5c136753214751904c65a92056ce02
+plant_vase.glb    "Flowers In Pink Vase" — Ren Viro Store — https://sketchfab.com/3d-models/flowers-in-pink-vase-bc524d74402c4977be4ad4c5fa50e322
+  (saksı çiçekleri: üçgen sayısı gltf-transform ile azaltıldı, dokular 512 px, yalnız renk dokusu; armeria'da saydamlık MASK yapıldı)
 
 avatar_anims.json: Mixamo (Adobe) Idle, Walking, Slow Run hareketleri; avatarın iskeletine uyarlandı.
 

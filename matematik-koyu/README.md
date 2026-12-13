@@ -35,7 +35,7 @@ Tasarım: **İhsan Tahiroğlu**
 - Doğa sesi yalnız köyde çalar, bir eve girince kısılır.
 
 ## 3B modeller ve lisanslar
-Köydeki hazır modellerin tümü Sketchfab'den, **CC BY 4.0** lisansıyla (https://creativecommons.org/licenses/by/4.0/) alındı. Modeller küçültüldü, dokuları WebP'ye çevrildi ve meshopt ile sıkıştırıldı (`assets/models/`); bank ve koltuk modellerinde dokular 1024 px JPEG'e küçültüldü. Değişiklik: avatarın durma, yürüme ve yavaş koşu hareketleri Mixamo'dan alınıp avatarın iskeletine uyarlandı (`avatar_anims.json`); horoz, tavuk modelinin büyütülüp renklendirilmiş hâlidir. Künyeler `assets/models/CREDITS.txt` dosyasında da var; uygulama ekranında isim gösterilmez.
+Köydeki hazır modellerin tümü Sketchfab'den, **CC BY 4.0** lisansıyla (https://creativecommons.org/licenses/by/4.0/) alındı. Modeller küçültüldü, dokuları WebP'ye çevrildi ve meshopt ile sıkıştırıldı (`assets/models/`); bank ve koltuk modellerinde dokular 1024 px JPEG'e küçültüldü; saksı çiçeklerinin üçgen sayısı gltf-transform ile azaltıldı, dokuları 512 px'e küçültüldü ve yalnız renk dokusu bırakıldı. Değişiklik: avatarın durma, yürüme ve yavaş koşu hareketleri Mixamo'dan alınıp avatarın iskeletine uyarlandı (`avatar_anims.json`); horoz, tavuk modelinin büyütülüp renklendirilmiş hâlidir. Künyeler `assets/models/CREDITS.txt` dosyasında da var; uygulama ekranında isim gösterilmez.
 
 | Dosya | Model | Yazar | Kaynak |
 |---|---|---|---|
@@ -47,6 +47,11 @@ Köydeki hazır modellerin tümü Sketchfab'den, **CC BY 4.0** lisansıyla (http
 | `bench.glb` | Park Bench | selfie 3D scan | https://sketchfab.com/3d-models/park-bench-a94e6192075548b68af878e57db2ed38 |
 | `chair.glb` | Furniture Chair | Indira Trianisa | https://sketchfab.com/3d-models/furniture-chair-8880dca1478c432e8d31eeef62cc666a |
 | `armchair.glb` | Soviet Chair | SuperMopsek | https://sketchfab.com/3d-models/soviet-chair-ead3b6ebf8e3448488a61319d8785666 |
+| `plant_armeria.glb` | Flower - Armeria maritima | BrushDip | https://sketchfab.com/3d-models/flower-armeria-maritima-19778fa549cd4f21a7e5cdf036859beb |
+| `plant_purple.glb` | Low Poly Purple Flowers | Anna Obradow | https://sketchfab.com/3d-models/low-poly-purple-flowers-fa217fe0c7614f73aa9f4bc59685df73 |
+| `plant_flower.glb` | Flower | KJ | https://sketchfab.com/3d-models/flower-4ae706aa53c043fa8261ebf40f580303 |
+| `plant_pot.glb` | Flower in a pot | Dmitriy Nikonov | https://sketchfab.com/3d-models/flower-in-a-pot-ff5c136753214751904c65a92056ce02 |
+| `plant_vase.glb` | Flowers In Pink Vase | Ren Viro Store | https://sketchfab.com/3d-models/flowers-in-pink-vase-bc524d74402c4977be4ad4c5fa50e322 |
 
 Modeller yüklenemezse (ör. çevrimdışı) köy, kodla çizilmiş basit hayvanları, avatarı, bankları ve ev mobilyalarını kullanır.
 
