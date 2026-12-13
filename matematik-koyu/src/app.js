@@ -57,13 +57,16 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 { const S = sun.shadow, c = S.camera; S.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 1024 : 2048); c.left = c.bottom = -44; c.right = c.top = 44; c.near = 1; c.far = 170; S.bias = -0.0004; S.normalBias = 0.05; c.updateProjectionMatrix(); }
 const QUAL = { hq: true, auto: true, hqOnly: [], lqOnly: [] };
 function applyQuality(inside = state.loc.type !== "village") {
-  const hq = QUAL.hq && !renderer.xr.isPresenting && !inside;
+  // İhsan (13 Ara): VR'da bilgisayardakinin aynısı görünsün: gölge, sık çimen, ışık ve modeller VR'da da tam kalitede
+  const xr = renderer.xr.isPresenting, hq = (QUAL.hq || xr) && !inside;
+  const ms = xr || !MOBILE ? 2048 : 1024; if (sun.shadow.mapSize.x !== ms) sun.shadow.mapSize.set(ms, ms);
+  renderer.shadowMap.autoUpdate = !xr; renderer.shadowMap.needsUpdate = true; // VR'da gölge haritası iki karede bir güncellenir (güneş sabit; görüntü aynı, Quest daha rahat)
   sun.castShadow = hq; MATS.shadow.visible = !hq; QUAL.hqOnly.forEach(o => (o.visible = hq)); QUAL.lqOnly.forEach(o => (o.visible = !hq));
   if (inside) { hemi.intensity = 1.6; sun.intensity = 1.6; sun.color.set("#fff3dd"); hemi.color.set("#ffffff"); }
   else if (hq) { hemi.intensity = 0.82; sun.intensity = 2.75; sun.color.set("#ffe3b8"); hemi.color.set("#dfeaff"); }
   else { hemi.intensity = 1.6; sun.intensity = 1.6; sun.color.set("#fff3dd"); hemi.color.set("#ffffff"); }
   if (window.__avShadow) window.__avShadow.visible = !hq;
-  if (animalsUpdate.shadowMat) animalsUpdate.shadowMat.visible = !hq; if (animalsUpdate.setLight) animalsUpdate.setLight(!QUAL.hq && !renderer.xr.isPresenting); // İhsan (13 Ara): VR'da da hazır kuş ve kelebek modelleri görünsün (hafif modeller; eski basit şekiller yalnız yavaş cihazda)
+  if (animalsUpdate.shadowMat) animalsUpdate.shadowMat.visible = !hq; if (animalsUpdate.setLight) animalsUpdate.setLight(!QUAL.hq && !xr); // İhsan (13 Ara): VR'da da hazır kuş ve kelebek modelleri görünsün (hafif modeller; eski basit şekiller yalnız yavaş cihazda)
 }
 
 const controls = new OrbitControls(camera, canvas);
@@ -1450,7 +1453,9 @@ function probeQuality(dt) {
   if (perfProbe.n >= 150) { QUAL.auto = false; if (perfProbe.sum / 120 > 1 / 26) { QUAL.hq = false; applyQuality(); } }
 }
 const timer = new THREE.Timer();
+let shadowTick = 0;
 renderer.setAnimationLoop((ts) => {
+  if (renderer.xr.isPresenting && (shadowTick++ & 1) === 0) renderer.shadowMap.needsUpdate = true;
   timer.update(ts); const dt = Math.min(0.05, timer.getDelta()), t = timer.getElapsed();
   if (blades) blades.rotation.z += dt * 0.6;
   if (icosaSpin) icosaSpin.rotation.y += dt * 0.35;
