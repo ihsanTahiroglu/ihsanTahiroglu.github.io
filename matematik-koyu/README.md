@@ -35,7 +35,7 @@ Tasarım: **İhsan Tahiroğlu**
 - Doğa sesi yalnız köyde çalar, bir eve girince kısılır.
 
 ## 3B modeller ve lisanslar
-Köydeki hazır modellerin tümü Sketchfab'den, **CC BY 4.0** lisansıyla (https://creativecommons.org/licenses/by/4.0/) alındı. Modeller küçültüldü, dokuları WebP'ye çevrildi ve meshopt ile sıkıştırıldı (`assets/models/`). Değişiklik: avatarın durma, yürüme ve yavaş koşu hareketleri Mixamo'dan alınıp avatarın iskeletine uyarlandı (`avatar_anims.json`); horoz, tavuk modelinin büyütülüp renklendirilmiş hâlidir. Künyeler `assets/models/CREDITS.txt` dosyasında da var; uygulama ekranında isim gösterilmez.
+Köydeki hazır modellerin tümü Sketchfab'den, **CC BY 4.0** lisansıyla (https://creativecommons.org/licenses/by/4.0/) alındı. Modeller küçültüldü, dokuları WebP'ye çevrildi ve meshopt ile sıkıştırıldı (`assets/models/`); bank ve koltuk modellerinde dokular 1024 px JPEG'e küçültüldü. Değişiklik: avatarın durma, yürüme ve yavaş koşu hareketleri Mixamo'dan alınıp avatarın iskeletine uyarlandı (`avatar_anims.json`); horoz, tavuk modelinin büyütülüp renklendirilmiş hâlidir. Künyeler `assets/models/CREDITS.txt` dosyasında da var; uygulama ekranında isim gösterilmez.
 
 | Dosya | Model | Yazar | Kaynak |
 |---|---|---|---|
@@ -44,8 +44,11 @@ Köydeki hazır modellerin tümü Sketchfab'den, **CC BY 4.0** lisansıyla (http
 | `chicken.glb` | fantasy chicken animation | hino | https://sketchfab.com/3d-models/fantasy-chicken-animation-f2b473b72a4048f7b45bc116a00547a3 |
 | `butterfly.glb` | BUTTERFLY | Rukh3D | https://sketchfab.com/3d-models/butterfly-d642db74a3fa491a8143bd088b408094 |
 | `birds.glb` | Bird | Blender Artist | https://sketchfab.com/3d-models/bird-e93a906eb38343c4a14458a637136329 |
+| `bench.glb` | Park Bench | selfie 3D scan | https://sketchfab.com/3d-models/park-bench-a94e6192075548b68af878e57db2ed38 |
+| `chair.glb` | Furniture Chair | Indira Trianisa | https://sketchfab.com/3d-models/furniture-chair-8880dca1478c432e8d31eeef62cc666a |
+| `armchair.glb` | Soviet Chair | SuperMopsek | https://sketchfab.com/3d-models/soviet-chair-ead3b6ebf8e3448488a61319d8785666 |
 
-Modeller yüklenemezse (ör. çevrimdışı) köy, kodla çizilmiş basit hayvanları ve avatarı kullanır.
+Modeller yüklenemezse (ör. çevrimdışı) köy, kodla çizilmiş basit hayvanları, avatarı, bankları ve ev mobilyalarını kullanır.
 
 ## Sesli anlatım
 - Kübo'nun anlatımı önce `assets/voice/<dil>/index.json` listesine bakar. Listede metnin özeti (FNV-1a, 8 hane) varsa `assets/voice/<dil>/<özet>.mp3` dosyasını çalar; yoksa tarayıcının sesini kullanır.

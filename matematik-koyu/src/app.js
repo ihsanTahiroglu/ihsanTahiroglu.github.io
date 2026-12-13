@@ -190,6 +190,17 @@ function beam(name, B, a, b, t, color, depth = t) { _bd.set(b[0] - a[0], b[1] - 
 function flushBuckets(parent) {
   Object.values(BUCKET).forEach(b => { if (!b.geos.length) return; const g = mergeGeometries(b.geos, false); g.computeBoundingSphere(); const m = new THREE.Mesh(g, b.mat); m.matrixAutoUpdate = false; m.castShadow = b.mat !== MATS.shadow && b.mat !== MATS.glass; m.receiveShadow = true; parent.add(m); b.geos.forEach(x => x.dispose()); b.geos = []; });
 }
+// hazır modeller (bank, sandalye, koltuk; künye README ve CREDITS'te): bir kez yüklenir, her yere kopyalanır; yüklenemezse el yapımı hali çizilir
+const propLd = new GLTFLoader(); propLd.setMeshoptDecoder(MeshoptDecoder);
+function propModel(url, parent, places, o, fallback) {
+  propLd.loadAsync(url).then(g => {
+    const m = g.scene, T = new THREE.Group(); T.add(m); m.rotation.y = o.ry || 0; T.updateMatrixWorld(true);
+    let bb = new THREE.Box3().setFromObject(m); const sz = bb.getSize(new THREE.Vector3()); m.scale.multiplyScalar(o.h ? o.h / sz.y : o.len / sz.x); T.updateMatrixWorld(true);
+    bb = new THREE.Box3().setFromObject(m); const c = bb.getCenter(new THREE.Vector3()); m.position.set(-c.x, -bb.min.y + (o.y || 0), -c.z); T.updateMatrixWorld(true);
+    m.traverse(x => { if (!x.isMesh) return; const q = x.material; x.material = new THREE.MeshLambertMaterial({ map: q.map || null, color: q.color ? q.color.clone() : 0xffffff, transparent: q.transparent, alphaTest: q.alphaTest, side: q.side }); x.castShadow = x.receiveShadow = true; }); // köyün geri kalanı gibi Lambert
+    places.forEach(M => { const k = T.clone(); k.name = url; M.decompose(k.position, k.quaternion, k.scale); k.updateMatrixWorld(true); k.traverse(x => (x.matrixAutoUpdate = false)); parent.add(k); });
+  }, e => { console.warn("prop yüklenemedi", url, e && e.message); places.forEach(fallback); flushBuckets(parent); }); // yalnız yükleme hatasında el yapımı (yarım kopya + el yapımı üst üste binmesin)
+}
 const lighten = (hex, k) => "#" + new THREE.Color(hex).lerp(new THREE.Color("#FFF7EA"), k).getHexString();
 
 { // Arazi (ince çim dokusu × köşe rengi)
@@ -257,6 +268,7 @@ const lighten = (hex, k) => "#" + new THREE.Color(hex).lerp(new THREE.Color("#FF
 }
 
 { // Meydan: fenerler, banklar, çiçekler
+  const BENCHES = [];
   for (let i = 0; i < 6; i++) {
     const a = i / 6 * Math.PI * 2 + 0.26, x = Math.sin(a) * 13.8, z = Math.cos(a) * 13.8;
     if (Math.abs(x) < 3 && z > 0) continue;
@@ -267,10 +279,13 @@ const lighten = (hex, k) => "#" + new THREE.Color(hex).lerp(new THREE.Color("#FF
     [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([u, v]) => put("trim", box(0.04, 0.46, 0.04), IR, null, x + u * 0.15, 3.67, z + v * 0.15));
     put("glass", box(0.3, 0.42, 0.3), "#FFE8A3", null, x, 3.67, z);
     const b2 = a + 0.38, bx = Math.sin(b2) * 11.6, bz = Math.cos(b2) * 11.6, B = new THREE.Matrix4().compose(new THREE.Vector3(bx, 0, bz), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), b2 + Math.PI), ONE);
-    [0, 1, 2].forEach(s => put("wood", box(1.8, 0.05, 0.14), "#ffffff", B, 0, 0.48, -0.17 + s * 0.17, 0, 0, 0, 1));
-    [0, 1].forEach(s => put("wood", box(1.8, 0.12, 0.05), "#ffffff", B, 0, 0.72 + s * 0.2, 0.26, 0, 0, 0, 1));
-    [-0.75, 0.75].forEach(lx => put("trim", box(0.08, 0.48, 0.5), "#33302d", B, lx, 0.24, 0.02));
+    BENCHES.push(B);
   }
+  // park bankı modeli (yerel: oturak -z, sırtlık +z, uzunluk x)
+  const handBench = B => { [0, 1, 2].forEach(s => put("wood", box(1.8, 0.05, 0.14), "#ffffff", B, 0, 0.48, -0.17 + s * 0.17, 0, 0, 0, 1));
+    [0, 1].forEach(s => put("wood", box(1.8, 0.12, 0.05), "#ffffff", B, 0, 0.72 + s * 0.2, 0.26, 0, 0, 0, 1));
+    [-0.75, 0.75].forEach(lx => put("trim", box(0.08, 0.48, 0.5), "#33302d", B, lx, 0.24, 0.02)); };
+  propModel("assets/models/bench.glb", village, BENCHES, { ry: Math.PI / 2, len: 1.8, y: 0.04 }, handBench);
 }
 
 // Evler: sıvalı duvar, ahşap dikmeler, kiremit beşik çatı, pencereler + panjur, kapı + basamak, taş baca
@@ -817,15 +832,17 @@ function setHouseArt(hid) { if (!picA) return; picA.material.map = artTex(hid, "
   { const B = T(-3.0, 3.6);
     put("wood", new THREE.CylinderGeometry(0.48, 0.48, 0.05, 24), LW, B, 0, 0.74, 0, 0, 0, 0, 1.2); put("wood", new THREE.CylinderGeometry(0.06, 0.08, 0.7, 10), DW, B, 0, 0.37, 0); put("wood", new THREE.CylinderGeometry(0.3, 0.32, 0.04, 16), DW, B, 0, 0.02, 0);
     put("trim", new THREE.CylinderGeometry(0.1, 0.07, 0.12, 12), "#f2ede4", B, 0.12, 0.83, -0.05); put("trim", new THREE.SphereGeometry(0.07, 10, 8), "#5c9a4a", B, 0.12, 0.93, -0.05);
-    [[0, -0.66, 0], [0.66, 0.08, -Math.PI / 2]].forEach(([cx, cz, r]) => { const C = new THREE.Matrix4().compose(new THREE.Vector3(cx, 0, cz), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r), ONE).premultiply(B);
-      put("wood", box(0.42, 0.05, 0.42), LW, C, 0, 0.46, 0, 0, 0, 0, 1.2); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([u, v]) => put("wood", box(0.04, 0.46, 0.04), DW, C, u * 0.18, 0.23, v * 0.18));
-      put("wood", box(0.42, 0.5, 0.04), LW, C, 0, 0.73, -0.2, 0, 0, 0, 1.2); put("trim", box(0.36, 0.04, 0.36), "#b5473a", C, 0, 0.5, 0.01); });
+    const CH = [[0, -0.66, 0], [0.66, 0.08, -Math.PI / 2]].map(([cx, cz, r]) => new THREE.Matrix4().compose(new THREE.Vector3(cx, 0, cz), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r), ONE).premultiply(B));
+    const handChair = C => { put("wood", box(0.42, 0.05, 0.42), LW, C, 0, 0.46, 0, 0, 0, 0, 1.2); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([u, v]) => put("wood", box(0.04, 0.46, 0.04), DW, C, u * 0.18, 0.23, v * 0.18));
+      put("wood", box(0.42, 0.5, 0.04), LW, C, 0, 0.73, -0.2, 0, 0, 0, 1.2); put("trim", box(0.36, 0.04, 0.36), "#b5473a", C, 0, 0.5, 0.01); };
+    propModel("assets/models/chair.glb", cozy, CH, { h: 0.98 }, handChair); // sandalye modeli: sırtlık -z
   }
   // koltuk, yan sehpa, ayaklı lamba (arka sağ köşe)
   { const B = T(3.55, 3.85, -2.4), F = "#2f6f73", F2 = "#3c8a8e";
-    put("trim", box(0.95, 0.38, 0.85), F, B, 0, 0.29, 0); put("trim", box(0.78, 0.14, 0.7), F2, B, 0, 0.53, 0.06);
-    put("trim", box(0.95, 0.62, 0.2), F, B, 0, 0.72, -0.33, -0.12, 0, 0); [-1, 1].forEach(sx => put("trim", box(0.16, 0.28, 0.82), F2, B, sx * 0.4, 0.58, 0.01));
-    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([u, v]) => put("wood", box(0.06, 0.1, 0.06), DW, B, u * 0.4, 0.05, v * 0.36)); put("trim", box(0.32, 0.26, 0.1), "#f2c14e", B, 0.12, 0.72, -0.2, -0.2, 0.3, 0);
+    const handArm = B => { put("trim", box(0.95, 0.38, 0.85), F, B, 0, 0.29, 0); put("trim", box(0.78, 0.14, 0.7), F2, B, 0, 0.53, 0.06);
+      put("trim", box(0.95, 0.62, 0.2), F, B, 0, 0.72, -0.33, -0.12, 0, 0); [-1, 1].forEach(sx => put("trim", box(0.16, 0.28, 0.82), F2, B, sx * 0.4, 0.58, 0.01));
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([u, v]) => put("wood", box(0.06, 0.1, 0.06), DW, B, u * 0.4, 0.05, v * 0.36)); put("trim", box(0.32, 0.26, 0.1), "#f2c14e", B, 0.12, 0.72, -0.2, -0.2, 0.3, 0); };
+    propModel("assets/models/armchair.glb", cozy, [B], { h: 0.95 }, handArm); // koltuk modeli: sırtlık -z
     const S = T(2.95, 4.45); put("wood", new THREE.CylinderGeometry(0.24, 0.24, 0.04, 18), LW, S, 0, 0.56, 0); put("wood", new THREE.CylinderGeometry(0.03, 0.03, 0.54, 8), DW, S, 0, 0.27, 0); put("wood", new THREE.CylinderGeometry(0.16, 0.18, 0.03, 14), DW, S, 0, 0.015, 0);
     put("trim", box(0.16, 0.05, 0.22), "#8e3b46", S, 0, 0.6, 0); put("trim", box(0.15, 0.04, 0.21), "#2f5d8a", S, 0.01, 0.645, 0, 0, 0.3, 0);
     const L2 = T(4.5, 4.5); put("trim", new THREE.CylinderGeometry(0.16, 0.2, 0.04, 16), "#2b2b2e", L2, 0, 0.02, 0); put("trim", new THREE.CylinderGeometry(0.018, 0.018, 1.6, 8), "#2b2b2e", L2, 0, 0.82, 0); put("glass", new THREE.CylinderGeometry(0.16, 0.26, 0.3, 18, 1, true), "#fff1cf", L2, 0, 1.72, 0);
