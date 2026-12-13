@@ -59,7 +59,7 @@ export function buildAnimals(parent, heightAt, PASTURES, base = "assets/models/"
   const mSheep = make(sheepGeo(), SH.length), mHen = make(henGeo(false), hens.length), mRoo = make(henGeo(true), 1);
   // kelebekler meydan ve evlerin önünde, kuşlar köyün üstünde
   // kelebekler meydanın çiçekli kenarında (r 13-17) ve otlakların çevresinde, göz hizasına yakın
-  const BUT = Array.from({ length: 4 }, (_, i) => { let cx, cz; if (i < 3) { const a = R() * Math.PI * 2, r = 13 + R() * 4; cx = Math.sin(a) * r; cz = -Math.cos(a) * r; } else { const P0 = PASTURES[i % PASTURES.length]; cx = P0.x + (R() - 0.5) * 4; cz = P0.z + (R() - 0.5) * 4; } return { cx, cz, r: 0.8 + R() * 1.2, sp: 0.4 + R() * 0.5, ph: R() * 10, c: ["#FFB703", "#F28482", "#A8DADC", "#FFFFFF", "#C77DFF"][i % 5] }; });
+  const BUT = Array.from({ length: 6 }, (_, i) => { let cx, cz; if (i < 3) { const a = R() * Math.PI * 2, r = 13 + R() * 4; cx = Math.sin(a) * r; cz = -Math.cos(a) * r; } else { const P0 = PASTURES[i % PASTURES.length]; cx = P0.x + (R() - 0.5) * 4; cz = P0.z + (R() - 0.5) * 4; } return { cx, cz, r: 0.8 + R() * 1.2, sp: 0.4 + R() * 0.5, ph: R() * 10, c: ["#FFB703", "#F28482", "#A8DADC", "#FFFFFF", "#C77DFF"][i % 5] }; });
   const BIRD = Array.from({ length: 7 }, (_, i) => ({ r: 16 + R() * 20, h: 8 + R() * 4, sp: (0.12 + R() * 0.08) * (i % 2 ? 1 : -1), ph: R() * 6.28 }));
   // kelebek: iki kanat (renk instanceColor ile) ve koyu gövde
   const wb = side => mergeGeometries([wingGeo("#FFFFFF", 0.3, 0.3, side), col(new THREE.CapsuleGeometry(0.022, 0.14, 2, 5).rotateX(Math.PI / 2), "#3A2E2A")]);
@@ -108,10 +108,10 @@ export function buildAnimals(parent, heightAt, PASTURES, base = "assets/models/"
       parent.add(w); const mixer = new THREE.AnimationMixer(o), aI = mixer.clipAction(idle), aW = mixer.clipAction(walkC); aI.play(); aW.play(); aW.setEffectiveWeight(0); mixer.update(R() * 2); let cur = 0;
       Object.assign(s, { obj: w, mixer, yawOff: 0, setMode: m => { if (m !== cur) { cur = m; const from = m === 1 ? aI : aW, to = m === 1 ? aW : aI; to.reset().setEffectiveWeight(1).play(); from.crossFadeTo(to, 0.25, false); } } }); };
     try { hens.forEach(s => one(s, false)); roost.forEach(s => one(s, true)); mHen.visible = mRoo.visible = false; } catch (e) { hens.concat(roost).forEach(s => { if (s.obj) { parent.remove(s.obj); s.obj = null; } }); } });
-  // kelebek: üç tane, uçan kanat çırpma animasyonuyla
+  // kelebek: kullanıcının modeli, 6 kopya, farklı çiçek öbeklerinde; kanat çırpma animasyonuyla
   loadGLB(base + "butterfly.glb").then(g => { if (!g) return; const clip = g.animations[0];
-    BUT.slice(0, 2).forEach(b => { const o = skClone(g.scene), w = new THREE.Group(); w.add(o); fit(o, 0.2, "x"); shadowy(o); parent.add(w); const mixer = new THREE.AnimationMixer(o); const a = mixer.clipAction(clip); a.timeScale = 2.2; a.play(); mixer.update(R() * 2); models.butterflies.push({ w, mixer, b }); });
-    applyLight(); }); // el yapımı 4 kelebeğin yerine 2 model kelebek (yalnız yavaş cihazda el yapımı kalır)
+    BUT.forEach(b => { const o = skClone(g.scene), w = new THREE.Group(); w.add(o); fit(o, 0.2, "x"); shadowy(o); o.traverse(m => { if (m.isMesh) { m.castShadow = false; m.receiveShadow = false; } }); parent.add(w); const mixer = new THREE.AnimationMixer(o); const a = mixer.clipAction(clip); a.timeScale = 2.2; a.play(); mixer.update(R() * 2); models.butterflies.push({ w, mixer, b }); });
+    applyLight(); }); // el yapımı kelebeklerin yerine model kelebekler (yalnız yavaş cihazda el yapımı kalır)
   // kuş sürüsü: köyün üstünde geniş daire çizer
   loadGLB(base + "birds.glb").then(g => { if (!g) return; const o = skClone(g.scene), w = new THREE.Group(); w.add(o); fit(o, 4.5, "x"); shadowy(o); o.traverse(m => { if (m.isMesh) m.castShadow = false; }); parent.add(w); const mixer = new THREE.AnimationMixer(o); mixer.clipAction(g.animations[0]).play(); models.flock = { w, mixer }; applyLight(); });
 
@@ -121,10 +121,10 @@ export function buildAnimals(parent, heightAt, PASTURES, base = "assets/models/"
     const d = dt;
     separate(SH, 1.3); separate(hens.concat(roost), 0.38);
     walk(SH, mSheep, d, t, "sheep"); walk(hens, mHen, d, t, "hen"); walk(roost, mRoo, d, t, "hen");
-    models.butterflies.forEach(({ w, mixer, b }) => { const u = t * b.sp + b.ph, x = b.cx + Math.sin(u) * b.r, z = b.cz + Math.sin(u * 2) * b.r * 0.6; w.position.set(x, heightAt(x, z) + 1.15 + Math.sin(u * 3.1) * 0.3, z); w.rotation.y = Math.atan2(Math.cos(u) * b.r, Math.cos(u * 2) * 1.2 * b.r); mixer.update(dt); });
+    models.butterflies.forEach(({ w, mixer, b }) => { let half = false; if (camPos) { const dc = Math.hypot(b.cx - camPos.x, b.cz - camPos.z); w.visible = dc < 45; if (!w.visible) return; half = dc > 12; } const u = t * b.sp + b.ph, x = b.cx + Math.sin(u) * b.r, z = b.cz + Math.sin(u * 2) * b.r * 0.6; w.position.set(x, heightAt(x, z) + (b.y0 || 1.15) + Math.sin(u * 3.1) * (b.y0 ? 0.12 : 0.3), z); w.rotation.y = Math.atan2(Math.cos(u) * b.r, Math.cos(u * 2) * 1.2 * b.r); if (!half) mixer.update(dt); else if ((b.tk = !b.tk)) mixer.update(dt * 2); }); // uzaktakiler (12 m+) kanadı yarım hızda günceller, 45 m+ çizilmez
     if (models.flock) { const { w, mixer } = models.flock, a = t * 0.07; w.position.set(Math.sin(a) * 30, 13 + Math.sin(t * 0.3) * 1.2, -Math.cos(a) * 30); w.rotation.y = 1.5 * Math.PI - a; mixer.update(dt); } // model başı -z yönünde: uçuş yönüne çevir
     BUT.forEach((b, i) => {
-      const u = t * b.sp + b.ph, x = b.cx + Math.sin(u) * b.r, z = b.cz + Math.sin(u * 2) * b.r * 0.6, y = heightAt(x, z) + 1.15 + Math.sin(u * 3.1) * 0.3;
+      const u = t * b.sp + b.ph, x = b.cx + Math.sin(u) * b.r, z = b.cz + Math.sin(u * 2) * b.r * 0.6, y = heightAt(x, z) + (b.y0 || 1.15) + Math.sin(u * 3.1) * (b.y0 ? 0.12 : 0.3);
       const yaw = Math.atan2(Math.cos(u) * b.r, Math.cos(u * 2) * 1.2 * b.r), f = Math.sin(t * 18 + b.ph) * 1.1;
       P.set(x, y, z);
       E.set(0, yaw, f, "YXZ"); Q.setFromEuler(E); M.compose(P, Q, S); mBL.setMatrixAt(i, M);
@@ -140,5 +140,7 @@ export function buildAnimals(parent, heightAt, PASTURES, base = "assets/models/"
   };
   update.shadowMat = blob;
   update.setLight = v => { light = v; applyLight(); };
+  // İhsan (13 Ara): kelebekler (onun verdiği model, 6 kopya) farklı çiçek öbeklerinin üstünde, çiçeğe yakın alçakta dolaşır
+  update.setFlowers = pts => { if (!pts || !pts.length) return; const step = pts.length / BUT.length; BUT.forEach((b, i) => { const p = pts[Math.floor(i * step + step / 2) % pts.length]; b.cx = p[0]; b.cz = p[1]; b.r = p[2] ? 0.35 : 0.45 + R() * 0.35; b.y0 = 0.6 + R() * 0.25; b.sp = 0.35 + R() * 0.3; }); };
   return update;
 }

@@ -414,9 +414,10 @@ function decorSpots() { return Object.values(SPOT).map(p => [p.x, p.z]); }
   shadowL.forEach(([x, z, s], i) => { M.compose(new THREE.Vector3(x, heightAt(x, z), z), _Q.identity(), new THREE.Vector3(s, 1, s)); shM.setMatrixAt(i, M); }); shM.frustumCulled = false; village.add(shM);
   // çiçek öbekleri: meydan kenarında, ev önlerinde, çayırlarda ve yol kenarlarında, seyrek
   const FL = ["#E63946", "#FFB703", "#F4A1C1", "#FFFFFF", "#8E6CC7", "#F77F00"], fl = [];
-  const clump = (cx, cz, n, rad, ci) => { for (let k = 0; k < n; k++) { const a = R() * Math.PI * 2, d = Math.sqrt(R()) * rad, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d; if (!onPath(x, z, 1.0)) fl.push([x, z, ci, R()]); } };
+  const FLC = []; // çiçek öbeği merkezleri: kelebekler bunların üstünde dolaşır
+  const clump = (cx, cz, n, rad, ci, near) => { FLC.push([cx, cz, near ? 1 : 0]); for (let k = 0; k < n; k++) { const a = R() * Math.PI * 2, d = Math.sqrt(R()) * rad, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d; if (!onPath(x, z, 1.0)) fl.push([x, z, ci, R()]); } };
   for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + 0.13 + R() * 0.2, r = 13.5 + R() * 1.1, x = Math.sin(a) * r, z = Math.cos(a) * r; if (!onPath(x, z, 1.5)) clump(x, z, 7, 0.55, i % FL.length); }
-  housePos.forEach((p, hi) => { const t = new THREE.Vector3(-p.z, 0, p.x).normalize(), o = p.clone().normalize(); [-1, 1].forEach((sd, k) => { const s = sd * (2.1 + R() * 0.8), f = 3.9, x = p.x + t.x * s - o.x * f, z = p.z + t.z * s - o.z * f; clump(x, z, 5, 0.45, (hi + k * 2) % FL.length); }); });
+  housePos.forEach((p, hi) => { const t = new THREE.Vector3(-p.z, 0, p.x).normalize(), o = p.clone().normalize(); [-1, 1].forEach((sd, k) => { const s = sd * (2.1 + R() * 0.8), f = 3.9, x = p.x + t.x * s - o.x * f, z = p.z + t.z * s - o.z * f; clump(x, z, 5, 0.45, (hi + k * 2) % FL.length, true); }); }); // ev önü: kelebek duvara yaklaşmasın (dar daire)
   let mp = 0; for (let tries = 0; tries < 400 && mp < 14; tries++) { const a = R() * Math.PI * 2, r = 20 + R() * 15, x = Math.sin(a) * r, z = Math.cos(a) * r; if (onPath(x, z, 2) || Object.values(PROPS).some(([px, pz, pr = 1.3]) => Math.hypot(x - px, z - pz) < pr + 1.2) || housePos.some(h => Math.hypot(x - h.x, z - h.z) < 6.5) || PASTURES.some(q => Math.hypot(x - q.x, z - q.z) < q.s + 1)) continue; clump(x, z, 6, 0.8, mp % FL.length); mp++; }
   paths.forEach(([ax, az, bx, bz], pi) => { if (pi % 2) return; const t = 0.55 + R() * 0.2, L = Math.hypot(bx - ax, bz - az), nx = -(bz - az) / L, nz = (bx - ax) / L, sd = R() < 0.5 ? -1 : 1, x = ax + (bx - ax) * t + nx * sd * 1.6, z = az + (bz - az) * t + nz * sd * 1.6; clump(x, z, 4, 0.35, pi % FL.length); });
   // çiçek: ince sap + beş yapraklı taç (renk her çiçekte ayrı) + sarı göbek
@@ -426,6 +427,7 @@ function decorSpots() { return Object.values(SPOT).map(p => [p.x, p.z]); }
   const cc = new THREE.Color(), FM = new THREE.Matrix4(), fq = new THREE.Quaternion(), fe = new THREE.Euler();
   fl.forEach(([x, z, ci, k], i) => { const y = heightAt(x, z), hgt = 0.22 + k * 0.2, sc = 0.85 + k * 0.5; FM.compose(new THREE.Vector3(x, y, z), fq.identity(), new THREE.Vector3(1, hgt, 1)); fs.setMatrixAt(i, FM); fe.set((k - 0.5) * 0.5, k * 6.28, (0.5 - k) * 0.4); FM.compose(new THREE.Vector3(x, y + hgt, z), fq.setFromEuler(fe), new THREE.Vector3(sc, sc, sc)); fh.setMatrixAt(i, FM); fh.setColorAt(i, cc.set(FL[(ci + (k > 0.8 ? 1 : 0)) % FL.length])); });
   fh.frustumCulled = fs.frustumCulled = false; fh.userData.noShadow = fs.userData.noShadow = true; village.add(fh, fs);
+  if (animalsUpdate.setFlowers) animalsUpdate.setFlowers(FLC);
   // mahalle arkalarında ahşap çit
   MAHALLELER.forEach(m => { const n = m.houses.length, a0 = (m.angle - ((n - 1) / 2) * SPREAD - 13) * D2R, a1 = (m.angle + ((n - 1) / 2) * SPREAD + 13) * D2R, rF = 37.5, segs = Math.ceil((a1 - a0) * rF / 2.4);
     for (let s = 0; s <= segs; s++) { const a = a0 + (a1 - a0) * s / segs, p = angPos(a, rF); put("wood", box(0.14, 1.1, 0.14), "#e6d5bf", null, p.x, heightAt(p.x, p.z) + 0.55, p.z, 0, -a, 0, 1);
@@ -1453,7 +1455,7 @@ function probeQuality(dt) {
   if (perfProbe.n >= 150) { QUAL.auto = false; if (perfProbe.sum / 120 > 1 / 26) { QUAL.hq = false; applyQuality(); } }
 }
 const timer = new THREE.Timer();
-let shadowTick = 0;
+let shadowTick = 0; const _camP = new THREE.Vector3();
 renderer.setAnimationLoop((ts) => {
   if (renderer.xr.isPresenting && (shadowTick++ & 1) === 0) renderer.shadowMap.needsUpdate = true;
   timer.update(ts); const dt = Math.min(0.05, timer.getDelta()), t = timer.getElapsed();
@@ -1472,7 +1474,7 @@ renderer.setAnimationLoop((ts) => {
     const cp = new THREE.Vector3(); camera.getWorldPosition(cp); robot.rotation.y = Math.atan2(cp.x - robot.position.x, cp.z - robot.position.z);
   } else robot.position.y = 0.1;
   robot.userData.bubble.visible = renderer.xr.isPresenting && !menu.mesh.visible && performance.now() - (state.guideAt || 0) < 12000;
-  animalsUpdate(dt, t); WELL.update(dt); probeQuality(dt);
+  animalsUpdate(dt, t, camera.getWorldPosition(_camP)); WELL.update(dt); probeQuality(dt);
   // köyde doğa sesi: evde ya da efekt kapalıyken kısılır
   if (t - ambCheck > 0.5) { ambCheck = t; const want = state.started && village.visible && SFX.on && audioState() === "running"; if (want !== ambWant) { ambWant = want; ambience(want); }
     // fon müziği: yalnız ilk dokunuştan sonra (ses bağlamı açıkken); evde/odada ve anlatım sırasında kısılır
