@@ -63,7 +63,7 @@ function applyQuality(inside = state.loc.type !== "village") {
   else if (hq) { hemi.intensity = 0.82; sun.intensity = 2.75; sun.color.set("#ffe3b8"); hemi.color.set("#dfeaff"); }
   else { hemi.intensity = 1.6; sun.intensity = 1.6; sun.color.set("#fff3dd"); hemi.color.set("#ffffff"); }
   if (window.__avShadow) window.__avShadow.visible = !hq;
-  if (animalsUpdate.shadowMat) animalsUpdate.shadowMat.visible = !hq; if (animalsUpdate.setLight) animalsUpdate.setLight(!hq);
+  if (animalsUpdate.shadowMat) animalsUpdate.shadowMat.visible = !hq; if (animalsUpdate.setLight) animalsUpdate.setLight(!QUAL.hq && !renderer.xr.isPresenting); // İhsan (13 Ara): VR'da da hazır kuş ve kelebek modelleri görünsün (hafif modeller; eski basit şekiller yalnız yavaş cihazda)
 }
 
 const controls = new OrbitControls(camera, canvas);

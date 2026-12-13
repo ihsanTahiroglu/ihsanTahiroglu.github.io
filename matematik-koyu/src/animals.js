@@ -111,7 +111,7 @@ export function buildAnimals(parent, heightAt, PASTURES, base = "assets/models/"
   // kelebek: üç tane, uçan kanat çırpma animasyonuyla
   loadGLB(base + "butterfly.glb").then(g => { if (!g) return; const clip = g.animations[0];
     BUT.slice(0, 2).forEach(b => { const o = skClone(g.scene), w = new THREE.Group(); w.add(o); fit(o, 0.2, "x"); shadowy(o); parent.add(w); const mixer = new THREE.AnimationMixer(o); const a = mixer.clipAction(clip); a.timeScale = 2.2; a.play(); mixer.update(R() * 2); models.butterflies.push({ w, mixer, b }); });
-    applyLight(); }); // el yapımı 4 kelebeğin yerine 2 model kelebek (VR'da el yapımı kalır: daha az çizim)
+    applyLight(); }); // el yapımı 4 kelebeğin yerine 2 model kelebek (yalnız yavaş cihazda el yapımı kalır)
   // kuş sürüsü: köyün üstünde geniş daire çizer
   loadGLB(base + "birds.glb").then(g => { if (!g) return; const o = skClone(g.scene), w = new THREE.Group(); w.add(o); fit(o, 4.5, "x"); shadowy(o); o.traverse(m => { if (m.isMesh) m.castShadow = false; }); parent.add(w); const mixer = new THREE.AnimationMixer(o); mixer.clipAction(g.animations[0]).play(); models.flock = { w, mixer }; applyLight(); });
 
