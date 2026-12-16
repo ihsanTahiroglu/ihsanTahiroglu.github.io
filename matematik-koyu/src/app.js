@@ -32,6 +32,7 @@ const $ = s => document.querySelector(s);
 // ───────── Görseller ─────────
 const IMG = {};
 ["logo", "ihsan"].forEach(k => { const im = new Image(); im.src = `assets/${k}.jpg`; im.onload = () => { relabel(); }; IMG[k] = im; });
+{ const im = new Image(); im.src = "assets/bilsem-logo.png"; im.onload = () => { relabel(); }; IMG.bilsem = im; } // meydan panosu: Bandırma BİLSEM logosu
 const texLoader = new THREE.TextureLoader();
 const loadTex = src => { const t = texLoader.load(src); t.colorSpace = THREE.SRGBColorSpace; return t; };
 
@@ -610,8 +611,8 @@ const WELL = (() => {
   [-1.6, 1.6].forEach(x => { const l = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3.4, 0.2), lam("#6D4C41")); l.position.set(x, 1.7, -0.05); b.add(l); });
   const board = textTex(1024, 768, (c, w, h) => {
     c.fillStyle = "#FFF8EC"; rr(c, 0, 0, w, h, 40); c.fill(); c.lineWidth = 14; c.strokeStyle = "#6B4A9E"; rr(c, 7, 7, w - 14, h - 14, 34); c.stroke();
-    c.fillStyle = "#6B4A9E"; c.font = `900 54px ${FONT}`; c.textAlign = "center"; c.fillText(U("designer"), w / 2, 80);
-    if (IMG.ihsan.complete && IMG.ihsan.naturalWidth) { c.save(); c.beginPath(); c.arc(w / 2, 320, 200, 0, 7); c.clip(); c.drawImage(IMG.ihsan, w / 2 - 200, 120, 400, 400); c.restore(); }
+    c.textAlign = "center";
+    const BL = IMG.bilsem; if (BL.complete && BL.naturalWidth) { const lw = 520, lh = lw * BL.naturalHeight / BL.naturalWidth; c.drawImage(BL, w / 2 - lw / 2, 300 - lh / 2, lw, lh); } // Bandırma BİLSEM logosu (fotoğraf ve "Tasarımcı" yazısı yerine)
     c.fillStyle = "#2B2140"; c.font = `900 66px ${FONT}`; c.fillText(SITE.designer.name, w / 2, 600);
     c.font = `700 40px ${FONT}`; c.fillStyle = "#6b5f80"; c.fillText(tx(SITE.designer.role), w / 2, 660);
     if (IMG.logo.complete && IMG.logo.naturalWidth) c.drawImage(IMG.logo, w - 170, 30, 130, 130);
