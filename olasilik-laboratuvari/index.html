@@ -37,6 +37,7 @@ main{flex:1;display:flex;justify-content:center;padding:.3em .8em .6em}
 .stage{width:100%;max-width:1320px;display:flex;flex-direction:column;gap:.75em}
 .card{background:var(--card);border-radius:var(--radius);padding:1.05em 1.3em;box-shadow:0 18px 50px rgba(0,0,0,.35);animation:rise .35s ease}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#stage.static .card{animation:none}
 footer{display:flex;align-items:center;justify-content:space-between;gap:.7em;padding:.45em .8em calc(.6em + env(safe-area-inset-bottom));color:#fff}
 .progress{flex:1;height:.5em;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden}
 .progress i{display:block;height:100%;background:linear-gradient(90deg,#a78bfa,#2dd4bf);width:0;transition:width .4s}
@@ -184,7 +185,7 @@ canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
 .kpi div{flex:1;min-width:8em;background:#f8fafc;border-radius:14px;padding:.5em .7em;border:2px solid var(--line)}
 .kpi small{display:block;color:var(--muted);font-weight:700;font-size:.72em}
 .kpi b{font-size:1.25em}
-input[type=range]{width:100%;accent-color:var(--acc);height:2em}
+input[type=range]{width:100%;accent-color:var(--acc);height:2em;touch-action:pan-y}
 .slider-row{display:flex;align-items:center;gap:.6em}
 .slider-row>span{white-space:nowrap}
 .slider-row b{min-width:2em;text-align:center;font-size:1.2em}
@@ -380,10 +381,13 @@ const total = c => CK.reduce((s,k)=>s+(c[k]||0),0);
 
 /* ============ Ses ============ */
 let soundOn = true, actx = null;
+function unlockAudio(){ if(!soundOn) return; try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)(); if(actx.state!=='running') actx.resume(); if(actx.state==='running') ['pointerup','touchend','keydown','click'].forEach(t=>document.removeEventListener(t,unlockAudio,true)); }catch(e){} }
+['pointerup','touchend','keydown','click'].forEach(t=>document.addEventListener(t,unlockAudio,true));
 function beep(kind){
   if(!soundOn) return;
   try{
     actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended') actx.resume();
     const notes = kind==='ok'?[660,880]:kind==='no'?[300,220]:kind==='win'?[523,659,784,1046]:[520];
     notes.forEach((f,i)=>{
       const o=actx.createOscillator(), g=actx.createGain();
@@ -434,7 +438,7 @@ function bagSVG(counts, opt = {}){
       const cy = ay + ah - row*cell - cell/2;
       const C=COL[b.c];
       const lab = opt.labels===false ? '' : (r>=11 ? `<text x="${cx}" y="${cy+r*0.28}" text-anchor="middle" font-size="${(r*0.78).toFixed(1)}" font-weight="800" fill="${C.txt}">${b.c}${b.i}</text>` : '');
-      inner+=`<g class="ball ${k===hi?'hi':''}" data-c="${b.c}"><circle cx="${cx}" cy="${cy}" r="${r+7}" fill="transparent"/><circle class="b" cx="${cx}" cy="${cy}" r="${r}" fill="${C.fill}" stroke="${C.dark}" stroke-width="2"/><circle cx="${cx-r*.35}" cy="${cy-r*.35}" r="${r*.16}" fill="#fff" opacity=".4"/>${lab}</g>`;
+      inner+=`<g class="ball ${k===hi?'hi':''}" data-c="${b.c}" data-i="${b.i}"><circle cx="${cx}" cy="${cy}" r="${r+7}" fill="transparent"/><circle class="b" cx="${cx}" cy="${cy}" r="${r}" fill="${C.fill}" stroke="${C.dark}" stroke-width="2"/><circle cx="${cx-r*.35}" cy="${cy-r*.35}" r="${r*.16}" fill="#fff" opacity=".4"/>${lab}</g>`;
     });
   } else {
     inner = `<text x="150" y="210" text-anchor="middle" font-size="20" fill="#8b6b42" font-weight="700">Torba boş</text>`;
@@ -540,6 +544,7 @@ function setBalance(a,b,cA,cB){
   const rad=ang*Math.PI/180;
   const Lx=200-150*Math.cos(rad), Ly=70-150*Math.sin(rad);
   const Rx=200+150*Math.cos(rad), Ry=70+150*Math.sin(rad);
+  if(!$('#beam')) return;
   $('#beam').style.transform=`rotate(${ang}deg)`;
   $('#panL').style.transform=`translate(${(Lx-50).toFixed(1)}px,${(Ly-70).toFixed(1)}px)`;
   $('#panR').style.transform=`translate(${(Rx-350).toFixed(1)}px,${(Ry-70).toFixed(1)}px)`;
@@ -713,12 +718,16 @@ function rollDie(id,st){
 function ballLabels(c){return CK.flatMap(k=>Array.from({length:c[k]||0},(_,i)=>k+(i+1)));}
 function drawFromBag(boxId, counts, tight){
   const T=total(counts); if(!T) return null;
-  const k=ri(0,T-1); let r=k,col=null,no=0; for(const c of CK){const n=counts[c]||0; if(r<n){col=c;no=r+1;break;} r-=n;}
-  const box=$('#'+boxId); if(!box) return {col,no,label:col+no};
-  box.innerHTML=bagSVG(counts,{room:true,tight:!!tight});
-  const g=$$('.ball',box)[k], c=$('circle.b',g), cx=+c.getAttribute('cx'), cy=+c.getAttribute('cy');
+  const box=$('#'+boxId);
+  if(!box){ let r=ri(0,T-1),col=null,no=0; for(const c of CK){const n=counts[c]||0; if(r<n){col=c;no=r+1;break;} r-=n;} return {col,no,label:col+no}; }
+  if(box._anim){ try{box._anim.cancel();}catch(e){} box._anim=null; }
+  let balls=$$('.ball',box);
+  const same = box.dataset.room==='1' && box.dataset.tight===String(!!tight) && balls.length===T && CK.every(c=>balls.filter(b=>b.getAttribute('data-c')===c).length===(counts[c]||0));
+  if(!same){ box.innerHTML=bagSVG(counts,{room:true,tight:!!tight,labels:!tight}); box.dataset.room='1'; box.dataset.tight=String(!!tight); balls=$$('.ball',box); }
+  const g=balls[ri(0,balls.length-1)], col=g.getAttribute('data-c'), no=+g.getAttribute('data-i');
+  const c=$('circle.b',g), cx=+c.getAttribute('cx'), cy=+c.getAttribute('cy');
   g.parentNode.appendChild(g);
-  if(g.animate) g.animate([{transform:'translate(0px,0px) scale(1)'},{transform:`translate(${((150-cx)*.5).toFixed(1)}px,${(40-cy).toFixed(1)}px) scale(1.25)`,offset:.55},{transform:`translate(${(150-cx).toFixed(1)}px,${(-30-cy).toFixed(1)}px) scale(1.6)`}],{duration:950,easing:'cubic-bezier(.3,.7,.3,1)',fill:'forwards'});
+  if(g.animate) box._anim=g.animate([{transform:'translate(0px,0px) scale(1)'},{transform:`translate(${((150-cx)*.5).toFixed(1)}px,${(40-cy).toFixed(1)}px) scale(1.25)`,offset:.55},{transform:`translate(${(150-cx).toFixed(1)}px,${(-30-cy).toFixed(1)}px) scale(1.6)`}],{duration:620,easing:'cubic-bezier(.3,.7,.3,1)',fill:'forwards'});
   beep('tick'); return {col,no,label:col+no};
 }
 function trayHTML(col,label){return `Çekilen top: <span class="tball" style="background:${COL[col].fill};color:${COL[col].txt};${label.length>2?'font-size:.72em;':''}">${label}</span> (${COL[col].ad})`;}
@@ -762,6 +771,11 @@ function deckShuffle(id, st, after){
   deckReset(id); d.classList.remove('shuffle'); void d.offsetWidth; d.classList.add('shuffle'); beep('tick');
   setTimeout(()=>{ st.perm=permN(st.perm.length); if(document.body.contains(d)) $$('.pcard',d).forEach((x,j)=>{$('.front',x).textContent=st.perm[j];}); st.busy=false; if(after) after(); },650);
 }
+function liveSlider(sl,apply){ if(!sl) return; const lab=(sl.parentNode&&typeof sl.parentNode.querySelector==='function')?sl.parentNode.querySelector('b'):null;
+  sl.addEventListener('input',()=>{ if(lab) lab.textContent=sl.value; });
+  const reset=x=>{ sl.value=x; if(lab) lab.textContent=x; };
+  sl.addEventListener('change',()=>{ const id=sl.id, had=document.activeElement===sl; apply(+sl.value,reset);
+    if(had&&id){ const n=document.getElementById(id); if(n&&n!==document.activeElement) n.focus(); } }); }
 function stillHere(st){return stepState[cur.c+'-'+cur.s]===st;}
 function cntStepper(key,label,v){return `<div class="stepper cnt" data-key="${key}"><button data-d="-1" aria-label="azalt">−</button><span class="lbl">${label}</span><b>${v}</b><button data-d="1" aria-label="artır">+</button></div>`;}
 function bindCnt(el, st, onSet, max=3){
@@ -842,8 +856,8 @@ function c1Experiments(el, st){
   upd();
   $$('.tab',el).forEach(b=>b.addEventListener('click',()=>{if(st.busy)return;st.tab=b.dataset.t;render();}));
   bindCnt(el, st, ()=>{ st.last[T]=null; render(); });
-  const sl=$('#nSl'); if(sl){ sl.disabled=!!st.busy; sl.addEventListener('input',()=>{if(st.busy)return;st.n=+sl.value;st.found.cark=[];st.showAll.cark=false;st.last.cark=null;st.party.cark=false;render();}); }
-  const ks=$('#kSl1'); if(ks){ ks.addEventListener('input',()=>{if(st.busy)return;st.kN=+ks.value;st.perm=permN(st.kN);st.found.kart=[];st.showAll.kart=false;st.last.kart=null;st.party.kart=false;render();}); }
+  const sl=$('#nSl'); if(sl){ sl.disabled=!!st.busy; liveSlider(sl,(v,reset)=>{if(st.busy)return reset(st.n);st.n=v;st.found.cark=[];st.showAll.cark=false;st.last.cark=null;st.party.cark=false;render();}); }
+  const ks=$('#kSl1'); if(ks){ liveSlider(ks,(v,reset)=>{if(st.busy)return reset(st.kN);st.kN=v;st.perm=permN(st.kN);st.found.kart=[];st.showAll.kart=false;st.last.kart=null;st.party.kart=false;render();}); }
   if(T==='kart') bindDeck('c1deck', st, v=>record([String(v)]));
   $('#allBtn').addEventListener('click',()=>{st.showAll[T]=true;beep('tick');upd();});
   const btn=$('#doBtn'); if(st.busy) btn.disabled=true;
@@ -854,7 +868,7 @@ function c1Experiments(el, st){
     try{
       if(T==='para') arr=await Promise.all(Array.from({length:st.nC},(_,i)=>flipCoin('c1coin'+i,st.coins[i])));
       else if(T==='zar') arr=(await Promise.all(Array.from({length:st.nD},(_,i)=>rollDie('c1die'+i,st.dice[i])))).map(String);
-      else if(T==='torba'){ const r=drawFromBag('c1bag',BAG1); await wait(1000); arr=[r.label]; }
+      else if(T==='torba'){ const r=drawFromBag('c1bag',BAG1); await wait(640); arr=[r.label]; }
       else { const s1=$('#nSl'); if(s1) s1.disabled=true; const lab=st.slices[spinTo($('#rotor1'),st.slices,st)].label; await wait(3300); arr=[lab]; }
     } finally { st.busy=false; }
     if(!document.body.contains(btn)){ st.last[T]=arr; arr.forEach(o=>{ if(!found.includes(o)) found.push(o); }); if(stillHere(st)) render(); return; }
@@ -886,7 +900,7 @@ function c1Bag(el, st){
   $('#bagInfo').addEventListener('click',e=>{if(e.target.id==='showCnt'){st.show=true;draw();beep('ok');}});
   $('#drawBtn').addEventListener('click',async e=>{
     if(st.busy||!total(st.c)) return; st.busy=true; const btn=e.currentTarget; btn.disabled=true;
-    const r=drawFromBag('bagBox',st.c); await wait(1000); st.busy=false;
+    const r=drawFromBag('bagBox',st.c); await wait(640); st.busy=false;
     if(!document.body.contains(btn)){ if(stillHere(st)) render(); return; } btn.disabled=false;
     $('#drawTxt').innerHTML=trayHTML(r.col,r.label); beep('ok');
   });
@@ -936,6 +950,7 @@ function c2Balance(el, st){
       <div id="verdict" class="note purple" style="font-size:1.05em"></div>
       <div class="task">📝 <span><b>Görev:</b> Teraziyi önce dengeye getir, sonra sağ kefeyi ağır bastır. Bunu yaparken yalnız top sayılarını karşılaştırdığına dikkat et.</span></div></div></div></div>`;
   const draw=()=>{
+    if(!$('#verdict')) return;
     const a=st.c[st.A], b=st.c[st.B];
     const bag=$('#bag2'); if(bag) bag.outerHTML=bagSVG(st.c,{labels:false,cls:'small'}).replace('class="vis small"','class="vis small" id="bag2"');
     setBalance(a,b,st.A,st.B);
@@ -1013,7 +1028,7 @@ function c3Devices(el, st){
   const show=arr=>{ st.last[T]=arr; $('#c3res').innerHTML=resTxt(); $$('#c3pills .pill',el).forEach(p=>p.classList.toggle('on',arr.includes(p.textContent.split(':')[0]))); beep('ok'); };
   $$('.tab',el).forEach(b=>b.addEventListener('click',()=>{if(st.busy)return;st.tab=b.dataset.t;render();}));
   bindCnt(el, st, ()=>{ st.last[T]=null; render(); });
-  const sl=$('#nSl3b'); if(sl){ sl.addEventListener('input',()=>{if(st.busy)return;st.N=+sl.value;st.perm=permN(st.N);st.last.kart=null;render();}); }
+  const sl=$('#nSl3b'); if(sl){ liveSlider(sl,(v,reset)=>{if(st.busy)return reset(st.N);st.N=v;st.perm=permN(st.N);st.last.kart=null;render();}); }
   if(T==='kart') bindDeck('c3deck', st, v=>show([String(v)]));
   const btn=$('#c3Btn'); if(st.busy) btn.disabled=true;
   btn.addEventListener('click',async()=>{
@@ -1050,7 +1065,7 @@ function c3Spinner(el, st){
     <div>${info}
       <div class="task">📝 <span><b>Görev:</b> İki çarkı da birkaç kez çevir. Farklı dilimli çarkta dilimlerin büyüklüğü ile okun durduğu yer arasındaki ilişkiyi arkadaşlarınla tartış.</span></div></div></div></div>`;
   $$('.tab',el).forEach(b=>b.addEventListener('click',()=>{if(st.busy)return;st.mode=b.dataset.m;st.res=null;render();}));
-  const sl=$('#nSl3'); if(sl){ sl.disabled=!!st.busy; sl.addEventListener('input',()=>{if(st.busy)return;st.n=+sl.value;st.res=null;render();}); }
+  const sl=$('#nSl3'); if(sl){ sl.disabled=!!st.busy; liveSlider(sl,(v,reset)=>{if(st.busy)return reset(st.n);st.n=v;st.res=null;render();}); }
   if(st.busy) $('#spinBtn').disabled=true;
   $('#spinBtn').addEventListener('click',e=>{
     const btn=e.currentTarget; btn.disabled=true; $('#spinTxt').textContent='Çark dönüyor…';
@@ -1126,7 +1141,7 @@ function c4Ruler(el, st){
     <p class="muted" style="font-size:.8em">Torbada <b>T</b> top olsun ve bunların <b>k</b> tanesi kırmızı olsun. Tüm olası durumların sayısı T, istenen durumların sayısı k olduğu için kırmızı top çekme olasılığı ${F('k','T')} olur.</p>
     <div class="task">📝 <span><b>Görev:</b> İşareti önce 0’a, sonra 1’e götür ve her seferinde torbaya bak. İşareti 1’in ötesine götürmeyi de dene.</span></div></div>`;
   $('#kSl').addEventListener('input',e=>{st.k=+e.target.value;draw();});
-  $('#tSl').addEventListener('input',e=>{st.T=+e.target.value;if(st.k>st.T)st.k=st.T;draw();});
+  $('#tSl').addEventListener('input',e=>{st.T=+e.target.value;if(st.k>st.T)st.k=st.T;const ks=$('#kSl');ks.max=st.T;ks.value=st.k;draw();});
   draw();
 }
 const c4Example = exampleStep({ch:4,items:[
@@ -1219,7 +1234,7 @@ function c5Cards(el, st){
   };
   if(st.open) deckOpenAll('c5deck',f,st.perm);
   calc();
-  const sl=$('#nSl5'); sl.addEventListener('input',()=>{if(st.busy)return;st.N=+sl.value;st.perm=permN(st.N);st.open=false;st.reveal=false;render();});
+  const sl=$('#nSl5'); liveSlider(sl,(v,reset)=>{if(st.busy)return reset(st.N);st.N=v;st.perm=permN(st.N);st.open=false;st.reveal=false;render();});
   $$('.evbtn',el).forEach(b=>b.addEventListener('click',()=>{if(st.busy)return;st.p=+b.dataset.p;st.reveal=false;beep('tick');render();}));
   bindDeck('c5deck', st, v=>{ if(st.open){ st.open=false; st.reveal=false; calc(); } $('#c5res').innerHTML=`Seçilen kart: <b>${v}</b>. Bu olay <b>${f(v)?'gerçekleşti':'gerçekleşmedi'}</b>.`; beep('ok'); }, f);
   $('#cOpen').addEventListener('click',()=>{if(st.busy)return;st.open=true;st.reveal=false;deckOpenAll('c5deck',f,st.perm);$('#c5res').innerHTML='';calc();beep('tick');});
@@ -1260,7 +1275,7 @@ function c5Bag(el, st){
   const cb=$('#cmpBtn'); if(cb) cb.addEventListener('click',compare);
   $$('[data-draw]',el).forEach(b=>b.addEventListener('click',async()=>{
     const i=+b.dataset.draw; if(st.busy||!total(B[i])) return; st.busy=true; b.disabled=true;
-    const r=drawFromBag('bg'+i,B[i],st.nb>1); await wait(1000); st.busy=false;
+    const r=drawFromBag('bg'+i,B[i],st.nb>1); await wait(640); st.busy=false;
     if(!document.body.contains(b)){ if(stillHere(st)) render(); return; }
     b.disabled=false; $('#br'+i).innerHTML=trayHTML(r.col,r.label)+` <span>${r.col===st.t?'İstenen renk geldi.':'İstenen renk gelmedi.'}</span>`; beep('ok');
   }));
@@ -1549,11 +1564,16 @@ function updateChips(){
   $$('#chapters .chip').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.c,0)));
   const on=$('#chapters .chip.on'); if(on) on.scrollIntoView({block:'nearest',inline:'center'});
 }
+let animNext=true;
+addEventListener('resize',()=>{const st=$('#stage'); if(st) st.style.minHeight='';});
 function render(){
   const ch=CH[cur.c], fn=ch.steps[cur.s];
   const key=cur.c+'-'+cur.s; stepState[key]=stepState[key]||{};
-  const stage=$('#stage');
-  fn(stage, stepState[key]);
+  const stage=$('#stage'); const y=window.scrollY||0;
+  const isNew=animNext; stage.classList.toggle('static',!isNew); animNext=false;
+  stage.style.minHeight = isNew ? '' : Math.max(stage.offsetHeight,parseFloat(stage.style.minHeight)||0)+'px';
+  try{ fn(stage, stepState[key]); }
+  finally{ if(Math.abs((window.scrollY||0)-y)>1) window.scrollTo(0,y); }
   let idx=0; for(let i=0;i<cur.c;i++) idx+=CH[i].steps.length; idx+=cur.s;
   $('#prog').style.width=((idx+1)/TOTAL_STEPS*100)+'%';
   $('#where').textContent=`${ch.title} · ${cur.s+1}/${ch.steps.length}`;
@@ -1564,6 +1584,7 @@ function go(c,s){
   for(const k in stepState){ if(stepState[k].timer) clearInterval(stepState[k].timer); }
   const changed = c!==cur.c;
   cur={c,s}; if(changed) updateChips(); else $$('#chapters .chip').forEach((b,i)=>b.classList.toggle('on',i===c));
+  const stg=$('#stage'); if(stg) stg.style.minHeight=''; animNext=true;
   render(); window.scrollTo({top:0,behavior:'smooth'});
 }
 function next(){ const ch=CH[cur.c]; if(cur.s<ch.steps.length-1) go(cur.c,cur.s+1); else if(cur.c<CH.length-1) go(cur.c+1,0); }
