@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Olasılık Laboratuvarı · 8. Sınıf</title>
+<style>
+:root{
+  --bg1:#0b1026;--bg2:#1e1b4b;--card:#ffffff;--ink:#1e293b;--muted:#64748b;
+  --acc:#7c3aed;--acc2:#0d9488;--ok:#16a34a;--bad:#dc2626;--warn:#d97706;--line:#e2e8f0;
+  --ogren:#7c3aed;--gor:#0d9488;--ornek:#d97706;--yap:#e11d48;--oyun:#2563eb;
+  --radius:22px;--fs:clamp(15px, 0.95vw + 9px, 29px);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;font-size:var(--fs);color:var(--ink);
+  background:radial-gradient(1100px 650px at 85% -10%,#3b2a8a 0%,transparent 60%),radial-gradient(900px 600px at -10% 110%,#0f4c5c 0%,transparent 55%),linear-gradient(160deg,var(--bg1),var(--bg2));
+  background-attachment:fixed;display:flex;flex-direction:column;min-height:100vh;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:44px 44px;pointer-events:none;z-index:0}
+header,main,footer{position:relative;z-index:1}
+button{font:inherit;touch-action:manipulation}
+header{display:flex;align-items:center;gap:.6em;padding:.5em .8em;color:#fff}
+.brand{display:flex;align-items:center;gap:.5em;font-weight:800;white-space:nowrap;font-size:.95em;cursor:pointer}
+.brand small{display:block;font-weight:500;opacity:.75;font-size:.62em}
+.logo{width:2.1em;height:2.1em;flex:none}
+nav.chapters{display:flex;gap:.35em;overflow-x:auto;flex:1;scrollbar-width:none;padding:.2em}
+nav.chapters::-webkit-scrollbar{display:none}
+.chip{flex:none;border:0;border-radius:999px;padding:.4em .7em;font-size:.64em;font-weight:700;background:rgba(255,255,255,.1);color:#e9e7ff;cursor:pointer;display:flex;align-items:center;gap:.4em}
+.chip .n{display:inline-grid;place-items:center;min-width:1.65em;height:1.65em;border-radius:50%;background:rgba(255,255,255,.18);font-size:.9em}
+.chip.on{background:#fff;color:var(--acc)}
+.chip.on .n{background:var(--acc);color:#fff}
+.chip.done .n{background:#22c55e;color:#fff}
+.tools{display:flex;gap:.35em}
+.iconbtn{border:0;background:rgba(255,255,255,.12);color:#fff;width:2.4em;height:2.4em;border-radius:12px;font-size:.78em;cursor:pointer;display:grid;place-items:center}
+.iconbtn svg{width:1.3em;height:1.3em}
+main{flex:1;display:flex;justify-content:center;padding:.3em .8em .6em}
+.stage{width:100%;max-width:1320px;display:flex;flex-direction:column;gap:.75em}
+.card{background:var(--card);border-radius:var(--radius);padding:1.05em 1.3em;box-shadow:0 18px 50px rgba(0,0,0,.35);animation:rise .35s ease}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+footer{display:flex;align-items:center;justify-content:space-between;gap:.7em;padding:.45em .8em calc(.6em + env(safe-area-inset-bottom));color:#fff}
+.progress{flex:1;height:.5em;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#a78bfa,#2dd4bf);width:0;transition:width .4s}
+.where{font-size:.62em;opacity:.8;white-space:nowrap}
+.navbtn{border:0;border-radius:14px;padding:.6em 1.1em;font-weight:800;cursor:pointer;background:#fff;color:var(--acc);min-width:6.2em}
+.navbtn.ghost{background:rgba(255,255,255,.14);color:#fff}
+.navbtn:disabled{opacity:.3;cursor:default}
+
+h1{font-size:2.3em;line-height:1.05;margin:.15em 0 .3em}
+h2{font-size:1.45em;line-height:1.15;margin:.1em 0 .35em}
+h3{font-size:1.05em;margin:.2em 0 .3em}
+p{margin:.35em 0;line-height:1.45}
+.grad{background:linear-gradient(90deg,#7c3aed,#0d9488);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:1.2em}
+.muted{color:var(--muted)}
+.sub{color:var(--muted);margin-top:0}
+.tag{display:inline-block;font-size:.62em;font-weight:900;letter-spacing:.08em;color:#fff;border-radius:8px;padding:.25em .6em;vertical-align:middle}
+.tag.ogren{background:var(--ogren)}.tag.gor{background:var(--gor)}.tag.ornek{background:var(--ornek)}.tag.yap{background:var(--yap)}.tag.oyun{background:var(--oyun)}
+.kicker{font-size:.7em;font-weight:800;color:var(--muted);letter-spacing:.04em;display:flex;align-items:center;gap:.6em;margin-bottom:.2em}
+.two{display:grid;grid-template-columns:1fr;gap:1em;align-items:center}
+@media (min-width:820px){.two{grid-template-columns:1.05fr 1fr}.two.wide-left{grid-template-columns:1.3fr 1fr}.two.wide-right{grid-template-columns:1fr 1.25fr}}
+.center{display:flex;justify-content:center;align-items:center;flex-direction:column;gap:.5em}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:.7em}
+.concept{border:2px solid var(--line);border-radius:18px;padding:.75em .9em;background:#fafaff}
+.concept h3{display:flex;align-items:center;gap:.4em;color:var(--acc)}
+.concept .ex{font-size:.85em;color:#334155;background:#f1f5f9;border-radius:10px;padding:.4em .6em;margin-top:.4em}
+.ico{display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:10px;background:#ede9fe;flex:none}
+.note{border-left:6px solid var(--acc2);background:#f0fdfa;border-radius:12px;padding:.6em .8em;margin:.5em 0}
+.note.warn{border-color:var(--warn);background:#fffbeb}
+.note.purple{border-color:var(--acc);background:#f5f3ff}
+.task{display:flex;gap:.5em;align-items:flex-start;background:#eff6ff;border:2px dashed #93c5fd;border-radius:14px;padding:.55em .75em;font-size:.9em}
+.task b{color:#1d4ed8}
+.btn{border:0;border-radius:14px;padding:.6em 1.1em;font-weight:800;cursor:pointer;background:var(--acc);color:#fff;box-shadow:0 4px 0 #5b21b6;transition:transform .08s}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #5b21b6}
+.btn.big{font-size:1.15em;padding:.7em 1.4em}
+.btn.teal{background:var(--acc2);box-shadow:0 4px 0 #0f766e}
+.btn.amber{background:#f59e0b;box-shadow:0 4px 0 #b45309}
+.btn.light{background:#f1f5f9;color:#334155;box-shadow:0 4px 0 #cbd5e1}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:.5em;align-items:center}
+.tabs{display:flex;gap:.4em;flex-wrap:wrap;margin-bottom:.4em}
+.tab{border:2px solid var(--line);background:#fff;border-radius:12px;padding:.4em .8em;font-weight:700;cursor:pointer;color:#334155}
+.tab.on{border-color:var(--acc);background:#f5f3ff;color:var(--acc)}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .12em;font-weight:800}
+.frac>span:first-child{border-bottom:.09em solid currentColor;padding:0 .22em}
+.frac>span:last-child{padding:0 .22em}
+.eq{margin:0 .25em;font-weight:700}
+.num{font-weight:800}
+.big-out{font-size:1.5em;display:flex;align-items:center;flex-wrap:wrap;gap:.2em}
+.pill{display:inline-flex;align-items:center;gap:.3em;border-radius:999px;padding:.15em .6em;background:#f1f5f9;font-weight:700;font-size:.9em;margin:.12em}
+.pill.on{background:#fde68a;box-shadow:0 0 0 3px #f59e0b inset}
+.dot{display:inline-block;width:.9em;height:.9em;border-radius:50%;vertical-align:middle;border:2px solid rgba(0,0,0,.15)}
+.dot.K{background:#ef4444}.dot.M{background:#3b82f6}.dot.Y{background:#22c55e}.dot.S{background:#facc15}
+.steppers{display:grid;gap:.45em}
+.stepper{display:flex;align-items:center;gap:.5em;background:#f8fafc;border:2px solid var(--line);border-radius:14px;padding:.3em .45em}
+.stepper button{border:0;width:2.1em;height:2.1em;border-radius:12px;font-size:1.05em;font-weight:900;cursor:pointer;background:#e2e8f0;color:#334155}
+.stepper button:active{background:#cbd5e1}
+.stepper b{min-width:1.6em;text-align:center;font-size:1.2em}
+.stepper .lbl{flex:1;font-weight:700}
+.vis{width:100%;max-width:440px;max-height:56vh}
+.vis.small{max-width:300px}
+.vis.wide{max-width:620px}
+svg text{font-family:inherit}
+.ball.hi circle.b{stroke:#f59e0b;stroke-width:6}
+.ball.hi{animation:pulse 1s ease 2}
+@keyframes pulse{50%{transform:scale(1.18)}}
+.ball{transform-box:fill-box;transform-origin:center}
+.rotor{transition:transform 3.2s cubic-bezier(.12,.72,.14,1)}
+.die{width:4.2em;height:4.2em}
+.die rect{transition:fill .25s,stroke .25s}
+.die.on rect{fill:#ede9fe;stroke:#7c3aed;stroke-width:7}
+.die.on circle{fill:#5b21b6}
+.die.dim{opacity:.45}
+.dice-row{display:flex;flex-wrap:wrap;gap:.4em;justify-content:center}
+.dice-row .die{width:min(3.5em,13vw);height:min(3.5em,13vw)}
+.rolling{animation:shake .5s ease}
+@keyframes shake{20%{transform:rotate(-14deg)}40%{transform:rotate(12deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(5deg)}}
+.coin{animation:none}
+.coin.flip{animation:flip .9s ease}
+@keyframes flip{0%{transform:scaleX(1)}25%{transform:scaleX(0)}50%{transform:scaleX(1)}75%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(2.6em,1fr));gap:.35em;width:100%}
+.ncard{aspect-ratio:3/4;border-radius:10px;border:2px solid #cbd5e1;background:#fff;display:grid;place-items:center;font-weight:900;font-size:1.05em;transition:all .25s}
+.ncard.on{background:#7c3aed;border-color:#5b21b6;color:#fff;transform:translateY(-3px)}
+.evbtns{display:flex;flex-wrap:wrap;gap:.35em}
+.evbtn{border:2px solid var(--line);background:#fff;border-radius:999px;padding:.35em .75em;font-weight:700;cursor:pointer;font-size:.85em;color:#334155}
+.evbtn.on{border-color:var(--acc);background:var(--acc);color:#fff}
+.formula{display:flex;align-items:center;justify-content:center;gap:.4em;flex-wrap:wrap;font-size:1.15em;background:#f5f3ff;border-radius:16px;padding:.6em}
+.formula .frac{font-size:1em}
+.formula .frac>span{padding:.1em .5em}
+.steps3{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:.6em}
+.steps3 div{background:#f8fafc;border-radius:14px;padding:.6em .7em;border:2px solid var(--line)}
+.steps3 b.n{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--acc);color:#fff;margin-right:.3em}
+/* quiz */
+.quiz .qtop{display:flex;align-items:center;gap:.7em;flex-wrap:wrap;margin-bottom:.4em}
+.qcount{font-weight:800;color:var(--muted);font-size:.8em}
+.pips{display:flex;gap:.3em;margin-left:auto}
+.pip{width:.85em;height:.85em;border-radius:50%;background:#e2e8f0}
+.pip.cur{box-shadow:0 0 0 3px #c4b5fd}
+.pip.ok{background:#22c55e}.pip.no{background:#f59e0b}
+.qtext{font-size:1.18em;line-height:1.45;margin:.3em 0 .5em}
+.qvis{display:flex;justify-content:center;margin:.3em 0 .6em}
+.qvis .row .vis.small{max-height:20vh}
+.opts{display:grid;grid-template-columns:1fr;gap:.55em}
+@media (min-width:700px){.opts{grid-template-columns:1fr 1fr}.opts.c1{grid-template-columns:1fr}.opts.c3{grid-template-columns:1fr 1fr 1fr}}
+.opt{display:flex;align-items:center;gap:.6em;text-align:left;border:3px solid var(--line);background:#fff;border-radius:16px;padding:.55em .7em;cursor:pointer;color:var(--ink);min-height:3.1em;transition:border-color .15s,background .15s}
+.opt .ol{flex:none;display:grid;place-items:center;width:1.8em;height:1.8em;border-radius:10px;background:#f1f5f9;font-weight:900;color:#475569}
+.opt .ot{font-size:1.05em;font-weight:600}
+.opt.sel{border-color:var(--acc);background:#f5f3ff}
+.opt.sel .ol{background:var(--acc);color:#fff}
+.opt:disabled{opacity:.35;text-decoration:line-through;cursor:default}
+.qact{display:flex;justify-content:flex-end;margin-top:.7em;gap:.5em;flex-wrap:wrap}
+.fb{text-align:center}
+.fb .icon{width:3.2em;height:3.2em;border-radius:50%;display:grid;place-items:center;margin:0 auto .3em;font-size:1.6em;color:#fff;font-weight:900}
+.fb .icon.ok{background:var(--ok)}.fb .icon.no{background:#f59e0b}.fb .icon.sol{background:var(--acc)}
+.fb .answer{display:inline-flex;align-items:center;gap:.4em;font-size:1.25em;background:#f0fdf4;border:3px solid #86efac;border-radius:16px;padding:.35em .9em;margin:.3em 0}
+.fb .exp{max-width:46em;margin:.5em auto;text-align:left;background:#f8fafc;border-radius:14px;padding:.6em .9em;line-height:1.5}
+.fb .recap{font-size:.8em;color:var(--muted);max-width:46em;margin:0 auto}
+.fb .actions{display:flex;justify-content:center;gap:.6em;flex-wrap:wrap;margin-top:.6em}
+.stars{font-size:2.2em;letter-spacing:.1em}
+.stars .s{color:#e2e8f0}.stars .s.on{color:#f59e0b}
+/* game */
+.hud{display:flex;gap:.6em;flex-wrap:wrap;align-items:center;margin-bottom:.4em}
+.hud .box{background:#eff6ff;border-radius:12px;padding:.25em .7em;font-weight:800;color:#1e3a8a}
+.timer{flex:1;min-width:6em;height:.7em;background:#e2e8f0;border-radius:99px;overflow:hidden}
+.timer i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#f59e0b,#ef4444);background-size:300% 100%;width:100%}
+.levels{display:flex;gap:.35em;flex-wrap:wrap}
+.lv{width:2.2em;height:2.2em;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:900;cursor:pointer;color:#334155}
+.lv.on{border-color:var(--oyun);background:#dbeafe;color:#1d4ed8}
+.lv.solved{background:#22c55e;border-color:#16a34a;color:#fff}
+.mission{font-size:1.15em;background:#fefce8;border:3px solid #fde047;border-radius:16px;padding:.6em .8em;line-height:1.45}
+.modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:grid;place-items:center;z-index:50;padding:1em;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.modal .card{max-width:34em;width:100%;text-align:center}
+.switch{display:inline-flex;align-items:center;gap:.4em;font-weight:700;font-size:.85em;cursor:pointer;user-select:none}
+.switch input{width:1.2em;height:1.2em}
+.road{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:.55em}
+.road button{border:2px solid var(--line);background:#fff;border-radius:16px;padding:.6em;text-align:left;cursor:pointer;color:var(--ink)}
+.road button b{display:block;color:var(--acc);font-size:.75em}
+.summary li{margin:.35em 0;line-height:1.45}
+canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:60}
+.legend{display:flex;gap:.8em;flex-wrap:wrap;font-weight:700;font-size:.85em;justify-content:center}
+.legend span{display:inline-flex;align-items:center;gap:.3em}
+.sw{display:inline-block;width:1em;height:1em;border-radius:4px}
+.kpi{display:flex;gap:.6em;flex-wrap:wrap}
+.kpi div{flex:1;min-width:8em;background:#f8fafc;border-radius:14px;padding:.5em .7em;border:2px solid var(--line)}
+.kpi small{display:block;color:var(--muted);font-weight:700;font-size:.72em}
+.kpi b{font-size:1.25em}
+input[type=range]{width:100%;accent-color:var(--acc);height:2em}
+.slider-row{display:flex;align-items:center;gap:.6em}
+.slider-row>span{white-space:nowrap}
+.slider-row b{min-width:2em;text-align:center;font-size:1.2em}
+@media (max-width:560px){h1{font-size:1.8em}.brand>div{display:none}.where{display:none}.card{padding:.85em .9em}}
+
+/* ===== Tarz 2 · Kareli defter ===== */
+:root{--acc:#2563eb;--acc2:#16a34a;--ogren:#2563eb;--gor:#16a34a;--ornek:#f97316;--yap:#e11d48;--oyun:#7c3aed;--edge:#1e293b;--hl:#fde68a}
+body{background:#fffdf6;background-image:linear-gradient(#dbeafe 1.5px,transparent 1.5px),linear-gradient(90deg,#dbeafe 1.5px,transparent 1.5px);background-size:34px 34px;background-attachment:fixed}
+body::before{inset:0 auto 0 56px;width:3px;background:#fca5a5;background-image:none}
+canvas#bgfx{position:fixed;inset:0;z-index:0;pointer-events:none}
+header{color:var(--ink);background:rgba(255,253,246,.93);border-bottom:3px solid var(--hl)}
+.chip{background:#fff;color:#334155;border:2px solid #cbd5e1}
+.chip .n{background:var(--hl);color:#78350f}
+.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.chip.on .n{background:#fff;color:var(--acc)}
+.chip.done .n{background:#22c55e;color:#fff}
+.iconbtn{background:#fff;color:var(--ink);border:2px solid var(--edge)}
+.card{background:#fff;border:3px solid var(--edge);box-shadow:7px 7px 0 var(--hl);border-radius:18px}
+footer{color:var(--ink);background:rgba(255,253,246,.93);border-top:3px solid var(--hl)}
+.progress{background:#fff;border:2px solid var(--edge);height:.75em}
+.progress i{background:#f97316}
+.where{opacity:1;color:#475569}
+.navbtn{background:var(--acc);color:#fff;border:2px solid var(--edge);box-shadow:3px 3px 0 var(--edge)}
+.navbtn.ghost{background:#fff;color:var(--ink)}
+.grad{background:linear-gradient(90deg,#2563eb,#f97316);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{background:#f97316;border:2px solid var(--edge);box-shadow:3px 3px 0 var(--edge)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
+.btn.teal{background:#2563eb;box-shadow:3px 3px 0 var(--edge)}
+.btn.amber{background:#facc15;color:#422006;box-shadow:3px 3px 0 var(--edge)}
+.btn.light{background:#fff;color:var(--ink);box-shadow:3px 3px 0 var(--edge)}
+.concept{border:2px dashed #94a3b8;background:#fff}
+.concept h3{color:#1d4ed8}
+.ico{background:#fef3c7}
+.tab{border:2px dashed #94a3b8}
+.tab.on{border:2px solid var(--acc);background:#dbeafe;color:#1d4ed8}
+.task{background:#fffbeb;border:2px dashed #f59e0b}
+.task b{color:#c2410c}
+.opt.sel{border-color:var(--acc);background:#eff6ff}
+.opt.sel .ol{background:var(--acc)}
+.stepper{background:#fff;border:2px solid #cbd5e1}
+.stepper button{background:#fef3c7;border:2px solid var(--edge)}
+.evbtn{border:2px dashed #94a3b8}
+.evbtn.on{background:var(--acc);border:2px solid var(--edge);color:#fff}
+.evbtn.on .dot{border-color:#fff;box-shadow:0 0 0 1px #1e293b}
+.formula{background:#eff6ff;border:2px dashed #93c5fd}
+.mission{border:3px solid var(--edge);box-shadow:4px 4px 0 var(--hl)}
+.modal{background:rgba(255,253,246,.65)}
+.pill{background:#fff;border:2px solid #93c5fd;color:#1e3a8a}
+.pill.on{background:#fde68a;box-shadow:none;border-color:#f59e0b}
+.pill.q{border-style:dashed;color:#94a3b8;border-color:#cbd5e1}
+.ncard.on{background:#2563eb;border-color:var(--edge)}
+.die.on rect{fill:#dbeafe;stroke:#2563eb}
+.die.on circle{fill:#1d4ed8}
+.kpi div{background:#fff;border:2px dashed #cbd5e1}
+/* zar (3B) */
+.die3d{--s:6em;--half:3em;width:var(--s);height:var(--s);perspective:700px;margin:.9em auto 1.3em;position:relative;flex:none}
+.lift{width:100%;height:100%;transform-style:preserve-3d}
+.jump .lift{animation:jump 1.3s ease}
+.die3d .lift{transform:rotateX(-58deg) rotateY(28deg)}
+.die3d.jump .lift{animation:djump 1.3s ease}
+@keyframes djump{0%{transform:rotateX(-58deg) rotateY(28deg)}30%{transform:translateY(-1.9em) rotateX(-58deg) rotateY(28deg)}65%{transform:translateY(-.25em) rotateX(-58deg) rotateY(28deg)}100%{transform:rotateX(-58deg) rotateY(28deg)}}
+@keyframes jump{30%{transform:translateY(-1.9em)}65%{transform:translateY(-.25em)}100%{transform:none}}
+.die3d .cube{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform 1.3s cubic-bezier(.2,.85,.25,1)}
+.die3d .f{position:absolute;inset:0}
+.die3d .f .die{width:100%;height:100%}
+.die3d .f .die rect{fill:#fff;stroke:#1e293b;stroke-width:5}
+.die3d .f .die circle{fill:#f97316}
+.sh{position:absolute;left:12%;right:12%;bottom:-1.1em;height:.6em;border-radius:50%;background:rgba(30,41,59,.18);filter:blur(3px)}
+/* madeni para (3B) */
+.coin3d{width:6.8em;height:6.8em;perspective:700px;margin:.6em auto 1.2em;position:relative;flex:none}
+.coin3d .coinin{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform 1.4s cubic-bezier(.2,.85,.25,1)}
+.coin3d .f{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.coin3d .f.b{transform:rotateY(180deg)}
+.coin3d .f svg{width:100%;height:100%}
+/* kart destesi */
+.deck{display:grid;gap:.4em;width:100%;max-width:21em;margin:0 auto}
+.pcard{aspect-ratio:3/4;perspective:500px;transition:transform .35s,opacity .35s;position:relative}
+.pcard .in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s}
+.pcard .fc{position:absolute;inset:0;border-radius:9px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;font-weight:900;font-size:1.5em}
+.pcard .back{background-color:#2563eb;border:2px solid var(--edge);background-image:radial-gradient(#93c5fd 2px,transparent 2px);background-size:9px 9px}
+.pcard .front{background:#fff;border:2px solid var(--edge);transform:rotateY(180deg);color:#f97316}
+.pcard.open .in{transform:rotateY(180deg)}
+.pcard.drawn{transform:translateY(-.4em) scale(1.15) rotate(-3deg);z-index:2}
+.pcard.dim{opacity:.5}
+.pcard.hit .front{background:#dcfce7;color:#166534}
+.pcard.miss .front{background:#fee2e2;color:#991b1b}
+.deck.shuffle .pcard{animation:shuf .5s ease}
+@keyframes shuf{30%{transform:translate(.25em,-.2em) rotate(6deg)}60%{transform:translate(-.25em,.1em) rotate(-5deg)}}
+.tray{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.45em;font-weight:800;min-height:2.6em;text-align:center}
+.tball{width:2.3em;height:2.3em;border-radius:50%;display:inline-grid;place-items:center;font-weight:900;border:3px solid var(--edge);animation:pop .4s ease}
+@keyframes pop{from{transform:scale(.3)}}
+.found{font-weight:800;color:#c2410c}
+.pickgrid{display:flex;flex-wrap:wrap;gap:.5em;justify-content:center;margin:.4em 0}
+.pk{border:3px solid #cbd5e1;background:#fff;border-radius:14px;padding:.3em;cursor:pointer;min-width:3.2em;min-height:3.2em;display:grid;place-items:center;font-weight:900;font-size:1.1em;color:var(--ink)}
+.pk.sel{border-color:var(--acc);background:#dbeafe;box-shadow:3px 3px 0 var(--edge)}
+.pk .die{width:3em;height:3em}
+.pk.txt{font-size:.88em;padding:.5em .8em;font-weight:700;max-width:22em;text-align:left}
+.pk.crd{aspect-ratio:3/4;min-width:2.8em;border-color:#94a3b8}
+/* duyarlı düzen: telefon / tablet / bilgisayar / akıllı tahta */
+@media (min-width:820px) and (max-width:1023px){.two,.two.wide-left,.two.wide-right{grid-template-columns:1fr 1fr}}
+@media (max-height:820px) and (min-width:820px){.vis{max-height:36vh}.bagsvg .vis{max-height:21vh}.stepper{padding-top:.1em;padding-bottom:.1em}.steppers{gap:.35em}.bags.n2 .bagsvg .vis,.bags.n3 .bagsvg .vis{max-height:22vh}.die3d{--s:5em;--half:2.5em}.coin3d{width:5.6em;height:5.6em}h2{font-size:1.3em}.card{padding:.85em 1.1em}}
+@media (max-width:560px){
+  body::before{left:18px}
+  header{gap:.35em;padding:.4em .5em}
+  
+  .die3d{--s:5em;--half:2.5em}.coin3d{width:5.6em;height:5.6em}
+  .card{box-shadow:4px 4px 0 var(--hl)}
+  .navbtn{min-width:auto;padding:.55em .9em}
+  .btn.big{font-size:1em}
+  .deck{max-width:100%}
+}
+@media (min-width:1700px){.stage{max-width:1560px}}
+@media (min-width:1600px) and (min-height:950px){.die3d{--s:7.5em;--half:3.75em}.coin3d{width:8.2em;height:8.2em}}
+@media (max-width:560px){.vis{max-height:38vh}}
+
+footer{position:sticky;bottom:0;z-index:5}
+.die3d .f svg{width:100%;height:100%;display:block}
+.die3d .f.core{background:#e4ddcd;border-radius:10%}
+.devrow{display:flex;gap:1.4em;justify-content:center;align-items:center;flex-wrap:wrap;width:100%}
+.devrow.n2 .die3d{--s:5em;--half:2.5em}.devrow.n3 .die3d{--s:4.2em;--half:2.1em}
+.devrow.n2 .coin3d{width:5.6em;height:5.6em}.devrow.n3 .coin3d{width:4.6em;height:4.6em}
+.stepper.cnt{max-width:16em;margin:0 auto}
+.pcard{border:0;padding:0;background:none;cursor:pointer;font:inherit;color:inherit}
+.deck .pcard:not(.open):hover .back{filter:brightness(1.08)}
+.bags{display:grid;gap:.7em}
+.bags.n1{grid-template-columns:minmax(0,24em);justify-content:center}
+.bags.n2{grid-template-columns:1fr 1fr}.bags.n3{grid-template-columns:1fr 1fr 1fr}
+.bagbox{border:2px dashed #94a3b8;border-radius:16px;padding:.4em;text-align:center;transition:background .2s,border-color .2s}
+.bagbox.ed{border:3px solid var(--acc);background:#eff6ff}
+.bagbox.over{background:#fef3c7;border-color:#f59e0b}
+.bagtitle{font-weight:900;color:#1d4ed8}
+.bagsvg .vis{max-height:28vh}
+.ball.picked circle.b{stroke:#f97316;stroke-width:6}
+@media (min-width:820px){.baglab.one{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:1em;align-items:start}.baglab.one .bagctl{grid-template-columns:1fr;margin-top:0!important}.baglab.one .bags.n1{grid-template-columns:1fr}}
+.bags.n2 .bagsvg .vis,.bags.n3 .bagsvg .vis{max-height:24vh}
+.bags.n2 .bagsvg svg,.bags.n3 .bagsvg svg{touch-action:none;cursor:grab}
+@media (max-width:560px){.bags.n3{grid-template-columns:1fr 1fr}.bags.n3 .bagbox:last-child{grid-column:1 / -1;max-width:60%;justify-self:center;width:100%}.bags.n2 .bagsvg .vis,.bags.n3 .bagsvg .vis{max-height:30vh}.evbtn{min-height:2.6em;padding:.45em .8em}.switch input{width:1.4em;height:1.4em}}
+.btn.small{font-size:.78em;padding:.4em .75em}
+.tray.small{font-size:.85em;min-height:2em}
+.dragball{position:fixed;width:2.3em;height:2.3em;border-radius:50%;border:3px solid #1e293b;pointer-events:none;transform:translate(-50%,-50%);z-index:90;box-shadow:3px 3px 0 #fde68a}
+.vis{max-height:44vh}
+@media (max-width:560px){.bags.n3{gap:.3em}.bagbox{padding:.2em}.bags .btn.small{font-size:.8em;padding:.55em .7em;min-height:2.6em}.devrow{gap:.7em}}
+</style>
+</head>
+<body>
+<canvas id="bgfx" aria-hidden="true"></canvas>
+<header>
+  <div class="brand" id="brand" title="Başa dön">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><path d="M24 6h16v4h-3v14l15 26a6 6 0 0 1-5 9H17a6 6 0 0 1-5-9l15-26V10h-3z" fill="#fff" stroke="#1e293b" stroke-width="2.5"/><path d="M15 46h34l3 5a3 3 0 0 1-3 4H15a3 3 0 0 1-3-4z" fill="#f97316"/><circle cx="26" cy="44" r="3" fill="#2dd4bf"/><circle cx="36" cy="40" r="2.4" fill="#facc15"/><circle cx="33" cy="49" r="2.2" fill="#ef4444"/></svg>
+    <div>Olasılık Laboratuvarı<small>8. Sınıf · Basit Olayların Olma Olasılığı</small></div>
+  </div>
+  <nav class="chapters" id="chapters" aria-label="Bölümler"></nav>
+  <div class="tools">
+    <button class="iconbtn" id="soundBtn" title="Ses aç/kapat" aria-label="Ses"></button>
+    <button class="iconbtn" id="fsBtn" title="Tam ekran" aria-label="Tam ekran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</header>
+<main><div class="stage" id="stage"></div></main>
+<footer>
+  <button class="navbtn ghost" id="prevBtn">◀ Geri</button>
+  <div class="where" id="where"></div>
+  <div class="progress"><i id="prog"></i></div>
+  <button class="navbtn" id="nextBtn">İleri ▶</button>
+</footer>
+<canvas id="confetti"></canvas>
+
+<script>
+"use strict";
+/* ============ Yardımcılar ============ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b];}return a||1;}
+function simp(n,d){if(n===0)return[0,1];const g=gcd(n,d);return[n/g,d/g];}
+function F(n,d){return d===1?`<span class="num">${n}</span>`:`<span class="frac"><span>${n}</span><span>${d}</span></span>`;}
+/* sadeleşmiş gösterim */
+function FR(n,d){const[a,b]=simp(n,d);return F(a,b);}
+/* n/d = sade hâli (farklıysa) */
+function FS(n,d){const[a,b]=simp(n,d);let s=F(n,d);if(a!==n||b!==d)s+=`<span class="eq">=</span>${F(a,b)}`;return s;}
+const isPrime = x => { if (x < 2) return false; for (let i = 2; i * i <= x; i++) if (x % i === 0) return false; return true; };
+const mod = (a, m) => ((a % m) + m) % m;
+
+const COL = {
+  K:{ad:'kırmızı',Ad:'Kırmızı',fill:'#ef4444',dark:'#b91c1c',txt:'#fff'},
+  M:{ad:'mavi',Ad:'Mavi',fill:'#3b82f6',dark:'#1d4ed8',txt:'#fff'},
+  Y:{ad:'yeşil',Ad:'Yeşil',fill:'#22c55e',dark:'#15803d',txt:'#fff'},
+  S:{ad:'sarı',Ad:'Sarı',fill:'#facc15',dark:'#a16207',txt:'#422006'}
+};
+const CK = ['K','M','Y','S'];
+const total = c => CK.reduce((s,k)=>s+(c[k]||0),0);
+
+/* ============ Ses ============ */
+let soundOn = true, actx = null;
+function beep(kind){
+  if(!soundOn) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const notes = kind==='ok'?[660,880]:kind==='no'?[300,220]:kind==='win'?[523,659,784,1046]:[520];
+    notes.forEach((f,i)=>{
+      const o=actx.createOscillator(), g=actx.createGain();
+      o.type='sine'; o.frequency.value=f; o.connect(g); g.connect(actx.destination);
+      const t=actx.currentTime+i*0.11;
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.18,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.2);
+      o.start(t); o.stop(t+0.22);
+    });
+  }catch(e){}
+}
+function drawSoundIcon(){
+  $('#soundBtn').innerHTML = soundOn
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6"/></svg>';
+}
+
+/* ============ Konfeti ============ */
+function confetti(){
+  const cv=$('#confetti'), ctx=cv.getContext('2d');
+  cv.width=innerWidth; cv.height=innerHeight;
+  const cols=['#ef4444','#3b82f6','#22c55e','#facc15','#a855f7','#14b8a6'];
+  const P=Array.from({length:140},()=>({x:innerWidth/2+(Math.random()-.5)*innerWidth*.4,y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*7+4,c:pick(cols),a:Math.random()*6,va:(Math.random()-.5)*.4}));
+  let t=0;
+  (function frame(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    P.forEach(p=>{p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle=p.c;ctx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);ctx.restore();});
+    if(++t<130) requestAnimationFrame(frame); else ctx.clearRect(0,0,cv.width,cv.height);
+  })();
+}
+
+/* ============ Görseller (SVG) ============ */
+function bagSVG(counts, opt = {}){
+  const hi = opt.hi ?? -1;
+  const balls=[]; CK.forEach(c=>{for(let i=1;i<=(counts[c]||0);i++)balls.push({c,i});});
+  const n=balls.length;
+  let inner='';
+  if(n){
+    const ax=72,aw=156,ay=122,ah=152;
+    const cols=Math.max(1,Math.ceil(Math.sqrt(n*aw/ah)));
+    const rows=Math.ceil(n/cols);
+    const cell=Math.min(aw/cols,ah/rows);
+    const r=Math.min(cell*0.44,24);
+    balls.forEach((b,k)=>{
+      const row=Math.floor(k/cols), col=k%cols;
+      const inRow = row===rows-1 ? n-row*cols : cols;
+      const x0 = ax + (aw - inRow*cell)/2;
+      const cx = x0 + col*cell + cell/2;
+      const cy = ay + ah - row*cell - cell/2;
+      const C=COL[b.c];
+      const lab = opt.labels===false ? '' : (r>=11 ? `<text x="${cx}" y="${cy+r*0.28}" text-anchor="middle" font-size="${(r*0.78).toFixed(1)}" font-weight="800" fill="${C.txt}">${b.c}${b.i}</text>` : '');
+      inner+=`<g class="ball ${k===hi?'hi':''}" data-c="${b.c}"><circle cx="${cx}" cy="${cy}" r="${r+7}" fill="transparent"/><circle class="b" cx="${cx}" cy="${cy}" r="${r}" fill="${C.fill}" stroke="${C.dark}" stroke-width="2"/><circle cx="${cx-r*.35}" cy="${cy-r*.35}" r="${r*.16}" fill="#fff" opacity=".4"/>${lab}</g>`;
+    });
+  } else {
+    inner = `<text x="150" y="210" text-anchor="middle" font-size="20" fill="#8b6b42" font-weight="700">Torba boş</text>`;
+  }
+  return `<svg class="vis ${opt.cls||''}" viewBox="${opt.tight?(opt.room?'32 -80 236 375':'32 60 236 235'):opt.room?'0 -80 300 380':'0 0 300 300'}" role="img" aria-label="Torba">
+    <path d="M95 80 C68 112 40 152 42 206 C44 262 90 290 150 290 C210 290 256 262 258 206 C260 152 232 112 205 80 Z" fill="#fff" stroke="#1e293b" stroke-width="5"/>
+    <path d="M60 150 C58 180 62 220 80 250" stroke="#dbeafe" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <ellipse cx="150" cy="80" rx="55" ry="13" fill="#1e293b" opacity=".3"/>
+    <path d="M95 80 C120 67 180 67 205 80" fill="none" stroke="#1e293b" stroke-width="5"/>
+    <path d="M104 98 Q150 110 196 98" stroke="#f97316" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="10 6"/>
+    ${inner}
+  </svg>`;
+}
+
+function slicePt(a,R,cx=150,cy=150){const t=a*Math.PI/180;return[(cx+R*Math.sin(t)).toFixed(2),(cy-R*Math.cos(t)).toFixed(2)];}
+function spinnerSVG(slices, id, rot = 0){
+  const tot=slices.reduce((s,x)=>s+x.w,0);
+  let a=0, paths='', labels='';
+  const R=130;
+  if(slices.length===1){
+    paths=`<circle cx="150" cy="150" r="${R}" fill="${slices[0].color}" stroke="#fff" stroke-width="3"/>`;
+    labels=`<text x="150" y="80" text-anchor="middle" font-size="26" font-weight="900" fill="#fff">${slices[0].label}</text>`;
+  } else slices.forEach(s=>{
+    const a0=a, a1=a+360*s.w/tot; a=a1;
+    const p0=slicePt(a0,R), p1=slicePt(a1,R), large=(a1-a0)>180?1:0;
+    paths+=`<path d="M150 150 L${p0[0]} ${p0[1]} A${R} ${R} 0 ${large} 1 ${p1[0]} ${p1[1]} Z" fill="${s.color}" stroke="#fff" stroke-width="3"/>`;
+    const m=slicePt((a0+a1)/2,R*0.68);
+    const fs = slices.length>9?18:slices.length>6?22:26;
+    labels+=`<text x="${m[0]}" y="${(+m[1]+fs*0.35).toFixed(1)}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="${s.txt||'#fff'}">${s.label}</text>`;
+  });
+  return `<svg class="vis small" viewBox="0 0 300 300" role="img" aria-label="Çark">
+    <circle cx="150" cy="154" r="138" fill="#0f172a" opacity=".12"/>
+    <g id="${id}" class="rotor" style="transform-origin:150px 150px;transform:rotate(${rot}deg)">${paths}${labels}<circle cx="150" cy="150" r="138" fill="none" stroke="#1e293b" stroke-width="8"/></g>
+    <circle cx="150" cy="150" r="16" fill="#1e293b"/><circle cx="150" cy="150" r="6" fill="#fff"/>
+    <path d="M150 40 L134 6 L166 6 Z" fill="#f59e0b" stroke="#1e293b" stroke-width="4" stroke-linejoin="round"/>
+  </svg>`;
+}
+/* Çevirme: hedef açı düzgün dağılımlı seçilir (dilim büyüklüğüyle orantılı şans) */
+function spinTo(rotorEl, slices, st){
+  const tot=slices.reduce((s,x)=>s+x.w,0);
+  let r=Math.random()*tot, idx=0;
+  while(idx<slices.length-1 && r>=slices[idx].w){ r-=slices[idx].w; idx++; }
+  let a0=0; for(let i=0;i<idx;i++) a0+=360*slices[i].w/tot;
+  const span=360*slices[idx].w/tot, m=Math.min(2.5,span/4);
+  const u=a0+m+Math.random()*(span-2*m);
+  const prev=st.rot||0;
+  const target=prev+360*5+mod(-u-prev,360);
+  st.rot=target;
+  rotorEl.style.transform=`rotate(${target}deg)`;
+  return idx;
+}
+const PIPS={1:[[50,50]],2:[[29,29],[71,71]],3:[[27,27],[50,50],[73,73]],4:[[29,29],[71,29],[29,71],[71,71]],5:[[27,27],[73,27],[50,50],[27,73],[73,73]],6:[[30,25],[70,25],[30,50],[70,50],[30,75],[70,75]]};
+function dieSVG(v, cls = ''){
+  return `<svg viewBox="0 0 100 100" class="die ${cls}" role="img" aria-label="Zar ${v}"><rect x="5" y="5" width="90" height="90" rx="18" fill="#fff" stroke="#334155" stroke-width="4"/>${PIPS[v].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="#1e293b"/>`).join('')}</svg>`;
+}
+function coinSVG(face){
+  const t = face==='T' ? 'TURA' : 'YAZI';
+  return `<svg viewBox="0 0 200 200" class="vis small coin" id="coin" role="img" aria-label="${t}"><circle cx="100" cy="100" r="88" fill="#fbbf24" stroke="#b45309" stroke-width="8"/><circle cx="100" cy="100" r="70" fill="none" stroke="#d97706" stroke-width="4" stroke-dasharray="6 6"/><text x="100" y="114" text-anchor="middle" font-size="40" font-weight="900" fill="#78350f">${t}</text></svg>`;
+}
+function svgFrac(x,y,n,d,fs=18,col='#334155'){
+  if(d===1) return `<text x="${x}" y="${y+fs*0.35}" text-anchor="middle" font-size="${fs+2}" font-weight="800" fill="${col}">${n}</text>`;
+  return `<text x="${x}" y="${y-3}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${col}">${n}</text><line x1="${x-fs*0.6}" x2="${x+fs*0.6}" y1="${y+1}" y2="${y+1}" stroke="${col}" stroke-width="2.4"/><text x="${x}" y="${y+fs+2}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${col}">${d}</text>`;
+}
+function rulerSVG(n, d){
+  const X=v=>50+500*v;
+  let s=`<svg class="vis wide" viewBox="0 0 600 175" role="img" aria-label="Olasılık cetveli">
+  <defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#fecaca"/><stop offset=".5" stop-color="#e9d5ff"/><stop offset="1" stop-color="#bbf7d0"/></linearGradient></defs>
+  <rect x="50" y="72" width="500" height="18" rx="9" fill="url(#rg)" stroke="#94a3b8" stroke-width="2"/>`;
+  [[0,1],[1,4],[1,2],[3,4],[1,1]].forEach(([a,b])=>{const x=X(a/b);s+=`<line x1="${x}" x2="${x}" y1="66" y2="96" stroke="#475569" stroke-width="3"/>`+svgFrac(x,118,a,b,17);});
+  s+=`<text x="${X(0)}" y="166" text-anchor="middle" font-size="16" font-weight="800" fill="#b91c1c">İmkânsız</text>
+      <text x="${X(.5)}" y="166" text-anchor="middle" font-size="16" font-weight="800" fill="#6d28d9">Yarı yarıya</text>
+      <text x="${X(1)}" y="166" text-anchor="middle" font-size="16" font-weight="800" fill="#15803d">Kesin</text>`;
+  if(n!=null){
+    const v=n/d, x=X(v);
+    s+=`<g style="transition:transform .45s" transform="translate(${x} 0)"><path d="M0 68 L-13 44 L13 44 Z" fill="#7c3aed"/><rect x="-34" y="4" width="68" height="40" rx="10" fill="#7c3aed"/>${(()=>{const[a,b]=simp(n,d);return b===1?`<text x="0" y="32" text-anchor="middle" font-size="22" font-weight="900" fill="#fff">${a}</text>`:`<text x="0" y="21" text-anchor="middle" font-size="15" font-weight="900" fill="#fff">${a}</text><line x1="-11" x2="11" y1="25" y2="25" stroke="#fff" stroke-width="2"/><text x="0" y="40" text-anchor="middle" font-size="15" font-weight="900" fill="#fff">${b}</text>`;})()}</g>`;
+  }
+  return s+'</svg>';
+}
+/* Terazi: güncellemeler animasyonlu olsun diye bir kez çizilir, sonra setBalance ile güncellenir */
+function balanceSVG(){
+  return `<svg class="vis" viewBox="0 0 400 300" id="balance" role="img" aria-label="Terazi">
+    <path d="M150 288 L250 288 L222 262 L178 262 Z" fill="#475569"/><rect x="194" y="70" width="12" height="196" rx="5" fill="#64748b"/>
+    <g id="beam" style="transform-origin:200px 70px;transition:transform .7s cubic-bezier(.3,1.4,.5,1)"><rect x="45" y="64" width="310" height="12" rx="6" fill="#334155"/></g>
+    <circle cx="200" cy="70" r="11" fill="#f59e0b" stroke="#1e293b" stroke-width="3"/>
+    <g id="panL" style="transition:transform .7s cubic-bezier(.3,1.4,.5,1)"><line x1="50" y1="70" x2="22" y2="150" stroke="#94a3b8" stroke-width="2.5"/><line x1="50" y1="70" x2="78" y2="150" stroke="#94a3b8" stroke-width="2.5"/><path d="M12 150 Q50 182 88 150 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="3"/><g id="ballsL"></g></g>
+    <g id="panR" style="transition:transform .7s cubic-bezier(.3,1.4,.5,1)"><line x1="350" y1="70" x2="322" y2="150" stroke="#94a3b8" stroke-width="2.5"/><line x1="350" y1="70" x2="378" y2="150" stroke="#94a3b8" stroke-width="2.5"/><path d="M312 150 Q350 182 388 150 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="3"/><g id="ballsR"></g></g>
+  </svg>`;
+}
+function panBalls(cx, n, C){
+  /* kefe üstüne üçgen yığın: 4-3-2-1 ... en çok 15 top; fazlası sayıyla */
+  let s='', placed=0, row=0; const r=8.5, perRow=[5,4,3,2,1];
+  const shown=Math.min(n,15);
+  while(placed<shown){
+    const k=Math.min(perRow[row],shown-placed);
+    for(let i=0;i<k;i++){const x=cx+(i-(k-1)/2)*r*2.05, y=142-row*r*1.8;s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${C.fill}" stroke="${C.dark}" stroke-width="1.5"/>`;}
+    placed+=k; row++;
+  }
+  if(n>15) s+=`<text x="${cx}" y="60" text-anchor="middle" font-size="16" font-weight="800" fill="#334155">${n} top</text>`;
+  return s;
+}
+function setBalance(a,b,cA,cB){
+  const ang=Math.max(-14,Math.min(14,(b-a)*3.5));
+  const rad=ang*Math.PI/180;
+  const Lx=200-150*Math.cos(rad), Ly=70-150*Math.sin(rad);
+  const Rx=200+150*Math.cos(rad), Ry=70+150*Math.sin(rad);
+  $('#beam').style.transform=`rotate(${ang}deg)`;
+  $('#panL').style.transform=`translate(${(Lx-50).toFixed(1)}px,${(Ly-70).toFixed(1)}px)`;
+  $('#panR').style.transform=`translate(${(Rx-350).toFixed(1)}px,${(Ry-70).toFixed(1)}px)`;
+  $('#ballsL').innerHTML=panBalls(50,a,COL[cA]);
+  $('#ballsR').innerHTML=panBalls(350,b,COL[cB]);
+}
+
+/* ============ Durum ============ */
+const store = { quiz:{}, game:{best:0, solved:[]} };
+try{ const saved=JSON.parse(localStorage.getItem('olasilikLab8')||'null'); if(saved){ Object.assign(store.quiz, saved.quiz||{}); store.game=Object.assign(store.game, saved.game||{}); } }catch(e){}
+function save(){ try{ localStorage.setItem('olasilikLab8', JSON.stringify(store)); }catch(e){} }
+const stepState = {};
+
+/* ============ Ortak parçalar ============ */
+function kick(chNo, tag, label){
+  const names={ogren:'ÖĞREN',gor:'GÖR',ornek:'ÖRNEK',yap:'YAP',oyun:'OYUN'};
+  return `<div class="kicker">${chNo?`<span>BÖLÜM ${chNo}</span>`:''}<span class="tag ${tag}">${names[tag]}</span>${label?`<span>${label}</span>`:''}</div>`;
+}
+function bindSteppers(el, counts, max, onChange, min = 0, busy){
+  $$('.stepper:not(.cnt)', el).forEach(sp=>{
+    const c=sp.dataset.c;
+    $$('button', sp).forEach(btn=>btn.addEventListener('click',()=>{
+      if(busy&&busy()) return;
+      const v=Math.max(min,Math.min(max,(counts[c]||0)+(+btn.dataset.d)));
+      if(v!==counts[c]){counts[c]=v; $('b',sp).textContent=v; beep('tick'); onChange();}
+    }));
+  });
+}
+function stepperHTML(c, v){
+  return `<div class="stepper" data-c="${c}"><button data-d="-1" aria-label="azalt">−</button><span class="dot ${c}"></span><span class="lbl">${COL[c].Ad}</span><b>${v}</b><button data-d="1" aria-label="artır">+</button></div>`;
+}
+function listCounts(c){
+  const parts=CK.filter(k=>c[k]>0).map(k=>`${c[k]} ${COL[k].ad}`);
+  if(parts.length<=1) return parts.join('');
+  return parts.slice(0,-1).join(', ')+' ve '+parts[parts.length-1];
+}
+
+/* ============ Soru motoru (soru ekranı → ayrı geri bildirim ekranı) ============ */
+function starsHTML(k){return `<div class="stars">${[1,2,3].map(i=>`<span class="s ${i<=k?'on':''}">★</span>`).join('')}</div>`;}
+function starCount(got,tot){ if(!tot) return 0; const r=got/tot; return r>=0.9?3:r>=0.6?2:got>0?1:0; }
+function quizStep(cfg){
+  return (el, st) => {
+    const qs=cfg.qs, N=qs.length;
+    if(!st.init){ Object.assign(st,{init:true,i:0,phase:'q',sel:null,dis:[],first:[],order:qs.map(q=>q.type==='pick'?[]:q.fixed?q.opts.map((_,i)=>i):shuffle(q.opts.map((_,i)=>i))),pk:[]}); }
+    const pips=()=>`<span class="pips">${qs.map((_,k)=>`<span class="pip ${st.first[k]===true?'ok':st.first[k]===false?'no':''} ${k===st.i&&st.phase!=='done'?'cur':''}"></span>`).join('')}</span>`;
+    const top=()=>`<div class="qtop">${kick(cfg.ch,'yap',cfg.label)}<span class="qcount">Soru ${Math.min(st.i+1,N)} / ${N}</span>${pips()}</div>`;
+    const q=qs[st.i];
+    let h='';
+    if(st.phase==='q'){
+      h=`<div class="card quiz">${top()}
+        <div class="qtext">${q.q}</div>${q.visual?`<div class="qvis">${q.visual}</div>`:''}
+        ${q.type==='pick'
+          ? `<div class="pickgrid">${q.items.map(it=>`<button class="pk ${it.cls||''} ${st.pk.includes(it.k)?'sel':''}" data-k="${it.k}">${it.h}</button>`).join('')}</div><p class="muted" style="text-align:center;font-size:.8em">Doğru olanların hepsine dokun, sonra “Kontrol et” düğmesine bas.</p>`
+          : `<div class="opts ${q.cols?'c'+q.cols:''}">${st.order[st.i].map((oi,k)=>`<button class="opt ${st.sel===oi?'sel':''}" data-o="${oi}" ${st.dis.includes(oi)?'disabled':''}><span class="ol">${'ABCD'[k]}</span><span class="ot">${q.opts[oi]}</span></button>`).join('')}</div>`}
+        <div class="qact"><button class="btn" data-act="check" ${(q.type==='pick'?st.pk.length===0:st.sel===null)?'disabled':''}>Kontrol et</button></div></div>`;
+    } else if(st.phase==='ok' || st.phase==='sol'){
+      const last=st.i===N-1;
+      h=`<div class="card quiz fb">${top()}
+        <div class="icon ${st.phase==='ok'?'ok':'sol'}">${st.phase==='ok'?'✓':'?'}</div>
+        <h2>${st.phase==='ok'?pick(['Doğru!','Harika, doğru!','Evet, doğru!']):'Çözüm'}</h2>
+        ${q.recap?`<p class="recap">${q.recap}</p>`:''}
+        <div class="answer">Doğru cevap: ${q.type==='pick'?q.ansHtml:q.opts[q.a]}</div>
+        <div class="exp">${q.exp}</div>${q.fbVisual?`<div class="qvis">${q.fbVisual}</div>`:''}
+        <div class="actions"><button class="btn teal" data-act="next">${last?'Sonucu gör ▶':'Sonraki soru ▶'}</button></div></div>`;
+    } else if(st.phase==='no'){
+      h=`<div class="card quiz fb">${top()}
+        <div class="icon no">!</div><h2>Henüz değil</h2>
+        <div class="exp"><b>İpucu:</b> ${q.hint}</div>
+        <div class="actions">${q.type==='pick'||q.opts.length-st.dis.length>1?'<button class="btn" data-act="retry">Tekrar dene</button>':''}<button class="btn light" data-act="sol">Çözümü gör</button></div></div>`;
+    } else {
+      const got=st.first.filter(x=>x===true).length;
+      const prev=store.quiz[cfg.key]; if(!prev||got>=prev.got){store.quiz[cfg.key]={got,total:N};save();}
+      const k=starCount(got,N);
+      h=`<div class="card fb">${kick(cfg.ch,'yap','Bölüm sonucu')}
+        ${starsHTML(k)}<h2>${N} sorudan ${got} tanesini ilk denemede doğru yaptın.</h2>
+        <p class="muted">${k===3?'Bu bölümü çok iyi kavradın.':k===2?'İyi gidiyorsun; yanlış yaptığın soruların çözümüne bir daha bak.':'Bölümün “Öğren” ve “Gör” adımlarına dönüp tekrar dene.'}</p>
+        <div class="actions"><button class="btn light" data-act="again">Tekrar çöz</button><button class="btn teal" data-act="go">Devam et ▶</button></div></div>`;
+      if(k===3) setTimeout(()=>{confetti();beep('win');},250);
+      updateChips();
+    }
+    el.innerHTML=h;
+    $$('.opt',el).forEach(b=>b.addEventListener('click',()=>{st.sel=+b.dataset.o;beep('tick');render();}));
+    $$('.pk',el).forEach(b=>b.addEventListener('click',()=>{const k=isNaN(+b.dataset.k)?b.dataset.k:+b.dataset.k;const i=st.pk.indexOf(k);if(i>=0)st.pk.splice(i,1);else st.pk.push(k);beep('tick');render();}));
+    const act=(n,f)=>{const b=$(`[data-act="${n}"]`,el);if(b)b.addEventListener('click',f);};
+    act('check',()=>{
+      const right = q.type==='pick' ? (st.pk.length===q.ans.length && q.ans.every(x=>st.pk.includes(x))) : st.sel===q.a;
+      if(right){ if(st.first[st.i]===undefined) st.first[st.i]=true; st.phase='ok'; beep('ok'); }
+      else { if(st.first[st.i]===undefined) st.first[st.i]=false; if(q.type!=='pick'){st.dis.push(st.sel); st.sel=null;} st.phase='no'; beep('no'); }
+      render();
+    });
+    act('retry',()=>{st.phase='q';render();});
+    act('sol',()=>{st.phase='sol';render();});
+    act('next',()=>{st.i++;st.sel=null;st.dis=[];st.pk=[];st.phase=st.i>=N?'done':'q';render();});
+    act('again',()=>{st.init=false;render();});
+    act('go',()=>next());
+  };
+}
+
+/* Çözümlü örnek: önce soru ekranı, düğmeyle ayrı çözüm ekranı */
+function exampleStep(cfg){
+  return (el, st) => {
+    st.i = st.i||0; st.ph = st.ph||'q';
+    const ex=cfg.items[st.i], M=cfg.items.length;
+    if(st.ph==='q'){
+      el.innerHTML=`<div class="card">${kick(cfg.ch,'ornek',`Çözümlü örnek ${M>1?(st.i+1)+' / '+M:''}`)}
+        <div class="${ex.visual?'two':''}"><div><div class="qtext">${ex.q}</div><p class="muted">Önce kendin düşün, sonra çözüme bak.</p>
+        <div class="row" style="margin-top:.6em"><button class="btn amber big" data-a="sol">Çözümü gör ▶</button></div></div>
+        ${ex.visual?`<div class="center">${ex.visual}</div>`:''}</div></div>`;
+    } else {
+      el.innerHTML=`<div class="card">${kick(cfg.ch,'ornek','Çözüm')}
+        <div class="${ex.solVisual?'two':''}"><div>${ex.sol}</div>${ex.solVisual?`<div class="center">${ex.solVisual}</div>`:''}</div>
+        <div class="row" style="margin-top:.7em;justify-content:flex-end"><button class="btn light" data-a="back">◀ Soruya dön</button>
+        ${st.i<M-1?`<button class="btn amber" data-a="nextex">Sonraki örnek ▶</button>`:`<button class="btn teal" data-a="go">Devam et ▶</button>`}</div></div>`;
+    }
+    const on=(a,f)=>{const b=$(`[data-a="${a}"]`,el);if(b)b.addEventListener('click',f);};
+    on('sol',()=>{st.ph='s';render();});
+    on('back',()=>{st.ph='q';render();});
+    on('nextex',()=>{st.i++;st.ph='q';render();});
+    on('go',()=>next());
+  };
+}
+
+/* ============ Hareketli arka plan (zar, para, top, kart, kesir) ============ */
+function startBg(){
+  const cv=$('#bgfx'); if(!cv||!cv.getContext) return; const ctx=cv.getContext('2d');
+  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W=0,H=0,items=[];
+  const pal=['#2563eb','#f97316','#16a34a','#dc2626','#7c3aed'];
+  const kinds=['die','coin','ball','card','frac','die','card'];
+  const fracs=[[1,2],[1,6],[1,4],[3,8],[2,5],[1,3],[5,6]];
+  const mk=init=>({k:pick(kinds),x:Math.random()*W,y:init?Math.random()*H:H+70,s:26+Math.random()*34,vy:-(0.12+Math.random()*0.3),vx:(Math.random()-.5)*0.16,a:Math.random()*6.28,va:(Math.random()-.5)*0.005,c:pick(pal),v:ri(1,6),f:pick(fracs),n:ri(1,20),t:Math.random()<.5?'Y':'T',d:Math.random()<.4});
+  const resize=()=>{const dpr=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0);const n=W<600?14:30;while(items.length<n)items.push(mk(true));items.length=n;};
+  const rr=(x,y,w,h,r)=>{ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();};
+  const txt=(t,x,y,sz)=>{ctx.font=`900 ${sz}px "Segoe UI",system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y);};
+  function drawIt(o){
+    const s=o.s; ctx.save(); ctx.translate(o.x,o.y); ctx.rotate(o.a); ctx.globalAlpha=.4; ctx.strokeStyle=o.c; ctx.fillStyle=o.c; ctx.lineWidth=2.6; ctx.setLineDash(o.d?[7,5]:[]);
+    if(o.k==='die'){ rr(-s/2,-s/2,s,s,s*.2); ctx.stroke(); PIPS[o.v].forEach(([px,py])=>{ctx.beginPath();ctx.arc(-s/2+px/100*s,-s/2+py/100*s,s*.08,0,7);ctx.fill();}); }
+    else if(o.k==='coin'){ ctx.beginPath(); ctx.arc(0,0,s/2,0,7); ctx.stroke(); ctx.setLineDash([]); txt(o.t,0,s*.04,s*.45); }
+    else if(o.k==='ball'){ ctx.beginPath(); ctx.arc(0,0,s*.4,0,7); ctx.stroke(); ctx.beginPath(); ctx.arc(-s*.14,-s*.14,s*.08,0,7); ctx.fill(); }
+    else if(o.k==='card'){ rr(-s*.36,-s/2,s*.72,s,s*.12); ctx.stroke(); txt(o.n,0,s*.04,s*.42); }
+    else { ctx.setLineDash([]); txt(o.f[0],0,-s*.34,s*.5); ctx.beginPath(); ctx.moveTo(-s*.28,0); ctx.lineTo(s*.28,0); ctx.stroke(); txt(o.f[1],0,s*.38,s*.5); }
+    ctx.restore();
+  }
+  function frame(){
+    if(!document.hidden){ ctx.clearRect(0,0,W,H); items.forEach((o,i)=>{ if(!reduce){o.x+=o.vx;o.y+=o.vy;o.a+=o.va;} if(o.y<-90||o.x<-90||o.x>W+90) items[i]=mk(false); drawIt(o); }); }
+    if(!reduce) requestAnimationFrame(frame);
+  }
+  resize(); addEventListener('resize',resize); frame();
+}
+const wait = ms => new Promise(r=>setTimeout(r,ms));
+/* madeni para */
+function coinFace(t){const tura=t==='TURA';return `<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="94" fill="${tura?'#fed7aa':'#fde68a'}" stroke="#1e293b" stroke-width="6"/><circle cx="100" cy="100" r="74" fill="none" stroke="#1e293b" stroke-width="3" stroke-dasharray="6 7" opacity=".45"/>${tura?'<path d="M100 38 l8 16 18 2-13 12 4 18-17-9-17 9 4-18-13-12 18-2z" fill="#c2410c" opacity=".85"/>':'<text x="100" y="68" text-anchor="middle" font-size="24" font-weight="900" fill="#92400e">1</text>'}<text x="100" y="130" text-anchor="middle" font-size="36" font-weight="900" fill="#1e293b">${t}</text></svg>`;}
+function coin3D(id,st){return `<div class="coin3d" id="${id}"><div class="lift"><div class="coinin" style="transform:rotateY(${st.coinRot||0}deg)"><div class="f a">${coinFace('YAZI')}</div><div class="f b">${coinFace('TURA')}</div></div></div><div class="sh"></div></div>`;}
+function flipCoin(id,st){
+  const res=Math.random()<.5?'Yazı':'Tura', want=res==='Yazı'?0:180;
+  const base=(st.coinRot||0)+1800, tgt=base+mod(want-base,360); st.coinRot=tgt;
+  const box=$('#'+id); if(box){ box.classList.remove('jump'); void box.offsetWidth; box.classList.add('jump'); $('.coinin',box).style.transform=`rotateY(${tgt}deg)`; }
+  beep('tick'); return wait(1450).then(()=>res);
+}
+/* zar */
+const CUBE_ROT={1:[0,0],2:[-90,0],3:[0,-90],4:[0,90],5:[90,0],6:[0,180]};
+const DIE_FACES=[[1,'rotateY(0deg)'],[6,'rotateY(180deg)'],[3,'rotateY(90deg)'],[4,'rotateY(-90deg)'],[2,'rotateX(90deg)'],[5,'rotateX(-90deg)']];
+function cubeT(st){const [x,y]=CUBE_ROT[st.dieV||1], k=st.dieK||0; return `rotateX(90deg) rotateX(${x+720*k}deg) rotateY(${y+720*k}deg)`;}
+
+function rollDie(id,st){
+  st.dieV=ri(1,6); st.dieK=(st.dieK||0)+1; const v=st.dieV;
+  const box=$('#'+id); if(box){ box.classList.remove('jump'); void box.offsetWidth; box.classList.add('jump'); $('.cube',box).style.transform=cubeT(st); }
+  beep('tick'); return wait(1350).then(()=>v);
+}
+/* torbadan top çekme: top torbadan uçarak çıkar; her çekişten sonra geri konur */
+function ballLabels(c){return CK.flatMap(k=>Array.from({length:c[k]||0},(_,i)=>k+(i+1)));}
+function drawFromBag(boxId, counts, tight){
+  const T=total(counts); if(!T) return null;
+  const k=ri(0,T-1); let r=k,col=null,no=0; for(const c of CK){const n=counts[c]||0; if(r<n){col=c;no=r+1;break;} r-=n;}
+  const box=$('#'+boxId); if(!box) return {col,no,label:col+no};
+  box.innerHTML=bagSVG(counts,{room:true,tight:!!tight});
+  const g=$$('.ball',box)[k], c=$('circle.b',g), cx=+c.getAttribute('cx'), cy=+c.getAttribute('cy');
+  g.parentNode.appendChild(g);
+  if(g.animate) g.animate([{transform:'translate(0px,0px) scale(1)'},{transform:`translate(${((150-cx)*.5).toFixed(1)}px,${(40-cy).toFixed(1)}px) scale(1.25)`,offset:.55},{transform:`translate(${(150-cx).toFixed(1)}px,${(-30-cy).toFixed(1)}px) scale(1.6)`}],{duration:950,easing:'cubic-bezier(.3,.7,.3,1)',fill:'forwards'});
+  beep('tick'); return {col,no,label:col+no};
+}
+function trayHTML(col,label){return `Çekilen top: <span class="tball" style="background:${COL[col].fill};color:${COL[col].txt};${label.length>2?'font-size:.72em;':''}">${label}</span> (${COL[col].ad})`;}
+/* kart destesi */
+
+
+function deckReset(id){const d=$('#'+id); if(d) $$('.pcard',d).forEach(c=>c.classList.remove('open','drawn','dim','hit','miss'));}
+function deckDraw(id,test){
+  const d=$('#'+id); const cards=d?$$('.pcard',d):[]; const N=cards.length||1; const k=ri(0,N-1);
+  if(d){ deckReset(id); d.classList.remove('shuffle'); void d.offsetWidth; d.classList.add('shuffle');
+    setTimeout(()=>{ cards.forEach((c,i)=>c.classList.toggle('dim',i!==k)); cards[k].classList.add('drawn','open'); if(test) cards[k].classList.add(test(k+1)?'hit':'miss'); },520); }
+  beep('tick'); return k+1;
+}
+
+
+let RFID=0;
+function realFace(v){const u=++RFID;return `<svg viewBox="0 0 100 100"><defs><radialGradient id="rfg${u}" cx=".32" cy=".28" r=".95"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#f3efe6"/><stop offset="1" stop-color="#ddd6c6"/></radialGradient><radialGradient id="rpg${u}" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#3f4654"/><stop offset="1" stop-color="#05070c"/></radialGradient></defs><rect x="0.8" y="0.8" width="98.4" height="98.4" rx="14" fill="url(#rfg${u})" stroke="#c9c1ae" stroke-width="1.6"/>${PIPS[v].map(([x,y])=>`<circle cx="${x}" cy="${y+0.8}" r="${v===1?12.5:9.2}" fill="#fff" opacity=".7"/><circle cx="${x}" cy="${y}" r="${v===1?12:8.8}" fill="${v===1?'#c81e1e':`url(#rpg${u})`}"/>`).join('')}</svg>`;}
+function die3D(id,o){return `<div class="die3d" id="${id}"><div class="lift"><div class="cube" style="transform:${cubeT(o)}">${DIE_FACES.map(([n,r])=>`<div class="f core" style="transform:${r} translateZ(calc(var(--half) - 2px))"></div><div class="f" style="transform:${r} translateZ(var(--half))">${realFace(n)}</div>`).join('')}</div></div><div class="sh"></div></div>`;}
+function permN(N){return shuffle(Array.from({length:N},(_,i)=>i+1));}
+function deckCols(N){const narrow=typeof innerWidth!=='undefined'&&innerWidth<600;if(narrow&&N>10)return 5;return N<=5?N:N<=12?Math.ceil(N/2):10;}
+function deckHTML(id,N,cols,perm){perm=perm||Array.from({length:N},(_,i)=>i+1);cols=cols||deckCols(N);return `<div class="deck" id="${id}" style="grid-template-columns:repeat(${cols},1fr);max-width:${cols>6?34:cols>4?24:16}em">${perm.map((v,i)=>`<button class="pcard" data-i="${i}" aria-label="Kapalı kart"><div class="in"><div class="fc back"></div><div class="fc front">${v}</div></div></button>`).join('')}</div>`;}
+function deckOpenAll(id,test,perm){const d=$('#'+id); if(d) $$('.pcard',d).forEach((c,i)=>{const v=perm?perm[i]:i+1;c.classList.remove('drawn','dim','hit','miss');c.classList.add('open'); if(test) c.classList.add(test(v)?'hit':'miss');});}
+/* kartı öğrenci elle seçer: kapalı kartlardan birine dokunur, kart döner; yeniden seçerken kartlar kapanıp karıştırılır */
+function bindDeck(id, st, onPick, test){
+  const d=$('#'+id); if(!d) return;
+  $$('.pcard',d).forEach((c,i)=>c.addEventListener('click',async()=>{
+    if(st.busy) return; st.busy=true;
+    const cards=$$('.pcard',d);
+    if(cards.some(x=>x.classList.contains('open'))){
+      deckReset(id); d.classList.remove('shuffle'); void d.offsetWidth; d.classList.add('shuffle'); await wait(650);
+      st.perm=permN(cards.length); cards.forEach((x,j)=>{$('.front',x).textContent=st.perm[j];});
+    }
+    cards.forEach((x,j)=>x.classList.toggle('dim',j!==i)); c.classList.add('drawn','open');
+    const v=st.perm[i]; if(test) c.classList.add(test(v)?'hit':'miss');
+    beep('tick'); await wait(650); st.busy=false;
+    if(document.body.contains(c)) onPick(v); else if(stillHere(st)) render();
+  }));
+}
+function deckShuffle(id, st, after){
+  const d=$('#'+id); if(!d||st.busy) return; st.busy=true;
+  deckReset(id); d.classList.remove('shuffle'); void d.offsetWidth; d.classList.add('shuffle'); beep('tick');
+  setTimeout(()=>{ st.perm=permN(st.perm.length); if(document.body.contains(d)) $$('.pcard',d).forEach((x,j)=>{$('.front',x).textContent=st.perm[j];}); st.busy=false; if(after) after(); },650);
+}
+function stillHere(st){return stepState[cur.c+'-'+cur.s]===st;}
+function cntStepper(key,label,v){return `<div class="stepper cnt" data-key="${key}"><button data-d="-1" aria-label="azalt">−</button><span class="lbl">${label}</span><b>${v}</b><button data-d="1" aria-label="artır">+</button></div>`;}
+function bindCnt(el, st, onSet, max=3){
+  $$('.stepper.cnt',el).forEach(sp=>$$('button',sp).forEach(b=>b.addEventListener('click',()=>{
+    if(st.busy) return; const k=sp.dataset.key; const v=Math.max(1,Math.min(max,(st[k]||1)+(+b.dataset.d)));
+    if(v!==st[k]){ st[k]=v; beep('tick'); onSet(k); }
+  })));
+}
+
+/* ============ GİRİŞ ============ */
+function sIntro(el){
+  el.innerHTML=`<div class="card"><div class="two">
+    <div>
+      <div class="kicker"><span>8. SINIF · OLASILIK</span></div>
+      <h1>Olasılık <span class="grad">Laboratuvarı</span></h1>
+      <p class="lead">Torbadan gözü kapalı bir top çekeceksin.<br><b>Mavi top çekme olasılığın ne kadar?</b></p>
+      <p class="muted">Bu sorunun cevabını laboratuvarın sonunda kendin bulacaksın.</p>
+      <div class="row" style="margin-top:.8em"><button class="btn big" id="startBtn">Laboratuvara gir ▶</button></div>
+    </div>
+    <div class="center">${bagSVG({K:3,M:5})}<div class="legend"><span><span class="dot K"></span>3 kırmızı</span><span><span class="dot M"></span>5 mavi</span></div></div>
+  </div></div>
+  <div class="card"><h3>Yol haritası</h3><div class="road">
+    ${CH.slice(1).map((c,i)=>`<button data-ch="${i+1}"><b>${c.short}</b>${c.title}</button>`).join('')}
+  </div><p class="muted" style="font-size:.75em;margin-top:.6em">Her bölümde üç adım var: <b>Öğren</b> (kavram), <b>Gör</b> (deney ve gösterim), <b>Yap</b> (sorular). Akıllı tahtada tam ekran için sağ üstteki düğmeyi kullanabilirsiniz.</p></div>`;
+  $('#startBtn').addEventListener('click',()=>next());
+  $$('.road button',el).forEach(b=>b.addEventListener('click',()=>go(+b.dataset.ch,0)));
+}
+
+/* ============ BÖLÜM 1: Olası durumlar ============ */
+function c1Teach(el){
+  el.innerHTML=`<div class="card">${kick(1,'ogren','Deney, çıktı, olası durumlar')}
+    <h2>Olasılığın dili</h2>
+    <div class="grid4">
+      <div class="concept"><h3><span class="ico">🧪</span>Deney</h3><p>Sonucunu önceden kesin olarak bilemediğimiz işlemdir.</p><div class="ex">Zar atmak, torbadan top çekmek, çark çevirmek</div></div>
+      <div class="concept"><h3><span class="ico">🎯</span>Çıktı</h3><p>Bir deneyin her bir sonucudur.</p><div class="ex">Zar atıldığında üst yüze 4 gelmesi bir çıktıdır.</div></div>
+      <div class="concept"><h3><span class="ico">📋</span>Olası durumlar</h3><p>Bir deneyde ortaya çıkabilecek çıktıların <b>tümüdür</b>.</p><div class="ex">Zar: 1, 2, 3, 4, 5, 6 → 6 olası durum</div></div>
+      <div class="concept"><h3><span class="ico">⭐</span>Olay</h3><p>Deneyde gerçekleşip gerçekleşmediğine baktığımız durumdur. Olası durumların bir kısmıyla, tamamıyla ya da hiçbiriyle (imkânsız olay) ilgili olabilir.</p><div class="ex">“Zarın çift sayı gelmesi” olayı 2, 4, 6 çıktılarıyla gerçekleşir.</div></div>
+    </div>
+    <div class="note purple">Bir olayı oluşturan çıktılara <b>istenen durumlar</b> denir. “Zarın çift sayı gelmesi” olayında istenen durumlar 2, 4 ve 6’dır.</div>
+  </div>`;
+}
+const BAG1={K:2,M:3,Y:1,S:0};
+function c1Experiments(el, st){
+  st.tab=st.tab||'para'; st.found=st.found||{}; st.showAll=st.showAll||{}; st.last=st.last||{}; st.party=st.party||{};
+  st.nC=st.nC||1; st.nD=st.nD||1; st.kN=st.kN||10; st.n=st.n||6;
+  st.coins=st.coins||[{},{},{}]; st.dice=st.dice||[{},{},{}];
+  if(!st.perm||st.perm.length!==st.kN) st.perm=permN(st.kN);
+  const T=st.tab; const found=st.found[T]=st.found[T]||[];
+  const pal=['#2563eb','#f97316','#16a34a','#dc2626','#7c3aed','#0891b2','#db2777','#ca8a04','#4f46e5','#059669','#ea580c','#9333ea'];
+  const outs={para:['Yazı','Tura'],zar:['1','2','3','4','5','6'],torba:ballLabels(BAG1),kart:Array.from({length:st.kN},(_,i)=>String(i+1)),cark:Array.from({length:st.n},(_,i)=>String(i+1))}[T];
+  let dev='', btnTxt='', info='', ctrl='';
+  if(T==='para'){dev=`<div class="devrow n${st.nC}">${Array.from({length:st.nC},(_,i)=>coin3D('c1coin'+i,st.coins[i])).join('')}</div>`;btnTxt=st.nC>1?'Paraları at':'Parayı at';ctrl=cntStepper('nC','Para sayısı',st.nC);if(st.nC>1)info='Her para ayrı bir deneydir. Her birinin olası durumları yazı ve turadır.';}
+  if(T==='zar'){dev=`<div class="devrow n${st.nD}">${Array.from({length:st.nD},(_,i)=>die3D('c1die'+i,st.dice[i])).join('')}</div>`;btnTxt=st.nD>1?'Zarları at':'Zarı at';ctrl=cntStepper('nD','Zar sayısı',st.nD);if(st.nD>1)info='Her zar ayrı bir deneydir. Her birinin olası durumları 1, 2, 3, 4, 5 ve 6’dır.';}
+  if(T==='torba'){dev=`<div id="c1bag" class="center" style="width:100%">${bagSVG(BAG1,{room:true})}</div>`;btnTxt='Top çek';info=`Torbada ${listCounts(BAG1)} top var. Her çekişten sonra top torbaya geri konur.`;}
+  if(T==='kart'){dev=deckHTML('c1deck',st.kN,deckCols(st.kN),st.perm);btnTxt='Kartları karıştır';ctrl=`<div class="slider-row" style="width:100%"><span>Kart sayısı</span><input type="range" min="2" max="20" value="${st.kN}" id="kSl1"><b>${st.kN}</b></div>`;info='Kartlar 1’den başlayarak numaralandırılmıştır. Kapalı kartlardan birine dokunarak kartını seç. Yeni seçimden önce kartlar kapanır ve karıştırılır.';}
+  if(T==='cark'){st.slices=outs.map((l,i)=>({label:l,color:pal[i%pal.length],w:1}));dev=spinnerSVG(st.slices,'rotor1',st.rot||0);ctrl=`<div class="slider-row" style="width:100%"><span>Dilim sayısı</span><input type="range" min="2" max="12" value="${st.n}" id="nSl"><b>${st.n}</b></div>`;btnTxt='Çarkı çevir';info='Çarkın dilimleri eş büyüklüktedir.';}
+  const resHTML=lastArr=>{ if(!lastArr.length) return T==='kart'?'<span class="muted">Bir karta dokun.</span>':'';
+    if(T==='torba') return trayHTML(lastArr[0][0],lastArr[0]);
+    if(T==='para'||T==='zar'){ const nm=T==='para'?'Para':'Zar'; return lastArr.map((o,i)=>`${lastArr.length>1?nm+' '+(i+1)+': ':'Sonuç: '}<b>${o}</b>`).join('<span class="muted"> · </span>'); }
+    if(T==='kart') return `Seçilen kart: <b>${lastArr[0]}</b>`;
+    return `Ok <b>${lastArr[0]}</b> diliminde durdu.`; };
+  el.innerHTML=`<div class="card">${kick(1,'gor','Deney masası')}
+    <h2>Deneyi yap, olası durumları keşfet</h2>
+    <div class="tabs">${[['para','Madeni para'],['zar','Zar'],['torba','Torba'],['kart','Kartlar'],['cark','Çark']].map(([k,t])=>`<button class="tab ${T===k?'on':''}" data-t="${k}">${t}</button>`).join('')}</div>
+    <div class="two"><div class="center">${ctrl}${dev}<div id="c1res" class="tray"></div><button class="btn big" id="doBtn">${btnTxt}</button></div>
+      <div><h3>Olası durumlar${(T==='para'&&st.nC>1)||(T==='zar'&&st.nD>1)?' (her biri için)':''}</h3><div id="outs"></div><p class="found" id="fcount"></p>
+        ${info?`<p class="muted" style="font-size:.85em">${info}</p>`:''}
+        <div class="row" style="margin:.4em 0"><button class="btn light" id="allBtn">Tüm olası durumları göster</button></div>
+        <div class="task">📝 <span><b>Görev:</b> Deneyi tekrar tekrar yap ve bütün olası durumları bulmaya çalış. Bulamadıklarını görmek için “Tüm olası durumları göster” düğmesine dokun.</span></div>
+      </div></div></div>`;
+  const upd=()=>{
+    const show=st.showAll[T], la=st.last[T]||[];
+    $('#outs').innerHTML=outs.map(o=>found.includes(o)||show?`<span class="pill ${la.includes(o)?'on':''}">${T==='torba'?`<span class="dot ${o[0]}"></span>`:''}${o}</span>`:`<span class="pill q">?</span>`).join('');
+    $('#fcount').textContent = show ? `Olası durum sayısı: ${outs.length}` : `Bulduğun olası durum: ${found.length} / ${outs.length}`;
+    $('#c1res').innerHTML=resHTML(la);
+  };
+  const record=arr=>{ st.last[T]=arr; arr.forEach(o=>{ if(!found.includes(o)) found.push(o); }); beep('ok'); upd(); if(found.length===outs.length && !st.party[T]){ st.party[T]=true; confetti(); } };
+  upd();
+  $$('.tab',el).forEach(b=>b.addEventListener('click',()=>{if(st.busy)return;st.tab=b.dataset.t;render();}));
+  bindCnt(el, st, ()=>{ st.last[T]=null; render(); });
+  const sl=$('#nSl'); if(sl){ sl.disabled=!!st.busy; sl.addEventListener('input',()=>{if(st.busy)return;st.n=+sl.value;st.found.cark=[];st.showAll.cark=false;st.last.cark=null;st.party.cark=false;render();}); }
+  const ks=$('#kSl1'); if(ks){ ks.addEventListener('input',()=>{if(st.busy)return;st.kN=+ks.value;st.perm=permN(st.kN);st.found.kart=[];st.showAll.kart=false;st.last.kart=null;st.party.kart=false;render();}); }
+  if(T==='kart') bindDeck('c1deck', st, v=>record([String(v)]));
+  $('#allBtn').addEventListener('click',()=>{st.showAll[T]=true;beep('tick');upd();});
+  const btn=$('#doBtn'); if(st.busy) btn.disabled=true;
+  btn.addEventListener('click',async()=>{
+    if(st.busy) return;
+    if(T==='kart'){ deckShuffle('c1deck', st, ()=>{ st.last.kart=null; if(document.body.contains(btn)) upd(); else if(stillHere(st)) render(); }); return; }
+    st.busy=true; btn.disabled=true; let arr;
+    try{
+      if(T==='para') arr=await Promise.all(Array.from({length:st.nC},(_,i)=>flipCoin('c1coin'+i,st.coins[i])));
+      else if(T==='zar') arr=(await Promise.all(Array.from({length:st.nD},(_,i)=>rollDie('c1die'+i,st.dice[i])))).map(String);
+      else if(T==='torba'){ const r=drawFromBag('c1bag',BAG1); await wait(1000); arr=[r.label]; }
+      else { const s1=$('#nSl'); if(s1) s1.disabled=true; const lab=st.slices[spinTo($('#rotor1'),st.slices,st)].label; await wait(3300); arr=[lab]; }
+    } finally { st.busy=false; }
+    if(!document.body.contains(btn)){ st.last[T]=arr; arr.forEach(o=>{ if(!found.includes(o)) found.push(o); }); if(stillHere(st)) render(); return; }
+    btn.disabled=false; const s1=$('#nSl'); if(s1) s1.disabled=false;
+    record(arr);
+  });
+}
+function c1Bag(el, st){
+  st.c=st.c||{K:3,M:5,Y:0,S:0};
+  const draw=()=>{
+    const T=total(st.c);
+    const parts=CK.filter(k=>st.c[k]>0);
+    const sum=parts.map(k=>st.c[k]).join(' + ');
+    $('#bagBox').innerHTML=bagSVG(st.c,{room:true});
+    $('#bagInfo').innerHTML=(T&&!st.show)?`<button class="btn light" id="showCnt">Olası durum sayısını göster</button>`:T?`<div class="big-out">Olası durum sayısı: ${parts.length>1?`${sum} =`:''} <span class="num" style="color:var(--acc)">${T}</span></div>
+      <div>${CK.flatMap(k=>Array.from({length:st.c[k]},(_,i)=>`<span class="pill"><span class="dot ${k}"></span>${k}${i+1}</span>`)).join('')}</div>`
+      :`<p class="muted">Torbaya top ekle.</p>`;
+  };
+  el.innerHTML=`<div class="card">${kick(1,'gor','Torba deneyi')}
+    <h2>Torbadaki her top bir olası durumdur</h2>
+    <div class="two wide-right" style="align-items:start"><div class="center"><div id="bagBox" style="width:100%;display:flex;justify-content:center"></div><div id="drawTxt" class="tray"></div><button class="btn big" id="drawBtn">Bir top çek</button></div>
+    <div>
+      <div class="steppers">${CK.map(k=>stepperHTML(k,st.c[k])).join('')}</div>
+      <div id="bagInfo" style="margin-top:.5em"></div>
+      <div class="note warn">Aynı renkteki toplar da <b>birbirinden farklı çıktılardır</b>. 3 kırmızı top, 3 ayrı olası durumdur. Bu yüzden renk sayısını değil, <b>top sayısını</b> sayarız.</div>
+      <div class="task">📝 <span><b>Görev:</b> Torbada 2 renk, 8 top var. Olası durum sayısı 2 mi, 8 mi? Sonra 2 yeşil top ekle ve olası durum sayısının nasıl değiştiğini izle.</span></div>
+    </div></div></div>`;
+  bindSteppers(el, st.c, 12, ()=>{$('#drawTxt').innerHTML='';st.show=false;draw();}, 0, ()=>st.busy);
+  $('#bagInfo').addEventListener('click',e=>{if(e.target.id==='showCnt'){st.show=true;draw();beep('ok');}});
+  $('#drawBtn').addEventListener('click',async e=>{
+    if(st.busy||!total(st.c)) return; st.busy=true; const btn=e.currentTarget; btn.disabled=true;
+    const r=drawFromBag('bagBox',st.c); await wait(1000); st.busy=false;
+    if(!document.body.contains(btn)){ if(stillHere(st)) render(); return; } btn.disabled=false;
+    $('#drawTxt').innerHTML=trayHTML(r.col,r.label); beep('ok');
+  });
+  draw();
+}
+const c1Example = exampleStep({ch:1,items:[
+  {q:`<b>ÖĞRETMEN</b> kelimesinin harfleri eş kartlara yazılıp bir torbaya atılıyor. Torbadan rastgele bir kart çekiliyor.<br><br>Bu deneyde <b>olası durum sayısı</b> kaçtır?`,
+   visual:`<div class="row" style="justify-content:center">${Array.from('ÖĞRETMEN').map(()=>`<span class="ncard" style="width:2.4em;background:#ede9fe;border-color:#c4b5fd;color:#c4b5fd">?</span>`).join('')}</div>`,
+   sol:`<p>Torbadaki kartlar:</p><div class="row">${Array.from('ÖĞRETMEN').map(h=>`<span class="ncard on" style="width:2.4em">${h}</span>`).join('')}</div>
+   <p>Kelimede 8 harf var; her harf ayrı bir karta yazılmış. <b>İki tane E kartı</b> vardır ve bunlar iki ayrı çıktıdır.</p>
+   <div class="big-out">Olası durum sayısı = <span class="num" style="color:var(--acc)">8</span></div>
+   <div class="note warn">Farklı harf sayısı 7’dir (Ö, Ğ, R, E, T, M, N), ama olası durum sayısı <b>8</b>’dir. Torbadaki her kart bir olası durumdur.</div>`}
+]});
+const c1Quiz = quizStep({ch:1,key:'c1',label:'Olası durumlar',qs:[
+  {type:'pick',q:'Bir zar atılıyor. “Üst yüze 4’ten küçük bir sayı gelmesi” olayının <b>istenen durumlarını</b> seç.',items:[1,2,3,4,5,6].map(v=>({k:v,h:dieSVG(v)})),ans:[1,2,3],ansHtml:'1, 2 ve 3',
+   hint:'4’ten küçük sayılara 4 dâhil değildir.',exp:'4’ten küçük sayılar 1, 2 ve 3’tür. Bu olayın 3 istenen durumu vardır.'},
+  {q:'Bir torbada 4 sarı, 2 yeşil ve 6 kırmızı bilye var. Torbadan rastgele bir bilye çekiliyor. Olası durum sayısı kaçtır?',opts:['12','3','6','10'],a:0,
+   hint:'Renk sayısını değil, torbadaki bilye sayısını say.',recap:'4 sarı, 2 yeşil, 6 kırmızı bilye',exp:'Her bilye ayrı bir çıktıdır: 4 + 2 + 6 = <b>12</b> olası durum vardır. (3, renk sayısıdır; olası durum sayısı değildir.)'},
+  {q:'Bir zar atılıyor. Bu deneyin olası durumları hangisinde doğru verilmiştir?',opts:['1, 2, 3, 4, 5, 6','1, 2, 3, 4, 5','0, 1, 2, 3, 4, 5, 6','2, 4, 6'],a:0,
+   hint:'Zarın yüzlerinde hangi sayılar var? Hiçbirini atlama, olmayan bir sayı da ekleme.',exp:'Zarın 6 yüzü vardır ve üst yüze 1, 2, 3, 4, 5 ya da 6 gelebilir. 0 zarda yoktur. “2, 4, 6” yalnızca çift sayı gelmesi olayının çıktılarıdır.'},
+  {q:'1’den 20’ye kadar numaralandırılmış eş kartlardan biri rastgele çekiliyor. “Kartın üzerindeki sayının 5’in katı olması” olayının çıktıları hangisidir?',opts:['5, 10, 15, 20','5, 10, 15','0, 5, 10, 15, 20','1, 5, 10, 15, 20'],a:0,
+   hint:'Kartlar 1’den başlar ve 20’de biter. Bu aralıktaki 5’in katlarını yaz.',exp:'1 ile 20 arasındaki 5’in katları: <b>5, 10, 15, 20</b>. 0 kartlarda yoktur, 1 ise 5’in katı değildir. Bu olayın 4 istenen durumu vardır.'},
+  {q:'<b>MATEMATİK</b> kelimesinin harfleri eş kartlara yazılıp bir torbaya atılıyor. Torbadan rastgele bir kart çekildiğinde olası durum sayısı kaçtır?',opts:['9','6','8','7'],a:0,
+   hint:'Tekrar eden harfler de ayrı kartlara yazılır. Bütün harfleri tek tek say.',exp:'M, A, T, E, M, A, T, İ, K → <b>9</b> kart vardır. M, A ve T ikişer tanedir ama her kart ayrı bir çıktıdır. (6, farklı harf sayısıdır.)'}
+]});
+
+/* ============ BÖLÜM 2: Daha fazla / eşit / daha az ============ */
+function c2Teach(el){
+  el.innerHTML=`<div class="card">${kick(2,'ogren','Hesap yapmadan karşılaştırma')}
+    <h2>Hangisi daha olası?</h2>
+    <p>Aynı deneyde iki olayı karşılaştırırken <b>istenen durumların sayısına</b> bakarız. Bunun için hesap yapmamız gerekmez.</p>
+    <div class="grid4">
+      <div class="concept"><h3><span class="ico">⬆️</span>Daha fazla olasılıklı</h3><p>İstenen durumu <b>daha çok</b> olan olay.</p><div class="ex">Okuldaki tüm öğrenci ve öğretmenlerin isim listesinden rastgele seçilen ismin <b>öğrenciye</b> ait olması, öğretmene ait olmasından daha fazla olasılıklıdır. Öğrenci sayısı çok daha fazladır.</div></div>
+      <div class="concept"><h3><span class="ico">⚖️</span>Eşit olasılıklı</h3><p>İstenen durum sayıları <b>aynı</b> olan olaylar.</p><div class="ex">15 kız ve 15 erkek öğrencinin olduğu sınıftan rastgele seçilen öğrencinin kız olması ile erkek olması eşit olasılıklıdır.</div></div>
+      <div class="concept"><h3><span class="ico">⬇️</span>Daha az olasılıklı</h3><p>İstenen durumu <b>daha az</b> olan olay.</p><div class="ex">Zar atıldığında 6 gelmesi (1 durum), çift sayı gelmesinden (3 durum) daha az olasılıklıdır.</div></div>
+    </div>
+  </div>`;
+}
+function c2Balance(el, st){
+  st.c=st.c||{K:6,M:3,Y:0,S:0}; st.A=st.A||'K'; st.B=st.B||'M';
+  const sel=(id,v)=>`<select id="${id}" style="font:inherit;font-weight:700;padding:.3em;border-radius:10px;border:2px solid #e2e8f0">${CK.map(k=>`<option value="${k}" ${k===v?'selected':''}>${COL[k].ad}</option>`).join('')}</select>`;
+  el.innerHTML=`<div class="card">${kick(2,'gor','Olasılık terazisi')}
+    <h2>Terazi hangi olayın daha olası olduğunu gösteriyor</h2>
+    <div class="two"><div class="center"><div class="row" style="justify-content:center;width:100%"><div style="flex:1;max-width:220px">${bagSVG(st.c,{labels:false,cls:'small'}).replace('class="vis small"','class="vis small" id="bag2"')}</div><div style="flex:1.4;max-width:380px">${balanceSVG()}</div></div>
+      <div style="font-weight:700;display:grid;gap:.35em;justify-items:center"><div>Sol kefe: ${sel('selA',st.A)} top çekilmesi</div><div>Sağ kefe: ${sel('selB',st.B)} top çekilmesi</div></div></div>
+      <div><div class="steppers">${CK.map(k=>stepperHTML(k,st.c[k])).join('')}</div>
+      <div id="verdict" class="note purple" style="font-size:1.05em"></div>
+      <div class="task">📝 <span><b>Görev:</b> Teraziyi önce dengeye getir, sonra sağ kefeyi ağır bastır. Bunu yaparken yalnız top sayılarını karşılaştırdığına dikkat et.</span></div></div></div></div>`;
+  const draw=()=>{
+    const a=st.c[st.A], b=st.c[st.B];
+    const bag=$('#bag2'); if(bag) bag.outerHTML=bagSVG(st.c,{labels:false,cls:'small'}).replace('class="vis small"','class="vis small" id="bag2"');
+    setBalance(a,b,st.A,st.B);
+    const T=total(st.c);
+    let v;
+    if(!T) v='Torbaya top ekle.';
+    else if(st.A===st.B) v='İki kefeye de aynı rengi seçtin. Farklı iki renk seç.';
+    else if(a>b) v=`<b>${COL[st.A].Ad}</b> top çekilmesi, <b>${COL[st.B].ad}</b> top çekilmesinden <b>daha fazla olasılıklıdır</b> (${a}&nbsp;>&nbsp;${b}).`;
+    else if(a<b) v=`<b>${COL[st.A].Ad}</b> top çekilmesi, <b>${COL[st.B].ad}</b> top çekilmesinden <b>daha az olasılıklıdır</b> (${a}&nbsp;&lt;&nbsp;${b}).`;
+    else v=`<b>${COL[st.A].Ad}</b> top çekilmesi ile <b>${COL[st.B].ad}</b> top çekilmesi <b>eşit olasılıklıdır</b> (${a} = ${b}).`;
+    $('#verdict').innerHTML=v;
+  };
+  bindSteppers(el, st.c, 12, draw);
+  $('#selA').addEventListener('change',e=>{st.A=e.target.value;draw();});
+  $('#selB').addEventListener('change',e=>{st.B=e.target.value;draw();});
+  requestAnimationFrame(draw);
+}
+const CMP=['Daha fazla olasılıklıdır','Eşit olasılıklıdır','Daha az olasılıklıdır'];
+const c2Quiz = quizStep({ch:2,key:'c2',label:'Karşılaştır',qs:[
+  {q:'Bir okulda 640 öğrenci ve 42 öğretmen var. Hepsinin isminin yazılı olduğu listeden rastgele bir isim seçiliyor. Seçilen ismin <b>öğrenciye</b> ait olması, <b>öğretmene</b> ait olmasına göre…',opts:CMP,a:0,fixed:true,cols:3,
+   hint:'Listede hangi gruptan daha çok isim var?',recap:'640 öğrenci, 42 öğretmen',exp:'Listede öğrenci isimleri (640) öğretmen isimlerinden (42) çok daha fazladır. Bu yüzden öğrenci isminin seçilmesi <b>daha fazla olasılıklıdır</b>.'},
+  {q:'15 kız ve 15 erkek öğrencinin olduğu bir sınıftan rastgele bir öğrenci seçiliyor. <b>Kız</b> öğrenci seçilmesi, <b>erkek</b> öğrenci seçilmesine göre…',opts:CMP,a:1,fixed:true,cols:3,
+   hint:'İki grubun sayılarını karşılaştır.',recap:'15 kız, 15 erkek',exp:'İki grupta da 15 öğrenci vardır; istenen durum sayıları aynıdır. Bu olaylar <b>eşit olasılıklıdır</b>.'},
+  {q:'Bir zar atılıyor. Üst yüze <b>6 gelmesi</b>, <b>çift sayı gelmesine</b> göre…',opts:CMP,a:2,fixed:true,cols:3,
+   hint:'“6 gelmesi” kaç çıktıyla, “çift sayı gelmesi” kaç çıktıyla gerçekleşir?',exp:'6 gelmesi yalnız 1 çıktıyla (6), çift sayı gelmesi 3 çıktıyla (2, 4, 6) gerçekleşir. 1 < 3 olduğu için 6 gelmesi <b>daha az olasılıklıdır</b>.',
+   fbVisual:`<div class="dice-row">${[1,2,3,4,5,6].map(v=>dieSVG(v,v%2===0?'on':'dim')).join('')}</div>`},
+  {q:'Bir kutuda 7 mavi, 7 yeşil ve 2 sarı kalem var. Kutudan rastgele bir kalem alınıyor. <b>Sarı</b> kalem alınması, <b>mavi</b> kalem alınmasına göre…',opts:CMP,a:2,fixed:true,cols:3,
+   hint:'Sarı kalem sayısını mavi kalem sayısıyla karşılaştır.',recap:'7 mavi, 7 yeşil, 2 sarı kalem',exp:'Sarı kalem 2, mavi kalem 7 tanedir. 2 < 7 olduğu için sarı kalem alınması <b>daha az olasılıklıdır</b>.'},
+  {q:'Eş büyüklükte 8 dilime ayrılmış bir çarkın 3 dilimi turuncu, 5 dilimi mor renktedir. Çark çevriliyor. Okun <b>mor</b> dilimde durması, <b>turuncu</b> dilimde durmasına göre…',opts:CMP,a:0,fixed:true,cols:3,
+   visual:spinnerSVG([...Array(3)].map(()=>({label:'',color:'#f97316',w:1})).concat([...Array(5)].map(()=>({label:'',color:'#8b5cf6',w:1}))),'qr'),
+   hint:'Hangi renkte daha çok eş dilim var?',recap:'3 turuncu, 5 mor eş dilim',exp:'Mor dilim 5, turuncu dilim 3 tanedir ve dilimler eş büyüklüktedir. 5 > 3 olduğu için okun mor dilimde durması <b>daha fazla olasılıklıdır</b>.'},
+  {q:'Bir zar atılıyor. Üst yüze <b>tek sayı</b> gelmesi, <b>çift sayı</b> gelmesine göre…',opts:CMP,a:1,fixed:true,cols:3,
+   hint:'Zardaki tek sayıları ve çift sayıları ayrı ayrı say.',exp:'Tek sayılar 1, 3, 5 (3 tane); çift sayılar 2, 4, 6 (3 tane). Sayılar eşit olduğu için bu olaylar <b>eşit olasılıklıdır</b>.'}
+]});
+
+/* ============ BÖLÜM 3: Eşit şans ve 1/n ============ */
+function c3Teach(el){
+  el.innerHTML=`<div class="card">${kick(3,'ogren','Eşit şansa sahip çıktılar')}
+    <div class="two"><div>
+      <h2>Her çıktının olasılığı 1/n</h2>
+      <p>Bir deneyde bütün çıktıların gerçekleşme şansı aynıysa bu çıktılar <b>eşit şansa sahiptir</b>.</p>
+      <div class="formula">n tane eşit şanslı olası durum varsa her birinin olasılığı <span class="eq">=</span>${F(1,'n')}</div>
+      <p style="margin-top:.5em"><b>n</b>: olası durum sayısıdır.</p>
+      <div class="note purple"><b>Olasılık</b>, bir olayın olma şansının (olabilirliğinin) bir ölçüsüdür. Bu ölçüyü bir sayıyla ifade ederiz.</div>
+    </div><div>
+      <div class="grid4" style="grid-template-columns:1fr">
+        <div class="concept"><h3>Zar</h3><p>6 yüzün her birinin gelme şansı aynıdır. Her yüzün olasılığı ${F(1,6)}’dir.</p></div>
+        <div class="concept"><h3>Madeni para</h3><p>Yazı ve tura eşit şanslıdır. Her birinin olasılığı ${F(1,2)}’dir.</p></div>
+        <div class="concept"><h3>Eş dilimli çark</h3><p>10 eş dilimli çarkta her dilimin olasılığı ${F(1,10)}’dir.</p></div>
+      </div>
+    </div></div></div>`;
+}
+function c3Devices(el, st){
+  st.tab=st.tab||'para'; st.N=st.N||8; st.last=st.last||{}; st.nC=st.nC||1; st.nD=st.nD||1;
+  st.coins=st.coins||[{},{},{}]; st.dice=st.dice||[{},{},{}];
+  if(!st.perm||st.perm.length!==st.N) st.perm=permN(st.N);
+  const T=st.tab; let dev,n,outs,btnTxt,ctrl='';
+  if(T==='para'){dev=`<div class="devrow n${st.nC}">${Array.from({length:st.nC},(_,i)=>coin3D('c3coin'+i,st.coins[i])).join('')}</div>`;n=2;outs=['Yazı','Tura'];btnTxt=st.nC>1?'Paraları at':'Parayı at';ctrl=cntStepper('nC','Para sayısı',st.nC);}
+  if(T==='zar'){dev=`<div class="devrow n${st.nD}">${Array.from({length:st.nD},(_,i)=>die3D('c3die'+i,st.dice[i])).join('')}</div>`;n=6;outs=['1','2','3','4','5','6'];btnTxt=st.nD>1?'Zarları at':'Zarı at';ctrl=cntStepper('nD','Zar sayısı',st.nD);}
+  if(T==='kart'){n=st.N;dev=deckHTML('c3deck',n,deckCols(n),st.perm);outs=Array.from({length:n},(_,i)=>String(i+1));btnTxt='Kartları karıştır';ctrl=`<div class="slider-row" style="width:100%"><span>Kart sayısı</span><input type="range" min="2" max="20" value="${n}" id="nSl3b"><b>${n}</b></div>`;}
+  const multi=(T==='para'&&st.nC>1)||(T==='zar'&&st.nD>1);
+  const la=st.last[T]||[];
+  const resTxt=()=>{const a=st.last[T]||[]; if(!a.length) return T==='kart'?'<span class="muted">Bir karta dokun.</span>':''; const nm=T==='para'?'Para':T==='zar'?'Zar':'Kart'; return a.map((o,i)=>`${a.length>1?nm+' '+(i+1)+': ':'Sonuç: '}<b>${o}</b>`).join('<span class="muted"> · </span>');};
+  el.innerHTML=`<div class="card">${kick(3,'gor','Eşit şanslı deneyler')}
+    <h2>Her çıktının olasılığı aynıdır</h2>
+    <div class="tabs">${[['para','Madeni para'],['zar','Zar'],['kart','Kartlar']].map(([k,t])=>`<button class="tab ${T===k?'on':''}" data-t="${k}">${t}</button>`).join('')}</div>
+    <div class="two"><div class="center">${ctrl}${dev}<div class="tray" id="c3res">${resTxt()}</div><button class="btn big" id="c3Btn">${btnTxt}</button></div>
+    <div>
+      <div class="kpi"><div><small>Olası durum sayısı${multi?' (her biri için)':''}</small><b>n = ${n}</b></div><div><small>Her çıktının olasılığı</small><b>${F(1,n)}</b></div></div>
+      <div style="margin:.5em 0" id="c3pills">${outs.map(o=>`<span class="pill ${la.includes(o)?'on':''}">${o}: ${F(1,n)}</span>`).join('')}</div>
+      ${multi?`<p class="muted" style="font-size:.85em">Her ${T==='para'?'para':'zar'} ayrı bir deneydir; olasılıkları tek tek düşünürüz.</p>`:''}
+      <div class="note purple">Çıktıların her birinin gelme şansı aynı olduğu için hepsinin olasılığı ${F(1,'n')}’dir.</div>
+      <div class="task">📝 <span><b>Görev:</b> Deneyi birkaç kez yap. Sonra Kartlar sekmesinde kart sayısını değiştir ve her kartın olasılığının nasıl değiştiğini izle.</span></div>
+    </div></div></div>`;
+  const show=arr=>{ st.last[T]=arr; $('#c3res').innerHTML=resTxt(); $$('#c3pills .pill',el).forEach(p=>p.classList.toggle('on',arr.includes(p.textContent.split(':')[0]))); beep('ok'); };
+  $$('.tab',el).forEach(b=>b.addEventListener('click',()=>{if(st.busy)return;st.tab=b.dataset.t;render();}));
+  bindCnt(el, st, ()=>{ st.last[T]=null; render(); });
+  const sl=$('#nSl3b'); if(sl){ sl.addEventListener('input',()=>{if(st.busy)return;st.N=+sl.value;st.perm=permN(st.N);st.last.kart=null;render();}); }
+  if(T==='kart') bindDeck('c3deck', st, v=>show([String(v)]));
+  const btn=$('#c3Btn'); if(st.busy) btn.disabled=true;
+  btn.addEventListener('click',async()=>{
+    if(st.busy) return;
+    if(T==='kart'){ deckShuffle('c3deck', st, ()=>{ st.last.kart=null; if(document.body.contains(btn)){ $('#c3res').innerHTML=resTxt(); $$('#c3pills .pill',el).forEach(p=>p.classList.remove('on')); } else if(stillHere(st)) render(); }); return; }
+    st.busy=true; btn.disabled=true; let arr;
+    try{
+      if(T==='para') arr=await Promise.all(Array.from({length:st.nC},(_,i)=>flipCoin('c3coin'+i,st.coins[i])));
+      else arr=(await Promise.all(Array.from({length:st.nD},(_,i)=>rollDie('c3die'+i,st.dice[i])))).map(String);
+    } finally { st.busy=false; }
+    if(!document.body.contains(btn)){ st.last[T]=arr; if(stillHere(st)) render(); return; }
+    btn.disabled=false; show(arr);
+  });
+}
+function c3Spinner(el, st){
+  st.mode=st.mode||'es'; st.n=st.n||6; st.res=st.res??null;
+  const pal=['#7c3aed','#0d9488','#e11d48','#2563eb','#d97706','#16a34a','#db2777','#0891b2','#9333ea','#ca8a04','#4f46e5','#059669'];
+  let slices, info;
+  if(st.mode==='es'){
+    slices=Array.from({length:st.n},(_,i)=>({label:String(i+1),color:pal[i],w:1}));
+    info=`<p>Dilimler eş büyüklükte. Okun her dilimde durma şansı aynıdır.</p>
+      <div class="big-out">Her dilimin olasılığı <span class="eq">=</span> ${F(1,st.n)}</div>
+      <div class="slider-row" style="margin-top:.4em"><span>Dilim sayısı (n)</span><input type="range" min="2" max="12" value="${st.n}" id="nSl3"><b>${st.n}</b></div>`;
+  } else {
+    slices=[{label:'A',color:'#7c3aed',w:6},{label:'B',color:'#0d9488',w:3},{label:'C',color:'#e11d48',w:2},{label:'D',color:'#d97706',w:1}];
+    info=`<p>Bu çarkın dilimleri <b>farklı büyüklükte</b>. A dilimi en büyük, D dilimi en küçük.</p>
+      <div class="note warn">Bu çarkta çıktılar <b>eşit şansa sahip değildir</b>. Okun A diliminde durması, D diliminde durmasından daha fazla olasılıklıdır. Burada her dilimin olasılığı ${F(1,4)} <b>değildir</b>.</div>`;
+  }
+  st.slices=slices;
+  el.innerHTML=`<div class="card">${kick(3,'gor','Çark laboratuvarı')}
+    <h2>Eş dilimli ve farklı dilimli çarkları karşılaştır</h2>
+    <div class="tabs"><button class="tab ${st.mode==='es'?'on':''}" data-m="es">Eş dilimli çark</button><button class="tab ${st.mode==='fark'?'on':''}" data-m="fark">Farklı dilimli çark</button></div>
+    <div class="two"><div class="center">${spinnerSVG(slices,'rotor3',st.rot||0)}<button class="btn teal big" id="spinBtn">Çarkı çevir</button><p id="spinTxt" class="muted" style="min-height:1.4em">${st.res?`Ok <b>${st.res}</b> diliminde durdu.`:''}</p></div>
+    <div>${info}
+      <div class="task">📝 <span><b>Görev:</b> İki çarkı da birkaç kez çevir. Farklı dilimli çarkta dilimlerin büyüklüğü ile okun durduğu yer arasındaki ilişkiyi arkadaşlarınla tartış.</span></div></div></div></div>`;
+  $$('.tab',el).forEach(b=>b.addEventListener('click',()=>{if(st.busy)return;st.mode=b.dataset.m;st.res=null;render();}));
+  const sl=$('#nSl3'); if(sl){ sl.disabled=!!st.busy; sl.addEventListener('input',()=>{if(st.busy)return;st.n=+sl.value;st.res=null;render();}); }
+  if(st.busy) $('#spinBtn').disabled=true;
+  $('#spinBtn').addEventListener('click',e=>{
+    const btn=e.currentTarget; btn.disabled=true; $('#spinTxt').textContent='Çark dönüyor…';
+    const s3=$('#nSl3'); if(s3) s3.disabled=true;
+    st.busy=true; const lab=st.slices[spinTo($('#rotor3'),st.slices,st)].label;
+    setTimeout(()=>{st.busy=false;st.res=lab;if(!document.body.contains(btn)){if(stillHere(st))render();return;}$('#spinTxt').innerHTML=`Ok <b>${lab}</b> diliminde durdu.`;btn.disabled=false;const s2=$('#nSl3');if(s2)s2.disabled=false;beep('ok');},3300);
+  });
+}
+const c3Example = exampleStep({ch:3,items:[
+  {q:'Bir torbada 3 kırmızı ve 5 mavi top var. Torbadan rastgele bir top çekiliyor.<br><br>a) Her bir topun çekilme şansı eşit midir?<br>b) “Kırmızı top çekilmesi” ile “mavi top çekilmesi” eşit şanslı mıdır?',visual:bagSVG({K:3,M:5}),
+   sol:`<p><b>a) Evet.</b> Toplar eş olduğu için 8 topun her birinin çekilme şansı aynıdır. Her topun çekilme olasılığı ${F(1,8)}’dir.</p>
+   <p><b>b) Hayır.</b> Kırmızı top 3, mavi top 5 tanedir. Mavi top çekilmesi daha fazla olasılıklıdır; bu iki renk eşit şanslı değildir.</p>
+   <div class="note warn">Dikkat: Torbada 2 renk var diye renklerin olasılığı ${F(1,2)} <b>olmaz</b>. ${F(1,'n')} kuralı yalnız çıktılar eşit şanslı olduğunda kullanılır.</div>`,solVisual:bagSVG({K:3,M:5})},
+  {q:'Bir torbada 2 kırmızı, 2 mavi ve 2 yeşil top var. Çekilen topun <b>rengi</b> açısından renkler eşit şanslı mıdır? Eşit şanslıysa her rengin olasılığı kaçtır?',visual:bagSVG({K:2,M:2,Y:2}),
+   sol:`<p><b>Evet.</b> Her renkten eşit sayıda (2’şer) top var. Bu yüzden kırmızı, mavi ve yeşil gelmesi eşit şanslıdır.</p>
+   <p>3 eşit şanslı renk olduğu için her rengin olasılığı <b>${F(1,3)}</b>’dir.</p>
+   <p>Dikkat: Olası durum sayısı yine <b>6</b>’dır, çünkü torbada 6 top var. Her renk 2 topla gerçekleşir: ${FS(2,6)}.</p>`,solVisual:bagSVG({K:2,M:2,Y:2})}
+]});
+const c3Quiz = quizStep({ch:3,key:'c3',label:'Eşit şans',qs:[
+  {q:'Aşağıdaki deneylerin hangisinde çıktılar <b>eşit şansa sahiptir</b>?',opts:['Bir zarın atılıp üst yüze gelen sayıya bakılması','Dilimleri farklı büyüklükte olan bir çarkın çevrilmesi','3 kırmızı ve 1 mavi top bulunan torbadan çekilen topun rengine bakılması','2 sarı ve 5 yeşil kalem bulunan kutudan alınan kalemin rengine bakılması'],a:0,cols:1,
+   hint:'Her çıktının gerçekleşme şansı aynı olan deneyi bul. Sayılar ya da dilim büyüklükleri farklıysa şanslar eşit olmaz.',exp:'Zarda 6 yüzün her birinin gelme şansı aynıdır. Diğerlerinde dilim büyüklükleri ya da renklerin sayıları farklı olduğu için çıktılar eşit şanslı değildir.'},
+  {q:'Eş büyüklükte 12 dilime ayrılmış ve 1’den 12’ye kadar numaralandırılmış bir çark çevriliyor. Okun <b>7 numaralı</b> dilimde durma olasılığı kaçtır?',opts:[F(1,12),F(7,12),F(1,7),F(1,2)],a:0,
+   hint:'Kaç eşit şanslı dilim var? Her dilimin olasılığı 1/n’dir.',exp:`12 eş dilim vardır, yani n = 12. Her dilimin olasılığı ${F(1,12)}’dir. Dilimin üzerindeki numaranın 7 olması sonucu değiştirmez.`},
+  {q:'Bir madeni para atılıyor. Üst yüze <b>tura</b> gelme olasılığı kaçtır?',opts:[F(1,2),'1','2',F(1,3)],a:0,
+   hint:'Madeni paranın kaç yüzü var? İkisi de eşit şanslı.',exp:`Olası durumlar yazı ve turadır (n = 2). Eşit şanslı oldukları için tura gelme olasılığı ${F(1,2)}’dir.`},
+  {q:'32 öğrencinin olduğu bir sınıfta, günün nöbetçi öğrencisi isimler arasından rastgele seçilecek. Her öğrencinin seçilme olasılığı kaçtır?',opts:[F(1,32),F(1,2),'32',F(1,16)],a:0,
+   hint:'Her öğrencinin seçilme şansı aynıdır. Kaç öğrenci var?',exp:`32 öğrencinin her birinin seçilme şansı aynıdır (n = 32). Her öğrencinin seçilme olasılığı ${F(1,32)}’dir.`},
+  {q:`Eşit şansa sahip çıktıların olduğu bir deneyde her çıktının olasılığı ${F(1,10)}’dir. Bu deneyde kaç olası durum vardır?`,opts:['10','1','9','11'],a:0,
+   hint:'1/n kuralında n neyi gösteriyordu?',exp:`Her çıktının olasılığı ${F(1,'n')} ise n olası durum sayısıdır. ${F(1,10)} olduğuna göre <b>10</b> olası durum vardır.`},
+  {q:`Eş büyüklükteki 6 kırmızı ve 6 mavi topun bulunduğu bir torbadan rastgele bir top çekiliyor. “Her bir topun çekilme olasılığı ${F(1,12)}’dir.” ifadesi doğru mu, yanlış mı?`,opts:['Doğru','Yanlış'],a:0,fixed:true,
+   hint:'Torbada toplam kaç top var ve her birinin şansı aynı mı?',exp:`Torbada 12 eş top vardır ve her birinin çekilme şansı aynıdır. Her topun çekilme olasılığı ${F(1,12)}’dir. İfade <b>doğrudur</b>.`}
+]});
+
+/* ============ BÖLÜM 4: 0 ile 1 arası ============ */
+function c4Teach(el){
+  el.innerHTML=`<div class="card">${kick(4,'ogren','Olasılık değeri')}
+    <h2>Olasılık 0 ile 1 arasındadır</h2>
+    ${rulerSVG(null,1)}
+    <div class="grid4">
+      <div class="concept"><h3 style="color:#b91c1c">İmkânsız olay → 0</h3><p>Hiçbir çıktıyla gerçekleşmeyen olaydır. Olasılığı <b>0</b>’dır.</p><div class="ex">Zar atıldığında üst yüze 7 gelmesi</div></div>
+      <div class="concept"><h3 style="color:#15803d">Kesin olay → 1</h3><p>Bütün çıktılarla gerçekleşen olaydır. Olasılığı <b>1</b>’dir.</p><div class="ex">Zar atıldığında üst yüze 7’den küçük bir sayı gelmesi</div></div>
+      <div class="concept"><h3>Her olay için</h3><div class="formula" style="font-size:1em">0 ≤ olasılık ≤ 1</div><p>Olasılık negatif olamaz ve 1’den büyük olamaz.</p></div>
+      <div class="concept"><h3>Olma ve olmama</h3><div class="formula" style="font-size:.95em">olma olasılığı + olmama olasılığı = 1</div><p>Biri bilinirse diğeri 1’den çıkarılarak bulunur.</p></div>
+    </div></div>`;
+}
+function c4Ruler(el, st){
+  st.T=st.T||8; st.k=st.k??3; if(st.k>st.T) st.k=st.T;
+  const draw=()=>{
+    const {T,k}=st;
+    $('#rulerBox').innerHTML=rulerSVG(k,T);
+    $('#bag4').innerHTML=bagSVG({K:k,M:T-k},{labels:false,cls:'small'});
+    let zone;
+    if(k===0) zone='Torbada hiç kırmızı top yok: kırmızı top çekilmesi <b>imkânsız olaydır</b>. Olasılığı <b>0</b>.';
+    else if(k===T) zone='Torbadaki bütün toplar kırmızı: kırmızı top çekilmesi <b>kesin olaydır</b>. Olasılığı <b>1</b>.';
+    else if(2*k===T) zone='Kırmızı top çekilmesi ile çekilmemesi <b>eşit olasılıklıdır</b>; ikisi de yarı yarıya.';
+    else if(2*k<T) zone='Kırmızı top çekilmesi, çekilmemesinden <b>daha az olasılıklıdır</b>; işaret 0’a daha yakın.';
+    else zone='Kırmızı top çekilmesi, çekilmemesinden <b>daha fazla olasılıklıdır</b>; işaret 1’e daha yakın.';
+    $('#zone').innerHTML=zone;
+    const wk = (k/T*100).toFixed(2), wm=((T-k)/T*100).toFixed(2);
+    $('#bar4').innerHTML=`<div style="display:flex;height:2.2em;border-radius:12px;overflow:hidden;border:2px solid #cbd5e1">
+       <div style="width:${wk}%;background:#ef4444;transition:width .4s"></div><div style="width:${wm}%;background:#3b82f6;transition:width .4s"></div></div>
+       <div class="kpi" style="margin-top:.45em"><div><small>Kırmızı gelme</small><b>${F(k,T)}</b></div><div><small>Kırmızı gelmeme</small><b>${F(T-k,T)}</b></div><div style="flex:1.6"><small>Toplam</small><b>${F(k,T)} + ${F(T-k,T)} = 1</b></div></div>`;
+    $('#kv').textContent=k; $('#tv').textContent=T; const s=$('#kSl'); s.max=T; s.value=k;
+  };
+  el.innerHTML=`<div class="card">${kick(4,'gor','Olasılık cetveli')}
+    <h2>Kırmızı top sayısını değiştir, işareti izle</h2>
+    <div class="two wide-left"><div><div id="rulerBox" class="center"></div><div id="bar4"></div></div>
+    <div class="center" style="align-items:stretch"><div id="bag4" class="center"></div>
+      <div class="slider-row"><span class="dot K"></span><span>Kırmızı</span><input type="range" min="0" max="${st.T}" value="${st.k}" id="kSl"><b id="kv"></b></div>
+      <div class="slider-row"><span>Toplam top</span><input type="range" min="1" max="12" value="${st.T}" id="tSl"><b id="tv"></b></div>
+    </div></div>
+    <div class="note purple" id="zone"></div>
+    <p class="muted" style="font-size:.8em">Torbada <b>T</b> top olsun ve bunların <b>k</b> tanesi kırmızı olsun. Tüm olası durumların sayısı T, istenen durumların sayısı k olduğu için kırmızı top çekme olasılığı ${F('k','T')} olur.</p>
+    <div class="task">📝 <span><b>Görev:</b> İşareti önce 0’a, sonra 1’e götür ve her seferinde torbaya bak. İşareti 1’in ötesine götürmeyi de dene.</span></div></div>`;
+  $('#kSl').addEventListener('input',e=>{st.k=+e.target.value;draw();});
+  $('#tSl').addEventListener('input',e=>{st.T=+e.target.value;if(st.k>st.T)st.k=st.T;draw();});
+  draw();
+}
+const c4Example = exampleStep({ch:4,items:[
+  {q:`Bir olayın olma olasılığı ${F(2,7)} ise bu olayın <b>olmama</b> olasılığı kaçtır?`,
+   sol:`<p>Olma ve olmama olasılıklarının toplamı 1’dir.</p><div class="formula">1 − ${F(2,7)} <span class="eq">=</span> ${F(7,7)} − ${F(2,7)} <span class="eq">=</span> ${F(5,7)}</div><p>Olmama olasılığı <b>${F(5,7)}</b>’tir.</p>`},
+  {q:'Bir zar atılıyor.<br>a) Üst yüze <b>0</b> gelme olasılığı kaçtır?<br>b) Üst yüze <b>1, 2, 3, 4, 5 ya da 6</b> gelme olasılığı kaçtır?',visual:`<div class="dice-row">${[1,2,3,4,5,6].map(v=>dieSVG(v)).join('')}</div>`,
+   sol:`<p><b>a)</b> Zarda 0 yoktur. Hiçbir çıktı bu olayı sağlamaz: <b>imkânsız olay</b>, olasılığı <b>0</b>.</p><p><b>b)</b> Bütün çıktılar bu olayı sağlar: <b>kesin olay</b>, olasılığı ${FS(6,6)}.</p>`}
+]});
+const c4Quiz = quizStep({ch:4,key:'c4',label:'0 ile 1 arası',qs:[
+  {type:'pick',q:'Aşağıdaki olaylardan <b>imkânsız</b> olanların hepsini seç.',items:[['a','Zar atıldığında üst yüze 7 gelmesi'],['b','Madeni para atıldığında tura gelmesi'],['c','Zar atıldığında üst yüze 0 gelmesi'],['d','Zar atıldığında üst yüze 6 gelmesi'],['e','Yalnız kırmızı topların olduğu torbadan mavi top çekilmesi']].map(([k,t])=>({k,h:t,cls:'txt'})),ans:['a','c','e'],
+   ansHtml:'7 gelmesi, 0 gelmesi ve yalnız kırmızı topların olduğu torbadan mavi top çekilmesi',
+   hint:'İmkânsız olay hiçbir çıktıyla gerçekleşmez. Her olay için “Bu olabilir mi?” diye sor.',exp:`Zarda 7 ve 0 yoktur; yalnız kırmızı topların olduğu torbada mavi top yoktur. Bu üç olayın olasılığı 0’dır. Tura gelmesi (${F(1,2)}) ve 6 gelmesi (${F(1,6)}) imkânsız değildir.`},
+  {q:'Bir zar atılıyor. Üst yüze <b>7</b> gelme olasılığı kaçtır?',opts:['0',F(1,7),F(1,6),'1'],a:0,
+   hint:'Zarın yüzlerinde 7 var mı?',exp:'Zarda 7 yoktur. Bu olay hiçbir çıktıyla gerçekleşmez; <b>imkânsız olaydır</b> ve olasılığı <b>0</b>’dır.'},
+  {q:'İçinde yalnız 5 yeşil top bulunan bir torbadan rastgele bir top çekiliyor. Çekilen topun <b>yeşil</b> olma olasılığı kaçtır?',opts:['1',F(1,5),'5','0'],a:0,visual:bagSVG({Y:5},{cls:'small'}),
+   hint:'Torbada yeşil olmayan top var mı?',exp:`Torbadaki bütün toplar yeşildir. Çekilen top kesinlikle yeşil olur: <b>kesin olay</b>, olasılığı ${FS(5,5)}.`},
+  {q:'Aşağıdakilerden hangisi bir olayın olasılığı <b>olamaz</b>?',opts:[F(4,3),'0','1',F(3,4)],a:0,
+   hint:'Olasılık hangi iki sayı arasında olmalı?',exp:`Olasılık 0 ile 1 arasında (0 ve 1 dâhil) bir sayıdır. ${F(4,3)} sayısı 1’den büyüktür, bu yüzden olasılık olamaz.`},
+  {q:`Rastgele seçim yapılan bir etkinlikte bir öğrencinin seçilme olasılığı ${F(3,8)} ise bu öğrencinin <b>seçilmeme</b> olasılığı kaçtır?`,opts:[F(5,8),F(3,8),F(8,3),F(1,8)],a:0,
+   hint:'Olma ve olmama olasılıklarının toplamı kaçtır?',exp:`Seçilme + seçilmeme = 1 olduğundan seçilmeme olasılığı 1 − ${F(3,8)} = ${F(5,8)}’tir.`},
+  {q:'Aşağıdakilerden hangisi <b>kesin olaydır</b>?',opts:['Zar atıldığında üst yüze 7’den küçük bir sayı gelmesi','Zar atıldığında üst yüze 6 gelmesi','Madeni para atıldığında tura gelmesi','Zar atıldığında üst yüze 0 gelmesi'],a:0,cols:1,
+   hint:'Bütün çıktılarla gerçekleşen olay hangisi?',exp:'Zarın bütün yüzleri (1, 2, 3, 4, 5, 6) 7’den küçüktür. Bu olay her durumda gerçekleşir; <b>kesin olaydır</b>. 0 gelmesi ise imkânsız olaydır.'},
+  {q:'Bir torbada 1 kırmızı ve 9 mavi top var. Rastgele çekilen topun kırmızı olma olasılığı olasılık cetvelinde hangi değere daha yakındır?',opts:['0’a','1/2’ye',"1’e"],a:0,fixed:true,cols:3,visual:rulerSVG(null,1),
+   hint:'10 toptan yalnız biri kırmızı. Bu olay sık mı gerçekleşir, nadir mi?',exp:`Kırmızı top çekme olasılığı ${F(1,10)}’dir. Bu değer 0’a çok yakındır; olay gerçekleşebilir ama düşük olasılıklıdır.`,fbVisual:rulerSVG(1,10)}
+]});
+
+/* ============ BÖLÜM 5: Hesapla ============ */
+function c5Teach(el){
+  el.innerHTML=`<div class="card">${kick(5,'ogren','Basit bir olayın olasılığı')}
+    <h2>Olasılığı hesaplama</h2>
+    <div class="formula">Bir olayın olma olasılığı <span class="eq">=</span><span class="frac"><span>İstenen durumların sayısı</span><span>Tüm olası durumların sayısı</span></span></div>
+    <p class="muted" style="text-align:center;font-size:.8em">Bu oran, çıktılar eşit şansa sahip olduğunda kullanılır. Olasılığı kısaca P harfiyle de gösterebiliriz: P(mavi) gibi.</p>
+    <div class="steps3" style="margin-top:.6em">
+      <div><b class="n">1</b><b>Olası durumları say.</b><br>Deneyde kaç çıktı var?</div>
+      <div><b class="n">2</b><b>İstenen durumları say.</b><br>Olayı sağlayan kaç çıktı var?</div>
+      <div><b class="n">3</b><b>Oranı yaz ve sadeleştir.</b><br>Sonuç 0 ile 1 arasında mı, kontrol et.</div>
+    </div></div>`;
+}
+const DIE_EV=[
+  ['Tek sayı',[1,3,5]],['Çift sayı',[2,4,6]],['Asal sayı',[2,3,5]],['3’ten büyük',[4,5,6]],['4’ten küçük',[1,2,3]],
+  ['6’nın böleni',[1,2,3,6]],['3’ün katı',[3,6]],['5 gelmesi',[5]],['7 gelmesi',[]],['6 ya da 6’dan küçük',[1,2,3,4,5,6]]
+];
+function c5Dice(el, st){
+  st.ev=st.ev??0; st.roll=st.roll??null;
+  const draw=()=>{
+    const [name,set]=DIE_EV[st.ev];
+    $('#diceRow').innerHTML=[1,2,3,4,5,6].map(v=>`<div style="position:relative">${dieSVG(v,set.includes(v)?'on':'dim')}${st.roll===v?'<div style="position:absolute;inset:-6px;border:4px solid #f59e0b;border-radius:22px"></div>':''}</div>`).join('');
+    $$('.evbtn',el).forEach((b,i)=>b.classList.toggle('on',i===st.ev));
+    const k=set.length;
+    let extra='';
+    if(name==='Asal sayı') extra='<div class="note warn">1 asal sayı değildir. Zardaki asal sayılar 2, 3 ve 5’tir.</div>';
+    if(k===0) extra='<div class="note warn">Hiçbir çıktı bu olayı sağlamıyor: <b>imkânsız olay</b>.</div>';
+    if(k===6) extra='<div class="note">Bütün çıktılar bu olayı sağlıyor: <b>kesin olay</b>.</div>';
+    $('#diceCalc').innerHTML=`<div class="kpi"><div><small>Olası durumlar</small><b>6</b></div><div><small>İstenen durumlar</small><b>${k}</b> <span class="muted" style="font-size:.7em">${k?'('+set.join(', ')+')':''}</span></div></div>
+      <div class="big-out" style="margin-top:.4em">P(${name.toLocaleLowerCase('tr')}) <span class="eq">=</span> ${FS(k,6)}</div>${extra}
+      ${st.roll!=null?`<p>Zar <b>${st.roll}</b> geldi: bu olay <b>${set.includes(st.roll)?'gerçekleşti':'gerçekleşmedi'}</b>.</p>`:''}`;
+  };
+  el.innerHTML=`<div class="card">${kick(5,'gor','Zar laboratuvarı')}
+    <h2>Bir olay seç, istenen durumları gör</h2>
+    <div class="evbtns" style="margin-bottom:.6em">${DIE_EV.map((e,i)=>`<button class="evbtn" data-i="${i}">${e[0]}</button>`).join('')}</div>
+    <div class="two"><div class="center">${die3D('c5die',st)}<button class="btn big" id="rollBtn">Zarı at</button><div class="dice-row" id="diceRow"></div></div><div id="diceCalc"></div></div>
+    <div class="task">📝 <span><b>Görev:</b> “Tek sayı” ve “Asal sayı” olaylarını sırayla seç. İstenen durumları ve olasılıkları karşılaştır.</span></div></div>`;
+  $$('.evbtn',el).forEach(b=>b.addEventListener('click',()=>{st.ev=+b.dataset.i;beep('tick');draw();}));
+  const rb=$('#rollBtn'); if(st.busy) rb.disabled=true;
+  rb.addEventListener('click',async()=>{ if(st.busy) return; st.busy=true; rb.disabled=true; const v=await rollDie('c5die',st); st.busy=false; st.roll=v; if(!document.body.contains(rb)){ if(stillHere(st)) render(); return; } rb.disabled=false; beep('ok'); draw(); });
+  draw();
+}
+const CARD_PROPS=[['Çift sayı',x=>x%2===0],['Tek sayı',x=>x%2===1],['Asal sayı',isPrime],['3’ün katı',x=>x%3===0],['4’ün katı',x=>x%4===0],['5’in katı',x=>x%5===0],['Tek basamaklı',x=>x<10]];
+function c5Cards(el, st){
+  st.N=st.N||12; st.p=st.p??2; st.open=st.open||false; st.reveal=st.reveal||false;
+  if(!st.perm||st.perm.length!==st.N) st.perm=permN(st.N);
+  const [name,f]=CARD_PROPS[st.p];
+  const nums=Array.from({length:st.N},(_,i)=>i+1), hit=nums.filter(f);
+  el.innerHTML=`<div class="card">${kick(5,'gor','Kart laboratuvarı')}
+    <h2>Kart seç, olayın olasılığını bul</h2>
+    <div class="slider-row" style="max-width:26em"><span>Kart sayısı</span><input type="range" min="2" max="20" value="${st.N}" id="nSl5"><b>${st.N}</b></div>
+    <div class="evbtns" style="margin:.4em 0 .6em">${CARD_PROPS.map((p,i)=>`<button class="evbtn ${i===st.p?'on':''}" data-p="${i}">${p[0]}</button>`).join('')}</div>
+    <div class="two wide-left"><div class="center">${deckHTML('c5deck',st.N,deckCols(st.N),st.perm)}
+      <div class="tray" id="c5res"><span class="muted">Kapalı kartlardan birine dokun.</span></div>
+      <div class="row" style="justify-content:center"><button class="btn teal" id="cOpen">Bütün kartları aç</button><button class="btn light" id="cClose">Kapat ve karıştır</button></div></div>
+      <div id="ccalc"></div></div>
+    <div class="task">📝 <span><b>Görev:</b> Önce birkaç kart seç. Sonra bütün kartları aç, istenen durumları say ve olasılığı bul. Bulduğun sonucu “Olasılığı göster” düğmesiyle kontrol et.</span></div></div>`;
+  const calc=()=>{
+    let h=`<div class="kpi"><div><small>Olası durumlar</small><b>${st.N}</b></div>${st.open&&st.reveal?`<div><small>İstenen durumlar</small><b>${hit.length}</b></div>`:''}</div>`;
+    if(!st.open) h+=`<p class="muted">Seçili olay: <b>${name}</b>. İstenen durumları saymak için bütün kartları aç.</p>`;
+    else if(!st.reveal) h+=`<p>Seçili olay: <b>${name}</b>. Yeşil kartlar olayı sağlıyor. Onları say ve olasılığı bul.</p><button class="btn amber" id="cRev">Olasılığı göster</button>`;
+    else h+=`<p class="muted" style="font-size:.85em">${hit.join(', ')||'—'}</p><div class="big-out">P(${name.toLocaleLowerCase('tr')}) <span class="eq">=</span> ${FS(hit.length,st.N)}</div>${name==='Asal sayı'?'<div class="note warn">1 asal sayı değildir. Çift sayılardan yalnız 2 asaldır.</div>':''}`;
+    $('#ccalc').innerHTML=h;
+    const rv=$('#cRev'); if(rv) rv.addEventListener('click',()=>{st.reveal=true;beep('ok');calc();});
+  };
+  if(st.open) deckOpenAll('c5deck',f,st.perm);
+  calc();
+  const sl=$('#nSl5'); sl.addEventListener('input',()=>{if(st.busy)return;st.N=+sl.value;st.perm=permN(st.N);st.open=false;st.reveal=false;render();});
+  $$('.evbtn',el).forEach(b=>b.addEventListener('click',()=>{if(st.busy)return;st.p=+b.dataset.p;st.reveal=false;beep('tick');render();}));
+  bindDeck('c5deck', st, v=>{ if(st.open){ st.open=false; st.reveal=false; calc(); } $('#c5res').innerHTML=`Seçilen kart: <b>${v}</b>. Bu olay <b>${f(v)?'gerçekleşti':'gerçekleşmedi'}</b>.`; beep('ok'); }, f);
+  $('#cOpen').addEventListener('click',()=>{if(st.busy)return;st.open=true;st.reveal=false;deckOpenAll('c5deck',f,st.perm);$('#c5res').innerHTML='';calc();beep('tick');});
+  $('#cClose').addEventListener('click',()=>{if(st.busy)return;st.open=false;st.reveal=false;calc();deckShuffle('c5deck',st,()=>{const r=$('#c5res'); if(r) r.innerHTML='<span class="muted">Kapalı kartlardan birine dokun.</span>'; else if(stillHere(st)) render();});});
+}
+function c5Bag(el, st){
+  st.bags=st.bags||[{K:2,M:4,Y:0,S:0},{K:2,M:2,Y:0,S:0},{K:1,M:4,Y:1,S:0}]; st.nb=st.nb||1; st.ed=st.ed||0; st.t=st.t||'M'; st.showCmp=false; st.sel=null;
+  if(st.ed>=st.nb) st.ed=0;
+  const B=st.bags.slice(0,st.nb);
+  el.innerHTML=`<div class="card">${kick(5,'gor','Torba laboratuvarı')}
+    <h2>${st.nb>1?'Topları torbadan torbaya taşı, olasılıkları karşılaştır':'Torbayı kur, bir renk seç, olasılığını gör'}</h2>
+    <div class="row" style="gap:.7em;margin-bottom:.5em">${cntStepper('nb','Torba sayısı',st.nb)}<b>İstenen renk:</b>${CK.map(k=>`<button class="evbtn ${k===st.t?'on':''}" data-k="${k}"><span class="dot ${k}"></span> ${COL[k].ad}</button>`).join('')}</div>
+    <div class="baglab ${st.nb===1?'one':''}"><div class="bags n${st.nb}">${B.map((c,i)=>`<div class="bagbox ${i===st.ed&&st.nb>1?'ed':''}" data-b="${i}">${st.nb>1?`<div class="bagtitle">${i+1}. torba</div>`:''}<div class="bagsvg" id="bg${i}"></div><div class="tray small" id="br${i}"></div><div class="bagp" id="bp${i}"></div>
+      <div class="row" style="justify-content:center"><button class="btn small" data-draw="${i}">Top çek</button>${st.nb>1?`<button class="btn light small" data-edit="${i}">Düzenle</button>`:''}</div></div>`).join('')}</div>
+    <div class="two bagctl" style="margin-top:.6em;align-items:start"><div><p class="muted" style="margin:.2em 0">${st.nb>1?`Düzenlenen: <b>${st.ed+1}. torba</b>`:'Top sayılarını değiştir:'}</p><div class="steppers" id="stp">${CK.map(k=>stepperHTML(k,B[st.ed][k])).join('')}</div></div>
+      <div>${st.nb>1?`<div class="note">Bir topu tutup başka torbaya sürükle. İstersen önce topa, sonra koyacağın torbaya dokun.</div><p class="muted" id="selNote" style="margin:.2em 0"></p><button class="btn teal" id="cmpBtn">Torbaları karşılaştır</button><div id="cmpOut" style="margin-top:.5em"></div>`:''}
+      <div class="task">📝 <span><b>Görev:</b> ${st.nb>1?`Topları taşıyarak torbaları değiştir. ${COL[st.t].Ad} top çekme olasılığı en büyük olan torbayı önce tahmin et, sonra “Torbaları karşılaştır” düğmesiyle kontrol et.`:`${COL[st.t].Ad} top çekme olasılığı ${F(1,2)} olacak şekilde torbayı değiştir.`}</span></div></div></div></div></div>`;
+  const pOf=c=>{const T=total(c),k=c[st.t]||0;return {T,k};};
+  const redraw=()=>{
+    B.forEach((c,i)=>{ $('#bg'+i).innerHTML=bagSVG(c,{room:true,labels:st.nb===1,tight:st.nb>1}); const {T,k}=pOf(c);
+      $('#bp'+i).innerHTML = st.nb===1 ? (T?`<div class="big-out" style="justify-content:center">P(${COL[st.t].ad}) <span class="eq">=</span> ${FS(k,T)}</div><p>P(${COL[st.t].ad} değil) <span class="eq">=</span> ${FS(T-k,T)}</p>`:'<p class="muted">Torbaya top ekle.</p>')
+        : `<p class="muted" style="margin:.2em 0">${T} top</p>`; });
+    const o=$('#cmpOut'); if(o) o.innerHTML='';
+  };
+  const compare=()=>{
+    const ps=B.map((c,i)=>({i,...pOf(c)}));
+    if(ps.some(p=>!p.T)){ $('#cmpOut').innerHTML='<p class="muted">Boş torba var. Önce her torbaya top koy.</p>'; return; }
+    let best=[ps[0]]; ps.slice(1).forEach(p=>{ const d=p.k*best[0].T-best[0].k*p.T; if(d>0) best=[p]; else if(d===0) best.push(p); });
+    $('#cmpOut').innerHTML=`<div class="kpi">${ps.map(p=>`<div><small>${p.i+1}. torba</small><b>${FS(p.k,p.T)}</b></div>`).join('')}</div>
+      <p style="margin-top:.4em"><b>${best.length===ps.length?`Bütün torbalarda ${COL[st.t].ad} top çekme olasılığı eşit.`:best.length>1?`${best.map(p=>p.i+1+'.').join(' ve ')} torbada olasılık eşit ve en büyük.`:`${COL[st.t].Ad} top çekme olasılığı en büyük olan: ${best[0].i+1}. torba.`}</b></p>`;
+    beep('ok');
+  };
+  redraw();
+  bindCnt(el, st, ()=>render());
+  bindSteppers($('#stp'), B[st.ed], 12, ()=>{$$('.tray.small',el).forEach(t=>t.innerHTML='');redraw();}, 0, ()=>st.busy);
+  $$('.evbtn',el).forEach(b=>b.addEventListener('click',()=>{if(st.busy)return;st.t=b.dataset.k;render();}));
+  $$('[data-edit]',el).forEach(b=>b.addEventListener('click',()=>{if(st.busy)return;st.ed=+b.dataset.edit;render();}));
+  const cb=$('#cmpBtn'); if(cb) cb.addEventListener('click',compare);
+  $$('[data-draw]',el).forEach(b=>b.addEventListener('click',async()=>{
+    const i=+b.dataset.draw; if(st.busy||!total(B[i])) return; st.busy=true; b.disabled=true;
+    const r=drawFromBag('bg'+i,B[i],st.nb>1); await wait(1000); st.busy=false;
+    if(!document.body.contains(b)){ if(stillHere(st)) render(); return; }
+    b.disabled=false; $('#br'+i).innerHTML=trayHTML(r.col,r.label)+` <span>${r.col===st.t?'İstenen renk geldi.':'İstenen renk gelmedi.'}</span>`; beep('ok');
+  }));
+  /* dokun-taşı: önce topa, sonra hedef torbaya dokun */
+  if(st.nb>1) $$('.bagbox',el).forEach(bx=>bx.addEventListener('click',e=>{
+    if(!st.sel||st.busy||(e.target.closest&&e.target.closest('button'))) return;
+    const to=+bx.dataset.b, {from,col}=st.sel; if(to===from) return; st.sel=null;
+    if(B[to][col]<12 && B[from][col]>0){ B[from][col]--; B[to][col]++; beep('ok'); st.ed=to; } render();
+  }));
+  /* sürükle-bırak: bir topu başka torbaya taşı */
+  if(st.nb>1) $$('.bagsvg',el).forEach(box=>{
+    const from=+box.id.slice(2);
+    box.addEventListener('pointerdown',e=>{
+      const g=e.target.closest && e.target.closest('.ball'); if(!g||st.busy) return; if(st.sel&&st.sel.from!==from) return;
+      const col=g.getAttribute('data-c'); if(!col||!(B[from][col]>0)) return; const x0=e.clientX,y0=e.clientY;
+      e.preventDefault(); g.style.opacity='.25';
+      const fl=document.createElement('div'); fl.className='dragball'; fl.style.background=COL[col].fill; document.body.appendChild(fl);
+      const over=(x,y)=>{const t=document.elementFromPoint(x,y);return t&&t.closest?t.closest('.bagbox'):null;};
+      const mv=ev=>{fl.style.left=ev.clientX+'px';fl.style.top=ev.clientY+'px';const bb=over(ev.clientX,ev.clientY);$$('.bagbox',el).forEach(x=>x.classList.toggle('over',x===bb&&+x.dataset.b!==from));};
+      const up=ev=>{
+        removeEventListener('pointermove',mv); removeEventListener('pointerup',up); removeEventListener('pointercancel',up); fl.remove();
+        const bb=ev.type==='pointerup'?over(ev.clientX,ev.clientY):null; $$('.bagbox',el).forEach(x=>x.classList.remove('over'));
+        if(bb){ const to=+bb.dataset.b; if(to!==from && B[to][col]<12 && B[from][col]>0){ B[from][col]--; B[to][col]++; beep('ok'); st.ed=to; render(); return; } }
+        g.style.opacity='';
+        if(ev.type==='pointerup' && Math.hypot(ev.clientX-x0,ev.clientY-y0)<10){
+          st.sel={from,col}; $$('.ball',el).forEach(x=>x.classList.remove('picked')); g.classList.add('picked');
+          const sn=$('#selNote'); if(sn) sn.innerHTML=`Seçilen top: <b>${COL[col].ad}</b> (${from+1}. torba). Şimdi koyacağın torbaya dokun.`;
+        }
+      };
+      mv(e); addEventListener('pointermove',mv); addEventListener('pointerup',up); addEventListener('pointercancel',up);
+    });
+  });
+}
+const c5Example = exampleStep({ch:5,items:[
+  {q:'Laboratuvarın başındaki soru: Torbada 3 kırmızı ve 5 mavi top var. Torbadan rastgele çekilen topun <b>mavi</b> olma olasılığı kaçtır?',visual:bagSVG({K:3,M:5}),
+   sol:`<div class="steps3"><div><b class="n">1</b>Olası durumlar: 3 + 5 = <b>8</b></div><div><b class="n">2</b>İstenen durumlar (mavi): <b>5</b></div><div><b class="n">3</b>P(mavi) = ${F(5,8)}</div></div>
+   <p style="margin-top:.6em">Mavi top çekme olasılığı <b>${F(5,8)}</b>’tir. Kırmızı top çekme olasılığı ise ${F(3,8)}; ${F(5,8)} + ${F(3,8)} = 1.</p>`,solVisual:bagSVG({K:3,M:5})},
+  {q:'Bir zar atılıyor. Üst yüze <b>asal sayı</b> gelme olasılığı kaçtır?',visual:`<div class="dice-row">${[1,2,3,4,5,6].map(v=>dieSVG(v)).join('')}</div>`,
+   sol:`<div class="steps3"><div><b class="n">1</b>Olası durumlar: <b>6</b></div><div><b class="n">2</b>Asal sayılar: 2, 3, 5 → <b>3</b></div><div><b class="n">3</b>P(asal) = ${FS(3,6)}</div></div>
+   <div class="note warn" style="margin-top:.6em">1 asal sayı değildir. Asal sayının tam olarak iki pozitif böleni vardır; 1’in yalnız bir böleni vardır.</div>`,
+   solVisual:`<div class="dice-row">${[1,2,3,4,5,6].map(v=>dieSVG(v,isPrime(v)?'on':'dim')).join('')}</div>`}
+]});
+const c5Quiz = quizStep({ch:5,key:'c5',label:'Hesapla',qs:[
+  {type:'pick',q:'1’den 12’ye kadar numaralandırılmış eş kartlardan biri rastgele çekiliyor. “Kartın üzerindeki sayının 4’ün katı olması” olayının <b>istenen durumlarını</b> seç.',items:Array.from({length:12},(_,i)=>({k:i+1,h:String(i+1),cls:'crd'})),ans:[4,8,12],ansHtml:'4, 8 ve 12',
+   hint:'Hangi sayılar 4’e kalansız bölünür? 12’yi geçme.',exp:`4’ün katları 4, 8 ve 12’dir (3 tane). Olasılık = ${FS(3,12)}.`},
+
+  {q:'Bir torbada 4 kırmızı, 6 mavi ve 2 yeşil top var. Rastgele çekilen topun <b>mavi</b> olma olasılığı kaçtır?',opts:[F(1,2),F(1,3),F(3,5),F(1,6)],a:0,visual:bagSVG({K:4,M:6,Y:2},{labels:false,cls:'small'}),
+   hint:'Önce bütün topları say, sonra mavi topları say. Kesri sadeleştirmeyi unutma.',recap:'4 kırmızı, 6 mavi, 2 yeşil top',exp:`Olası durumlar: 4 + 6 + 2 = 12. İstenen durumlar: 6. P(mavi) = ${FS(6,12)}.`},
+  {q:'Bir zar atılıyor. Üst yüze <b>4’ten büyük</b> bir sayı gelme olasılığı kaçtır?',opts:[F(1,3),F(1,2),F(2,3),F(1,6)],a:0,
+   hint:'4’ten büyük sayılara 4 dâhil değildir.',exp:`4’ten büyük sayılar 5 ve 6’dır (2 tane). P = ${FS(2,6)}.`,fbVisual:`<div class="dice-row">${[1,2,3,4,5,6].map(v=>dieSVG(v,v>4?'on':'dim')).join('')}</div>`},
+  {q:'1’den 15’e kadar numaralandırılmış eş kartlardan biri rastgele çekiliyor. Kartın üzerindeki sayının <b>3’ün katı</b> olma olasılığı kaçtır?',opts:[F(1,3),F(1,5),F(2,5),F(4,15)],a:0,
+   hint:'1 ile 15 arasındaki 3’ün katlarını tek tek yaz.',exp:`3’ün katları: 3, 6, 9, 12, 15 (5 tane). P = ${FS(5,15)}.`},
+  {q:'<b>BANDIRMA</b> kelimesinin harfleri eş kartlara yazılıp bir torbaya atılıyor. Rastgele çekilen kartta <b>A</b> harfinin yazılı olma olasılığı kaçtır?',opts:[F(1,4),F(1,8),F(1,7),F(2,7)],a:0,
+   hint:'Kelimede kaç harf, kaç tane A var?',exp:`B, A, N, D, I, R, M, A → 8 kart. A harfi 2 kartta var. P(A) = ${FS(2,8)}.`},
+  {q:'Bir sınıfta 12 kız ve 18 erkek öğrenci var. Rastgele seçilen öğrencinin <b>kız olmama</b> olasılığı kaçtır?',opts:[F(3,5),F(2,5),F(2,3),F(1,2)],a:0,
+   hint:'Kız olmayan öğrenciler kimler? Ya da önce kız olma olasılığını bulup 1’den çıkar.',exp:`Kız olmayan öğrenciler 18 erkek öğrencidir; toplam 30 öğrenci var. P = ${FS(18,30)}. (Ya da 1 − ${FR(12,30)} = ${F(3,5)}.)`},
+  {q:'Bir torbada yalnız 5 sarı top var. Torbaya kaç tane kırmızı top eklenirse rastgele çekilen topun <b>kırmızı</b> olma olasılığı '+F(1,2)+' olur?',opts:['5','10','1','2'],a:0,
+   hint:'Olasılığın 1/2 olması için kırmızı top sayısı, toplam top sayısının yarısı olmalı.',exp:`5 kırmızı top eklenirse toplam 10 top olur ve P(kırmızı) = ${FS(5,10)}. Kırmızı ve sarı toplar eşit sayıda olmalıdır.`},
+  {q:'Eş büyüklükte 10 dilime ayrılmış bir çarkın 3 dilimi mavi, 2 dilimi sarı, kalan dilimleri yeşildir. Çark çevrildiğinde okun <b>yeşil</b> dilimde durma olasılığı kaçtır?',opts:[F(1,2),F(3,10),F(1,5),F(2,5)],a:0,
+   visual:spinnerSVG([...Array(3)].map(()=>({label:'',color:'#3b82f6',w:1})).concat([...Array(2)].map(()=>({label:'',color:'#facc15',w:1})),[...Array(5)].map(()=>({label:'',color:'#22c55e',w:1}))),'q5'),
+   hint:'Yeşil dilim sayısını bul: 10 − 3 − 2.',exp:`Yeşil dilim sayısı 10 − 3 − 2 = 5. P(yeşil) = ${FS(5,10)}.`},
+  {q:'Üç torba var: 1. torbada 2 kırmızı ve 3 mavi, 2. torbada 3 kırmızı ve 3 mavi, 3. torbada 4 kırmızı ve 6 mavi top var. Hangi torbadan çekilen topun <b>kırmızı</b> olma olasılığı en büyüktür?',opts:['1. torba','2. torba','3. torba','Üçünde de eşit'],a:1,fixed:true,
+   visual:`<div class="row" style="justify-content:center;gap:.6em">${[{K:2,M:3},{K:3,M:3},{K:4,M:6}].map((c,i)=>`<div style="width:8.5em;text-align:center"><b>${i+1}. torba</b>${bagSVG(c,{labels:false,cls:'small'})}</div>`).join('')}</div>`,
+   hint:'Her torba için kırmızı top sayısını o torbadaki bütün topların sayısına böl ve kesirleri karşılaştır.',exp:`1. torba: ${FS(2,5)}, 2. torba: ${FS(3,6)}, 3. torba: ${FS(4,10)}. En büyük olasılık ${F(1,2)} ile 2. torbadadır. 1. ve 3. torbanın olasılıkları eşittir.`},
+  {q:'1. torbada 4 kırmızı ve 2 mavi, 2. torbada 1 kırmızı ve 3 mavi top var. 1. torbadan 2 kırmızı top alınıp 2. torbaya konuyor. Sonra 2. torbadan rastgele bir top çekiliyor. Çekilen topun <b>kırmızı</b> olma olasılığı kaçtır?',opts:[F(1,2),F(1,4),F(3,4),F(1,3)],a:0,
+   visual:`<div class="row" style="justify-content:center;gap:.6em">${[{K:4,M:2},{K:1,M:3}].map((c,i)=>`<div style="width:8.5em;text-align:center"><b>${i+1}. torba</b>${bagSVG(c,{labels:false,cls:'small'})}</div>`).join('')}</div>`,
+   hint:'Önce taşımadan sonra 2. torbada kaç kırmızı ve kaç mavi top olduğunu bul.',exp:`Taşımadan sonra 2. torbada 1 + 2 = 3 kırmızı ve 3 mavi top vardır (toplam 6). P(kırmızı) = ${FS(3,6)}.`}
+]});
+
+/* ============ OYUN 1: Torba Ustası ============ */
+const LEVELS=[
+  {t:`Kırmızı top çekme olasılığı ${F(1,4)} olsun.`,ok:(c,T)=>T>0&&4*c.K===T,h:`Kırmızı top sayısının 4 katı, toplam top sayısına eşit olmalı.`},
+  {t:'Mavi top çekmek <b>kesin olay</b> olsun.',ok:(c,T)=>T>0&&c.M===T,h:'Kesin olayın olasılığı 1’dir. Torbada mavi olmayan top kalmamalı.'},
+  {t:'Yeşil top çekmek <b>imkânsız</b> olsun. Sarı top çekmek, kırmızı top çekmekten <b>daha fazla olasılıklı</b> olsun. Torbada kırmızı top da bulunsun.',ok:(c,T)=>c.Y===0&&c.K>0&&c.S>c.K,h:'Yeşil top hiç olmamalı; sarı top sayısı kırmızı top sayısından fazla olmalı.'},
+  {t:`Torbada tam 12 top olsun ve mavi top çekme olasılığı ${F(1,3)} olsun.`,ok:(c,T)=>T===12&&3*c.M===T,h:`12 topun ${F(1,3)}’i kaç top eder?`},
+  {t:`Torbada kırmızı ve mavi top bulunsun. Kırmızı ve mavi top çekme olasılıkları eşit olsun. Yeşil top <b>çekmeme</b> olasılığı ${F(2,3)} olsun.`,ok:(c,T)=>T>0&&c.K>0&&c.K===c.M&&3*(T-c.Y)===2*T,h:`Yeşil çekmeme ${F(2,3)} ise yeşil çekme ${F(1,3)} olmalı. Kırmızı ve mavi sayıları da aynı olmalı.`},
+  {t:`Sarı top çekme olasılığı ${F(1,2)}, kırmızı top çekme olasılığı ${F(1,6)} olsun.`,ok:(c,T)=>T>0&&2*c.S===T&&6*c.K===T,h:'Toplam top sayısı hem 2’ye hem 6’ya tam bölünmeli. Örneğin 6 top düşün: kaçı sarı, kaçı kırmızı olmalı?'},
+  {t:'Torbada dört renk de bulunsun ve <b>her rengin</b> çekilme olasılığı eşit olsun.',ok:(c,T)=>c.K>0&&c.K===c.M&&c.M===c.Y&&c.Y===c.S,h:'Her renkten aynı sayıda top olmalı.'},
+  {t:`Torbada 10’dan az top olsun ve mavi top <b>çekmeme</b> olasılığı ${F(3,5)} olsun.`,ok:(c,T)=>T>0&&T<10&&5*(T-c.M)===3*T,h:`Mavi çekmeme ${F(3,5)} ise mavi çekme olasılığı kaç olmalı? Toplam top sayısı 5’in katı olmalı.`}
+];
+function gBag(el, st){
+  st.lv=st.lv??(store.game.solved.length<LEVELS.length?(()=>{for(let i=0;i<LEVELS.length;i++)if(!store.game.solved.includes(i))return i;return 0;})():0);
+  st.c=st.c||{K:0,M:0,Y:0,S:0};
+  const L=LEVELS[st.lv];
+  el.innerHTML=`<div class="card">${kick(0,'oyun','Oyun 1 · Torba Ustası')}
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Görevi sağlayan torbayı sen kur</h2>
+    <div class="levels">${LEVELS.map((_,i)=>`<button class="lv ${i===st.lv?'on':''} ${store.game.solved.includes(i)?'solved':''}" data-l="${i}">${i+1}</button>`).join('')}</div></div>
+    <div class="two wide-right" style="margin-top:.5em;align-items:start"><div class="center" id="gbag"></div>
+    <div><div class="mission"><b>Görev ${st.lv+1}:</b> ${L.t}</div>
+      <div class="steppers" style="margin-top:.6em">${CK.map(k=>stepperHTML(k,st.c[k])).join('')}</div>
+      <p class="muted" id="gtot" style="margin:.4em 0"></p>
+      <div class="row"><button class="btn big" id="gcheck">Kontrol et</button><button class="btn light" id="gclear">Torbayı boşalt</button></div>
+    </div></div></div><div id="gmodal"></div>`;
+  const draw=()=>{ $('#gbag').innerHTML=bagSVG(st.c,{labels:false}); $('#gtot').textContent=`Torbada ${total(st.c)} top var.`; };
+  bindSteppers(el, st.c, 12, draw);
+  $$('.lv',el).forEach(b=>b.addEventListener('click',()=>{st.lv=+b.dataset.l;st.c={K:0,M:0,Y:0,S:0};render();}));
+  $('#gclear').addEventListener('click',()=>{st.c={K:0,M:0,Y:0,S:0};render();});
+  $('#gcheck').addEventListener('click',()=>{
+    const T=total(st.c), ok=L.ok(st.c,T);
+    const now = T ? CK.filter(k=>st.c[k]>0).map(k=>`<span class="pill"><span class="dot ${k}"></span>P(${COL[k].ad}) = ${FR(st.c[k],T)}</span>`).join('') : '';
+    let html;
+    if(ok){
+      if(!store.game.solved.includes(st.lv)){store.game.solved.push(st.lv);save();}
+      const nextLv = LEVELS.findIndex((_,i)=>!store.game.solved.includes(i));
+      html=`<div class="modal"><div class="card fb"><div class="icon ok">✓</div><h2>Görev tamam!</h2><p>Torbada ${T} top var.</p><div>${now}</div>
+        <div class="actions">${nextLv>=0?`<button class="btn teal" id="gnext">Sonraki görev ▶</button>`:`<button class="btn teal" id="gdone">Bütün görevler bitti! ▶</button>`}</div></div></div>`;
+      $('#gmodal').innerHTML=html; confetti(); beep('win'); updateChips();
+      const n=$('#gnext'); if(n) n.addEventListener('click',()=>{st.lv=nextLv;st.c={K:0,M:0,Y:0,S:0};render();});
+      const d=$('#gdone'); if(d) d.addEventListener('click',()=>next());
+    } else {
+      html=`<div class="modal"><div class="card fb"><div class="icon no">!</div><h2>Henüz olmadı</h2>
+        ${T?`<p>Şu anki torba (toplam ${T} top):</p><div>${now}</div>`:'<p>Torba boş. Önce top ekle.</p>'}
+        <div class="exp"><b>İpucu:</b> ${L.h}</div><div class="actions"><button class="btn" id="gback">Torbaya dön</button></div></div></div>`;
+      $('#gmodal').innerHTML=html; beep('no');
+      $('#gback').addEventListener('click',()=>{$('#gmodal').innerHTML='';});
+    }
+  });
+  draw();
+}
+
+/* ============ OYUN 2: Olasılık Yarışı (rastgele üretilen sorular) ============ */
+const fkey=f=>{const[a,b]=simp(f.n,f.d);return a+'/'+b;};
+const fh=f=>{const[a,b]=simp(f.n,f.d);return F(a,b);};
+function fracOpts(correct, cands){
+  const out=[correct], seen=new Set([fkey(correct)]);
+  for(const c of cands){ if(out.length>=4)break; if(!c||c.d<=0||c.n<0||c.n>c.d)continue; const k=fkey(c); if(seen.has(k))continue; seen.add(k); out.push(c); }
+  let g=0; while(out.length<4&&g<300){ g++; const d=Math.max(2,correct.d+ri(-3,4)); const c={n:ri(1,d-1),d}; const k=fkey(c); if(!seen.has(k)){seen.add(k);out.push(c);} }
+  return out.map(fh);
+}
+function numOpts(correct, cands){
+  const out=[correct], seen=new Set([correct]);
+  for(const c of cands){ if(out.length>=4)break; if(c<1||seen.has(c))continue; seen.add(c); out.push(c); }
+  let g=0; while(out.length<4&&g<100){g++;const c=correct+ri(-4,5);if(c>=1&&!seen.has(c)){seen.add(c);out.push(c);}}
+  return out.map(String);
+}
+function randBag(nColors){
+  const cols=shuffle(CK).slice(0,nColors); const c={K:0,M:0,Y:0,S:0};
+  cols.forEach(k=>c[k]=ri(1,9)); return {c,cols};
+}
+const WORDS=['MATEMATİK','DEFTER','TAHTA','CETVEL','PERGEL','BANDIRMA','ÖĞRETMEN','GEOMETRİ','KALEM','OKUL','SINIF','ÖĞRENCİ','BİLSEM','ATÖLYE'];
+const NSUF={10:'10’a',12:'12’ye',15:'15’e',20:'20’ye'};
+const GEN={
+  bagP(){const {c,cols}=randBag(ri(2,3));const T=total(c);const k=pick(cols);const n=c[k];
+    return {q:`Bir torbada ${listCounts(c)} top var. Rastgele çekilen topun <b>${COL[k].ad}</b> olma olasılığı kaçtır?`,
+      opts:fracOpts({n,d:T},[{n,d:T-n},{n:1,d:T},{n:T-n,d:T},{n:1,d:n},{n,d:T+n}]),
+      exp:`Olası durumlar: ${T}. İstenen durumlar (${COL[k].ad}): ${n}. Olasılık = ${FS(n,T)}.`};},
+  bagNot(){const {c,cols}=randBag(ri(2,3));const T=total(c);const k=pick(cols);const n=c[k];
+    return {q:`Bir torbada ${listCounts(c)} top var. Rastgele çekilen topun <b>${COL[k].ad} olmama</b> olasılığı kaçtır?`,
+      opts:fracOpts({n:T-n,d:T},[{n,d:T},{n:T-n,d:n},{n:1,d:T},{n:T-n,d:T+n}]),
+      exp:`${COL[k].Ad} olmayan top sayısı ${T} − ${n} = ${T-n}. Olasılık = ${FS(T-n,T)}. (Ya da 1 − ${FR(n,T)}.)`};},
+  die(){const [name,set]=pick(DIE_EV);const k=set.length;
+    const label={'Tek sayı':'tek sayı','Çift sayı':'çift sayı','Asal sayı':'asal sayı','3’ten büyük':'3’ten büyük bir sayı','4’ten küçük':'4’ten küçük bir sayı','6’nın böleni':'6’nın böleni olan bir sayı','3’ün katı':'3’ün katı olan bir sayı','5 gelmesi':'5','7 gelmesi':'7','6 ya da 6’dan küçük':'6 ya da 6’dan küçük bir sayı'}[name];
+    const cands = k===0?[{n:1,d:6},{n:1,d:7},{n:1,d:1}]:k===6?[{n:0,d:6},{n:5,d:6},{n:1,d:6}]:[{n:k,d:6-k},{n:6-k,d:6},{n:1,d:6},{n:1,d:k},{n:k+1,d:6}];
+    return {q:`Bir zar atılıyor. Üst yüze <b>${label}</b> gelme olasılığı kaçtır?`,opts:fracOpts({n:k,d:6},cands),
+      exp:`Olası durumlar: 1, 2, 3, 4, 5, 6 (6 tane). İstenen durumlar: ${k?set.join(', '):'yok'} (${k} tane). Olasılık = ${FS(k,6)}.${name==='Asal sayı'?' (1 asal sayı değildir.)':''}${k===0?' İmkânsız olay.':k===6?' Kesin olay.':''}`};},
+  cards(){const N=pick([10,12,15,20]);const [name,f]=pick(CARD_PROPS);const hit=Array.from({length:N},(_,i)=>i+1).filter(f);const k=hit.length;
+    const label={'Çift sayı':'çift sayı','Tek sayı':'tek sayı','Asal sayı':'asal sayı','3’ün katı':'3’ün katı','4’ün katı':'4’ün katı','5’in katı':'5’in katı','Tek basamaklı':'tek basamaklı bir sayı'}[name];
+    return {q:`1’den ${NSUF[N]} kadar numaralandırılmış eş kartlardan biri rastgele çekiliyor. Kartın üzerindeki sayının <b>${label}</b> olma olasılığı kaçtır?`,
+      opts:fracOpts({n:k,d:N},[{n:k,d:N-k},{n:N-k,d:N},{n:1,d:N},{n:k+1,d:N},{n:k-1,d:N}]),
+      exp:`Olası durumlar: ${N}. İstenen durumlar: ${hit.join(', ')} (${k} tane). Olasılık = ${FS(k,N)}.`};},
+  compare(){const [A,B]=shuffle(CK).slice(0,2);let a=ri(1,9),b=ri(1,9);if(Math.random()<.33)b=a;const c={K:0,M:0,Y:0,S:0};c[A]=a;c[B]=b;
+    const ans=a>b?0:a===b?1:2;
+    return {q:`Bir torbada ${a} ${COL[A].ad} ve ${b} ${COL[B].ad} top var. Rastgele bir top çekiliyor. <b>${COL[A].Ad}</b> top çekilmesi, <b>${COL[B].ad}</b> top çekilmesine göre…`,
+      opts:CMP.slice(),a:ans,fixed:true,cols:3,exp:`${COL[A].Ad} top ${a}, ${COL[B].ad} top ${b} tanedir. ${a>b?`${a} > ${b}`:a<b?`${a} < ${b}`:`${a} = ${b}`} olduğu için ${ans===1?'bu iki olay eşit olasılıklıdır':`${COL[A].ad} top çekilmesi, ${COL[B].ad} top çekilmesinden ${CMP[ans].toLocaleLowerCase('tr')}`}.`};},
+  count(){ if(Math.random()<.5){const {c}=randBag(ri(2,4));const T=total(c);const nc=CK.filter(k=>c[k]>0).length;
+      return {q:`Bir torbada ${listCounts(c)} top var. Torbadan rastgele bir top çekiliyor. Olası durum sayısı kaçtır?`,opts:numOpts(T,[nc,T-1,T+1,T+2]),exp:`Her top ayrı bir çıktıdır. Olası durum sayısı: ${CK.filter(k=>c[k]>0).map(k=>c[k]).join(' + ')} = ${T}.`};}
+    const w=pick(WORDS);const L=Array.from(w).length;const dist=new Set(Array.from(w)).size;
+    return {q:`<b>${w}</b> kelimesinin harfleri eş kartlara yazılıp bir torbaya atılıyor. Rastgele bir kart çekildiğinde olası durum sayısı kaçtır?`,opts:numOpts(L,[dist,L-1,L+1]),exp:`Kelimede ${L} harf, yani ${L} kart var. Tekrar eden harfler de ayrı kartlardır. Olası durum sayısı ${L}.`};},
+  letter(){const w=pick(WORDS.filter(x=>new Set(Array.from(x)).size<Array.from(x).length));const arr=Array.from(w);const counts={};arr.forEach(h=>counts[h]=(counts[h]||0)+1);
+    const h=pick(Object.keys(counts));const k=counts[h];const L=arr.length;const dist=Object.keys(counts).length;
+    return {q:`<b>${w}</b> kelimesinin harfleri eş kartlara yazılıp bir torbaya atılıyor. Rastgele çekilen kartta <b>${h}</b> harfinin yazılı olma olasılığı kaçtır?`,
+      opts:fracOpts({n:k,d:L},[{n:1,d:L},{n:k,d:dist},{n:1,d:dist},{n:L-k,d:L}]),exp:`Kelimede ${L} harf var. ${h} harfi ${k} kartta yazılı. Olasılık = ${FS(k,L)}.`};},
+  zeroOne(){const k=pick(CK);const n=ri(3,9);let other=pick(CK.filter(x=>x!==k));const sure=Math.random()<.5;
+    const q=sure?`İçinde yalnız ${n} ${COL[k].ad} top bulunan bir torbadan rastgele bir top çekiliyor. Çekilen topun <b>${COL[k].ad}</b> olma olasılığı kaçtır?`
+                :`İçinde yalnız ${n} ${COL[k].ad} top bulunan bir torbadan rastgele bir top çekiliyor. Çekilen topun <b>${COL[other].ad}</b> olma olasılığı kaçtır?`;
+    const opts=sure?['1','0',F(1,n),F(1,2)]:['0','1',F(1,n),F(1,2)];
+    return {q,opts,exp:sure?`Torbadaki bütün toplar ${COL[k].ad}: kesin olay, olasılık 1.`:`Torbada hiç ${COL[other].ad} top yok: imkânsız olay, olasılık 0.`};},
+  olmama(){let a,b;do{b=ri(3,12);a=ri(1,b-1);}while(gcd(a,b)!==1);
+    return {q:`Bir olayın olma olasılığı ${F(a,b)} ise bu olayın <b>olmama</b> olasılığı kaçtır?`,
+      opts:fracOpts({n:b-a,d:b},[{n:a,d:b},{n:1,d:b},{n:b-a,d:a},{n:b-a-1,d:b},{n:b-a+1,d:b}]),exp:`Olma + olmama = 1. Olmama olasılığı 1 − ${F(a,b)} = ${F(b-a,b)}.`};}
+};
+function makeRace(){
+  const types=shuffle(['bagP','die','cards','compare','count','letter','zeroOne','olmama','bagNot',pick(['bagP','die','cards'])]);
+  return types.map(t=>{const q=GEN[t]();if(q.a===undefined)q.a=0;q.order=q.fixed?q.opts.map((_,i)=>i):shuffle(q.opts.map((_,i)=>i));return q;});
+}
+function gRace(el, st){
+  clearInterval(st.timer);
+  if(!st.init){Object.assign(st,{init:true,phase:'start',timed:st.timed??true});}
+  const LIMIT=25;
+  if(st.phase==='start'){
+    el.innerHTML=`<div class="card fb">${kick(0,'oyun','Oyun 2 · Olasılık Yarışı')}
+      <h2>10 soru, tüm konular karışık</h2><p>Her doğru cevap <b>10 puan</b>. Hızlı cevaplarsan süre puanı, art arda doğru cevaplarsan seri puanı alırsın.</p>
+      <p class="muted">Sorular her oyunda yeniden üretilir. En yüksek puanın: <b>${store.game.best}</b></p>
+      <label class="switch"><input type="checkbox" id="timedChk" ${st.timed?'checked':''}> Süreli oyun (her soru ${LIMIT} saniye)</label>
+      <div class="actions"><button class="btn big" id="raceGo">Yarışı başlat ▶</button></div></div>`;
+    $('#timedChk').addEventListener('change',e=>{st.timed=e.target.checked;});
+    $('#raceGo').addEventListener('click',()=>{Object.assign(st,{qs:makeRace(),i:0,score:0,streak:0,right:0,phase:'q',sel:null,tq:-1});render();});
+    return;
+  }
+  const N=st.qs.length, q=st.qs[st.i];
+  const hud=`<div class="hud"><span class="box">Soru ${Math.min(st.i+1,N)}/${N}</span><span class="box">Puan: ${st.score}</span><span class="box">Seri: ${st.streak}${st.streak>=3?' 🔥':''}</span>${st.timed&&st.phase==='q'?'<div class="timer"><i id="tbar"></i></div><span class="box" id="tnum"></span>':''}</div>`;
+  if(st.phase==='q'){
+    el.innerHTML=`<div class="card quiz">${kick(0,'oyun','Olasılık Yarışı')}${hud}<div class="qtext">${q.q}</div>
+      <div class="opts ${q.cols?'c'+q.cols:''}">${q.order.map((oi,k)=>`<button class="opt ${st.sel===oi?'sel':''}" data-o="${oi}"><span class="ol">${'ABCD'[k]}</span><span class="ot">${q.opts[oi]}</span></button>`).join('')}</div>
+      <div class="qact"><button class="btn" id="rcheck" ${st.sel===null?'disabled':''}>Cevapla</button></div></div>`;
+    $$('.opt',el).forEach(b=>b.addEventListener('click',()=>{st.sel=+b.dataset.o;$$('.opt',el).forEach(x=>x.classList.toggle('sel',x===b));$('#rcheck').disabled=false;beep('tick');}));
+    const answer=(timeout)=>{
+      clearInterval(st.timer);
+      const left=st.timed?Math.max(0,LIMIT-(Date.now()-st.t0)/1000):0;
+      const ok=!timeout&&st.sel===q.a;
+      st.last={ok,timeout,gain:0};
+      if(ok){st.streak++;st.right++;const gain=10+(st.timed?Math.round(left/5):0)+(st.streak>=3?5:0);st.score+=gain;st.last.gain=gain;beep('ok');}
+      else {st.streak=0;beep('no');}
+      st.phase='fb';render();
+    };
+    $('#rcheck').addEventListener('click',()=>answer(false));
+    if(st.timed){
+      if(st.tq!==st.i){ st.tq=st.i; st.t0=Date.now(); st.away=0; } else if(st.away){ st.t0+=Date.now()-st.away; st.away=0; }
+      const tick=()=>{const left=LIMIT-(Date.now()-st.t0)/1000;const bar=$('#tbar');if(!bar){clearInterval(st.timer);if(!st.away)st.away=Date.now();return;}
+        bar.style.width=Math.max(0,left/LIMIT*100)+'%';bar.style.backgroundPosition=`${100-Math.max(0,left/LIMIT*100)}% 0`;$('#tnum').textContent=Math.ceil(Math.max(0,left))+' sn';
+        if(left<=0) answer(true);};
+      tick(); st.timer=setInterval(tick,200);
+    }
+    return;
+  }
+  if(st.phase==='fb'){
+    const L=st.last, last=st.i===N-1;
+    el.innerHTML=`<div class="card quiz fb">${kick(0,'oyun','Olasılık Yarışı')}${hud}
+      <div class="icon ${L.ok?'ok':'no'}">${L.ok?'✓':'!'}</div>
+      <h2>${L.ok?`Doğru! +${L.gain} puan`:L.timeout?'Süre doldu':'Yanlış cevap'}</h2>
+      <div class="answer">Doğru cevap: ${q.opts[q.a]}</div><div class="exp">${q.exp}</div>
+      <div class="actions"><button class="btn teal" id="rnext">${last?'Sonucu gör ▶':'Sonraki soru ▶'}</button></div></div>`;
+    $('#rnext').addEventListener('click',()=>{st.i++;st.sel=null;st.phase=st.i>=N?'end':'q';render();});
+    return;
+  }
+  /* end */
+  const newBest=st.score>store.game.best; if(newBest){store.game.best=st.score;save();}
+  const k=starCount(st.right,N);
+  el.innerHTML=`<div class="card fb">${kick(0,'oyun','Yarış sonucu')}${starsHTML(k)}
+    <h2>${st.score} puan</h2><p>${N} sorudan <b>${st.right}</b> tanesini doğru cevapladın.${newBest?' <b>Yeni rekor!</b>':''}</p>
+    <div class="actions"><button class="btn" id="ragain">Yeniden oyna</button><button class="btn teal" id="rgo">Karneye geç ▶</button></div></div>`;
+  if(k>=2){confetti();beep('win');}
+  $('#ragain').addEventListener('click',()=>{st.phase='start';render();});
+  $('#rgo').addEventListener('click',()=>next());
+}
+
+/* ============ KARNE ============ */
+function sReport(el){
+  const rows=[['c1','1. Olası durumlar'],['c2','2. Daha fazla / eşit / daha az'],['c3','3. Eşit şans ve 1/n'],['c4','4. 0 ile 1 arası'],['c5','5. Olasılık hesaplama']];
+  el.innerHTML=`<div class="card">${kick(0,'oyun','Laboratuvar karnesi')}
+    <div class="two"><div><h2>Senin sonuçların</h2>
+      ${rows.map(([k,t])=>{const r=store.quiz[k];return `<div class="row" style="justify-content:space-between;border-bottom:2px solid #f1f5f9;padding:.3em 0"><span>${t}</span><span>${r?`${'★'.repeat(starCount(r.got,r.total))}${'☆'.repeat(3-starCount(r.got,r.total))} <span class="muted" style="font-size:.8em">${r.got}/${r.total}</span>`:'<span class="muted">çözülmedi</span>'}</span></div>`;}).join('')}
+      <div class="row" style="justify-content:space-between;padding:.3em 0"><span>Torba Ustası</span><b>${store.game.solved.length} / ${LEVELS.length} görev</b></div>
+      <div class="row" style="justify-content:space-between;padding:.3em 0"><span>Olasılık Yarışı rekoru</span><b>${store.game.best} puan</b></div>
+    </div>
+    <div><h2>Hatırla</h2><ol class="summary">
+      <li><b>Olası durum sayısı</b>, deneydeki bütün çıktıların sayısıdır. Aynı renkteki her top ayrı bir çıktıdır.</li>
+      <li>Aynı deneyde istenen durumu <b>daha çok</b> olan olay <b>daha fazla olasılıklıdır</b>.</li>
+      <li>n tane <b>eşit şanslı</b> çıktı varsa her birinin olasılığı ${F(1,'n')}’dir.</li>
+      <li>Olasılık <b>0 ile 1</b> arasındadır. İmkânsız olay 0, kesin olay 1. Olma + olmama = 1.</li>
+      <li>Olasılık = <span class="frac"><span>istenen durumların sayısı</span><span>tüm olası durumların sayısı</span></span></li>
+    </ol></div></div>
+    <div class="row" style="justify-content:flex-end;margin-top:.6em"><button class="btn light" id="resetAll">Sonuçları sıfırla</button><button class="btn" id="restart">Baştan başla</button></div></div>`;
+  $('#restart').addEventListener('click',()=>go(0,0));
+  $('#resetAll').addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Bütün sonuçlar silinecek. Emin misin? Tekrar dokun.';setTimeout(()=>{if(document.body.contains(b)){delete b.dataset.sure;b.textContent='Sonuçları sıfırla';}},4000);return;}store.quiz={};store.game={best:0,solved:[]};save();for(const k in stepState)delete stepState[k];updateChips();render();});
+}
+
+/* ============ Bölüm yapısı ve gezinme ============ */
+const CH=[
+  {title:'Başla',short:'Giriş',icon:'▶',steps:[sIntro]},
+  {title:'Olası Durumlar',short:'Bölüm 1',icon:'1',key:'c1',steps:[c1Teach,c1Experiments,c1Bag,c1Example,c1Quiz]},
+  {title:'Karşılaştır',short:'Bölüm 2',icon:'2',key:'c2',steps:[c2Teach,c2Balance,c2Quiz]},
+  {title:'Eşit Şans',short:'Bölüm 3',icon:'3',key:'c3',steps:[c3Teach,c3Devices,c3Spinner,c3Example,c3Quiz]},
+  {title:'0 ile 1 Arası',short:'Bölüm 4',icon:'4',key:'c4',steps:[c4Teach,c4Ruler,c4Example,c4Quiz]},
+  {title:'Hesapla',short:'Bölüm 5',icon:'5',key:'c5',steps:[c5Teach,c5Dice,c5Cards,c5Bag,c5Example,c5Quiz]},
+  {title:'Oyunlar',short:'Oyun',icon:'★',key:'g',steps:[gBag,gRace]},
+  {title:'Karne',short:'Son',icon:'✓',steps:[sReport]}
+];
+const TOTAL_STEPS=CH.reduce((s,c)=>s+c.steps.length,0);
+let cur={c:0,s:0};
+function updateChips(){
+  $('#chapters').innerHTML=CH.map((c,i)=>{
+    const done = c.key && (c.key==='g' ? store.game.solved.length>=LEVELS.length : !!store.quiz[c.key]);
+    return `<button class="chip ${i===cur.c?'on':''} ${done?'done':''}" data-c="${i}"><span class="n">${done?'✓':c.icon}</span>${c.title}</button>`;
+  }).join('');
+  $$('#chapters .chip').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.c,0)));
+  const on=$('#chapters .chip.on'); if(on) on.scrollIntoView({block:'nearest',inline:'center'});
+}
+function render(){
+  const ch=CH[cur.c], fn=ch.steps[cur.s];
+  const key=cur.c+'-'+cur.s; stepState[key]=stepState[key]||{};
+  const stage=$('#stage');
+  fn(stage, stepState[key]);
+  let idx=0; for(let i=0;i<cur.c;i++) idx+=CH[i].steps.length; idx+=cur.s;
+  $('#prog').style.width=((idx+1)/TOTAL_STEPS*100)+'%';
+  $('#where').textContent=`${ch.title} · ${cur.s+1}/${ch.steps.length}`;
+  $('#prevBtn').disabled = cur.c===0 && cur.s===0;
+  $('#nextBtn').disabled = cur.c===CH.length-1 && cur.s===ch.steps.length-1;
+}
+function go(c,s){
+  for(const k in stepState){ if(stepState[k].timer) clearInterval(stepState[k].timer); }
+  const changed = c!==cur.c;
+  cur={c,s}; if(changed) updateChips(); else $$('#chapters .chip').forEach((b,i)=>b.classList.toggle('on',i===c));
+  render(); window.scrollTo({top:0,behavior:'smooth'});
+}
+function next(){ const ch=CH[cur.c]; if(cur.s<ch.steps.length-1) go(cur.c,cur.s+1); else if(cur.c<CH.length-1) go(cur.c+1,0); }
+function prev(){ if(cur.s>0) go(cur.c,cur.s-1); else if(cur.c>0) go(cur.c-1,CH[cur.c-1].steps.length-1); }
+
+$('#nextBtn').addEventListener('click',next);
+$('#prevBtn').addEventListener('click',prev);
+$('#brand').addEventListener('click',()=>go(0,0));
+$('#soundBtn').addEventListener('click',()=>{soundOn=!soundOn;drawSoundIcon();});
+if(!document.fullscreenEnabled) $('#fsBtn').style.display='none';
+$('#fsBtn').addEventListener('click',()=>{ try{ const p=!document.fullscreenElement?document.documentElement.requestFullscreen():document.exitFullscreen(); if(p&&p.catch)p.catch(()=>{}); }catch(e){} });
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,select,textarea')) return;
+  if($('#stage .quiz') || $('#gmodal .modal')) return;
+  if(e.key==='ArrowRight'||e.key==='PageDown') next();
+  if(e.key==='ArrowLeft'||e.key==='PageUp') prev();
+});
+drawSoundIcon(); updateChips(); render(); startBg();
+</script>
+</body>
+</html>
